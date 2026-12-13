@@ -166,26 +166,26 @@ export default function Duel({ onClose }: { onClose: () => void }) {
           strike();
         }
       }}
-      data-cursor="STRIKE"
     >
       <button
         type="button"
         onClick={onClose}
-        className="absolute top-5 right-5 min-h-11 min-w-11 border border-ink-700 px-3 font-mono text-xs tracking-[0.12em] text-paper-100/80 hover:border-paper-100/60 hover:text-paper-100"
+        aria-label="Close (Esc)"
+        className="absolute top-5 right-5 inline-flex min-h-11 items-center rounded-full bg-ink-800 px-4 text-small text-paper-100/80 hover:bg-ink-700 hover:text-paper-100"
       >
-        ESC · CLOSE
+        Close
       </button>
 
       <div className="flex w-full max-w-md flex-col items-center text-center">
-        <p className="font-mono text-xs tracking-[0.2em] text-neon-cyan">
-          {phase === "clear" ? "REACTION CARD" : "SECRET GAME · ♠"}
+        <p className="text-small text-ash-400">
+          {phase === "clear" ? "Your reaction card" : "A hidden game"}
         </p>
 
         <div
           className="duel-symbol relative my-8 flex size-40 items-center justify-center"
           aria-hidden="true"
         >
-          <span className="duel-ring absolute inset-0 border border-paper-100/25" />
+          <span className="duel-ring absolute inset-0 rounded-full border border-paper-100/25" />
           <span className="duel-spade font-display text-8xl leading-none text-blood-500">
             ♠
           </span>
@@ -198,7 +198,7 @@ export default function Duel({ onClose }: { onClose: () => void }) {
 
         <h2
           id="duel-title"
-          className="font-display text-3xl whitespace-nowrap text-paper-50 md:text-5xl"
+          className="headline text-3xl whitespace-nowrap text-paper-50 md:text-5xl"
           aria-live="assertive"
         >
           {heading[phase]}
@@ -212,7 +212,7 @@ export default function Duel({ onClose }: { onClose: () => void }) {
             ref={strikeBtn}
             type="button"
             onClick={strike}
-            className="min-h-12 border border-blood-500 bg-blood-500 px-6 font-medium text-paper-50 hover:bg-blood-700"
+            className="min-h-12 rounded-full bg-blood-500 px-7 font-medium text-paper-50 hover:bg-blood-700"
           >
             {actionLabel}
           </button>
@@ -220,7 +220,7 @@ export default function Duel({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={share}
-              className="min-h-12 border border-paper-100/40 px-6 font-medium text-paper-100 hover:border-paper-100"
+              className="min-h-12 rounded-full bg-paper-100/10 px-7 font-medium text-paper-100 hover:bg-paper-100/16"
             >
               {copied ? "Copied" : "Share card"}
             </button>

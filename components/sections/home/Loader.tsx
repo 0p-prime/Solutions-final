@@ -96,11 +96,11 @@ export function Loader({ onDone }: { onDone: () => void }) {
       shown = Math.min(shown + (target.current - shown) * Math.min(1, dt * 4), cap);
       if (pathEl.current) pathEl.current.style.strokeDashoffset = String(1 - shown);
       if (label.current)
-        label.current.textContent = `LOADING GAME DATA… ${Math.round(shown * 100)}%`;
+        label.current.textContent = `Loading ${Math.round(shown * 100)}%`;
       if (!revealing && target.current >= 1 && shown >= 0.985) {
         revealing = true;
         if (pathEl.current) pathEl.current.style.strokeDashoffset = "0";
-        if (label.current) label.current.textContent = "LOADING GAME DATA… 100%";
+        if (label.current) label.current.textContent = "Loading 100%";
         reveal();
         return;
       }
@@ -155,7 +155,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
         >
           <path
             d={KATANA_PATH}
-            stroke="rgba(237,234,227,0.12)"
+            stroke="rgba(245,245,247,0.12)"
             strokeWidth="1.5"
             strokeLinejoin="round"
           />
@@ -163,7 +163,7 @@ export function Loader({ onDone }: { onDone: () => void }) {
             ref={pathEl}
             d={KATANA_PATH}
             pathLength={1}
-            stroke="#edeae3"
+            stroke="#f5f5f7"
             strokeWidth="1.8"
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -172,8 +172,8 @@ export function Loader({ onDone }: { onDone: () => void }) {
             style={{ filter: "drop-shadow(0 0 6px rgba(200,16,46,0.8))" }}
           />
         </svg>
-        <span ref={label} className="label text-ash-400 tabular-nums">
-          LOADING GAME DATA&hellip; 0%
+        <span ref={label} className="text-small text-ash-400 tabular-nums">
+          Loading 0%
         </span>
       </div>
     </div>
