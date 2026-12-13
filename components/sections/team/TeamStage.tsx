@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import { gsap, CustomEase, ScrollTrigger } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { ease } from "@/lib/motion";
 import { useQuality } from "@/lib/quality-provider";
 import type { TeamMember } from "@/lib/data";
 import { CardBack, MemberCard } from "./MemberCard";
@@ -128,7 +129,7 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
       const stage = root.current;
       if (!stage || n === 0) return;
       const q = gsap.utils.selector(stage);
-      const strike = CustomEase.create("team-strike", "M0,0 C0.7,0 0.2,1 1,1");
+      const strike = ease.strike;
       const mm = gsap.matchMedia();
 
       mm.add(STAGE_QUERY, (ctx) => {
@@ -279,7 +280,8 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
           }
           const cd = PERSPECTIVE - camZ;
           centre.style.opacity = String(
-            Math.round(smooth(380, 900, cd) * (1 - 0.35 * smooth(1200, 2000, cd)) * 100) / 100,
+            Math.round(smooth(380, 900, cd) * (1 - 0.35 * smooth(1200, 2000, cd)) * 100) /
+              100,
           );
           dark.style.opacity = String(cam.dark);
         };
@@ -307,7 +309,11 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
         tl.addLabel("c0", 0);
         for (let k = 0; k < n - 1; k++) {
           const t0 = k * SEG + (SEG - MOVE) / 2;
-          tl.to(cam, { ry: -thetas[k + 1], cr: 180 * (k + 1) + thetas[k + 1], duration: MOVE }, t0)
+          tl.to(
+            cam,
+            { ry: -thetas[k + 1], cr: 180 * (k + 1) + thetas[k + 1], duration: MOVE },
+            t0,
+          )
             .to(cam, { ...PULLED, duration: MOVE / 2, ease: "power2.out" }, t0)
             .to(cam, { ...REST, duration: MOVE / 2, ease: "power2.in" }, t0 + MOVE / 2)
             .addLabel(`c${k + 1}`, (k + 1) * SEG);
@@ -324,14 +330,24 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
           },
           tExit,
         )
-          .to(cam, { dark: 1, duration: EXIT * 0.45, ease: "power1.in" }, tExit + EXIT * 0.55)
-          .to(hud, { autoAlpha: 0, duration: EXIT * 0.3, ease: "none" }, tExit + EXIT * 0.7)
+          .to(
+            cam,
+            { dark: 1, duration: EXIT * 0.45, ease: "power1.in" },
+            tExit + EXIT * 0.55,
+          )
+          .to(
+            hud,
+            { autoAlpha: 0, duration: EXIT * 0.3, ease: "none" },
+            tExit + EXIT * 0.7,
+          )
           .addLabel("end", tExit + EXIT);
 
         // chapter 1 caption visible, the rest hidden (CSS defaults) whenever this mode starts
         gsap.set([...caps, ...ghosts], { clearProps: "all" });
         rails.forEach((el, i) =>
-          i === 0 ? el.setAttribute("data-active", "") : el.removeAttribute("data-active"),
+          i === 0
+            ? el.setAttribute("data-active", "")
+            : el.removeAttribute("data-active"),
         );
 
         ScrollTrigger.create({
@@ -392,8 +408,14 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
         const fallback = window.setTimeout(scheduleIntro, 2500);
 
         // faint pointer parallax on the rig (stillness, not drift)
-        const rotY = gsap.quickTo(rig, "rotationY", { duration: 1.4, ease: "power3.out" });
-        const rotX = gsap.quickTo(rig, "rotationX", { duration: 1.4, ease: "power3.out" });
+        const rotY = gsap.quickTo(rig, "rotationY", {
+          duration: 1.4,
+          ease: "power3.out",
+        });
+        const rotX = gsap.quickTo(rig, "rotationX", {
+          duration: 1.4,
+          ease: "power3.out",
+        });
         let w = window.innerWidth;
         let h = window.innerHeight;
         const onResize = () => {
@@ -436,7 +458,11 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
       <div aria-hidden="true">
         <div data-stage="scaler" className={styles.space}>
           <div data-stage="rig" className={styles.space}>
-            <div data-stage="world" className={styles.space} style={{ transform: restWorld }}>
+            <div
+              data-stage="world"
+              className={styles.space}
+              style={{ transform: restWorld }}
+            >
               {deck.map((d) => (
                 <div
                   key={d.key}
@@ -455,7 +481,12 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
                 <CardBack />
               </div>
               {slots.map((s) => (
-                <div key={s.key} data-slot={s.key} className={styles.slot} style={{ transform: s.t }}>
+                <div
+                  key={s.key}
+                  data-slot={s.key}
+                  className={styles.slot}
+                  style={{ transform: s.t }}
+                >
                   {s.kind === "member" ? (
                     <div className={styles.face}>
                       <MemberCard member={s.member} withName />

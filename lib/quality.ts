@@ -37,7 +37,30 @@ interface NavigatorExtras {
   connection?: { saveData?: boolean };
 }
 
+const PROBE_KEY = "solutions-webgl-probe-v1";
+
+/**
+ * Creating a WebGL context can block the main thread for 0.5-1.3 s (GPU process spin-up),
+ * so the answer is cached for the tab session: only the first page load pays for it.
+ * Every other signal (reduced motion, pointer, width) is still read fresh each time.
+ */
 function probeWebGL(): { webgl: boolean; renderer: string | null } {
+  try {
+    const cached = sessionStorage.getItem(PROBE_KEY);
+    if (cached) return JSON.parse(cached) as { webgl: boolean; renderer: string | null };
+  } catch {
+    /* storage blocked: probe below */
+  }
+  const result = probeWebGLNow();
+  try {
+    sessionStorage.setItem(PROBE_KEY, JSON.stringify(result));
+  } catch {
+    /* ignore */
+  }
+  return result;
+}
+
+function probeWebGLNow(): { webgl: boolean; renderer: string | null } {
   try {
     const canvas = document.createElement("canvas");
     const gl =

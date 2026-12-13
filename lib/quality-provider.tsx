@@ -79,10 +79,16 @@ export function QualityProvider({ children }: { children: ReactNode }) {
       tierRef.current = tier;
       setState({ tier, ready: true, reason, detection, steppedDown: false });
 
-      // Short FPS sample that can step the tier down (docs/05).
+      // Short FPS sample that can step the tier down (docs/05). Only on the home page:
+      // it is the only page with real-time 3D, and sampling elsewhere would measure that
+      // page's own intro (e.g. /team) and step the whole site down for nothing.
       const runSample = () => {
         if (disposed || FPS_STEP_DOWN[tierRef.current] === 0 || samples >= MAX_SAMPLES)
           return;
+        if (window.location.pathname !== "/") {
+          timer = setTimeout(runSample, 1000);
+          return;
+        }
         const { promise, cancel } = sampleFps(SAMPLE_MS);
         cancelSample = cancel;
         promise.then((fps) => {
@@ -106,11 +112,16 @@ export function QualityProvider({ children }: { children: ReactNode }) {
       timer = setTimeout(runSample, SAMPLE_START_DELAY);
     };
 
-    // Detect after mount (callback, not synchronously in the effect body).
-    timer = setTimeout(init, 0);
+    // Detect after mount, when the browser is idle (the first WebGL probe is costly; later
+    // page loads in the tab reuse the cached probe).
+    let idle: number | null = null;
+    if ("requestIdleCallback" in window)
+      idle = window.requestIdleCallback(init, { timeout: 600 });
+    else timer = setTimeout(init, 0);
 
     return () => {
       disposed = true;
+      if (idle !== null) window.cancelIdleCallback(idle);
       if (timer) clearTimeout(timer);
       cancelSample?.();
     };

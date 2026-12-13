@@ -26,6 +26,8 @@ export const ease = {
   blade: "blade",
   breath: "breath",
   settle: "settle",
+  /** Hold, then a decisive snap (snapping between states) */
+  strike: "strike",
   /** Plain built-ins for micro-interactions */
   out: "power2.out",
   inOut: "power2.inOut",
