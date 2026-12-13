@@ -1,11 +1,27 @@
-"""Stage 8: optimise data/glb/*.glb with gltf-transform into public/models/city/, write manifest.json. Run after build_city.py."""
-import json, subprocess, shutil, os
+"""Stage 8: optimise data/glb/*.glb with gltf-transform into public/models/city/, write manifest.json. Run after build_city.py.
+--chunk: optimise only the web chunk (crossing.glb + crossing_far.glb from build_city.py --chunk) and write crossing.json;
+the full city files and manifest.json are left as they are."""
+import json, subprocess, shutil, os, sys
 from PIL import Image
 from common import *
 GLB = PROC.parent / "glb"; TEX = PROC.parent / "tex"; OUT = ROOT.parent / "public" / "models" / "city"
 OUT.mkdir(parents=True, exist_ok=True)
-raw = json.load(open(GLB / "manifest.raw.json")); tiles = []; total = 0
+CHUNK = "--chunk" in sys.argv
+raw = json.load(open(GLB / ("manifest.chunk.raw.json" if CHUNK else "manifest.raw.json"))); tiles = []; total = 0
 npx = "npx.cmd" if os.name == "nt" else "npx"
+def opt(src, dst):
+    subprocess.check_call([npx, "--yes", "@gltf-transform/cli", "optimize", str(src), str(dst), "--compress", "meshopt", "--texture-compress", "webp",
+                           "--texture-size", "4096", "--join", "false", "--palette", "false", "--instance", "false", "--flatten", "false", "--simplify", "false"],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+if CHUNK:
+    for t in raw["tiles"]:
+        dst = OUT / t["file"]; opt(GLB / t["file"], dst); t["bytes"] = dst.stat().st_size; total += t["bytes"]
+        print(t["file"], round(t["bytes"] / 1e6, 2), "MB", t["tris"], "tris")
+    raw["outerAtlas"] = {"baseColor": "outer_atlas_base.webp", "emissive": "outer_atlas_emissive.webp", "emissiveIntensity": 1.2,
+                         "note": "Assign to OuterFacade in crossing_far.glb (map + emissiveMap, emissive white)."}
+    total += sum((OUT / f).stat().st_size for f in ("outer_atlas_base.webp", "outer_atlas_emissive.webp"))
+    raw["totalBytes"] = total; raw["attribution"] = "Map data © OpenStreetMap contributors (ODbL). Elevation: NASA SRTM."
+    json.dump(raw, open(OUT / "crossing.json", "w"), indent=1); print("chunk total MB (with atlas)", round(total / 1e6, 2)); sys.exit()
 for t in raw["tiles"]:
     dst = OUT / t["file"]
     subprocess.check_call([npx, "--yes", "@gltf-transform/cli", "optimize", str(GLB / t["file"]), str(dst), "--compress", "meshopt", "--texture-compress", "webp",

@@ -6,6 +6,7 @@ from shapely.ops import unary_union
 from scipy.interpolate import RectBivariateSpline
 from geo import *
 from gltfw import Mat, Buf, write_glb
+from chunk import Chunk
 TEX = PROC.parent / "tex"; GLB = PROC.parent / "glb"; GLB.mkdir(exist_ok=True)
 SEED = CFG["seed"]
 dem = np.load(PROC / "dem.npz"); spl = RectBivariateSpline(dem["ys"], dem["xs"], dem["ground"], kx=3, ky=3)
@@ -26,6 +27,7 @@ vx = sum(c.x * h ** 2 for c, h in tw) / sum(h ** 2 for _, h in tw); vy = sum(c.y
 ALPHA = math.pi / 2 - math.atan2(vy, vx)
 print(f"tower cluster centre E{vx:.0f} N{vy:.0f} bearing {math.degrees(math.atan2(vx, vy)) % 360:.0f} deg; rotate {math.degrees(ALPHA):.0f} deg")
 CA, SA = math.cos(ALPHA), math.sin(ALPHA)
+CH = Chunk(CFG["web_chunk"], CA, SA) if "--chunk" in sys.argv else None   # web chunk mode (see chunk.py)
 def to_site(P):
     P = np.asarray(P, np.float32); e = P[:, 0] * CA - P[:, 1] * SA; n = P[:, 0] * SA + P[:, 1] * CA
     return np.column_stack([e, P[:, 2], -n]).astype(np.float32)
@@ -236,6 +238,7 @@ def choose_cells(rng, g, lit_floor, tone, nb, shop_group, lit_p=0.2):
 
 def add_building(f, inner):
     pr = f["properties"]; rng = rngf(pr["id"]); g = shape(f["geometry"])
+    if CH and not CH.keep_local(g.centroid.x, g.centroid.y): return
     polys = [g] if g.geom_type == "Polygon" else [q for q in g.geoms if q.geom_type == "Polygon"]
     for poly in polys:
         poly = poly.simplify(0.25)
@@ -272,6 +275,7 @@ def add_building(f, inner):
                 else:
                     nb = max(1, int(round(L / 12.0))); v = np.clip((fl * 31 + rng.integers(-5, 6, (nf_m, nb))).astype(int), 0, 31)
                     P, N, UV, C, I = wall_grid(a, b, z0, top, nb, nf_m, gstyle * 32 + v, 16, 16, 0.5 / 128, tint * 0.5)
+                if CH and not CH.wall_visible(a, b): continue           # back wall: no camera ever sees it
                 fb.add(P, N, UV, C, I)
         poly_flat(rb, poly, top, True, np.array([0.13, 0.13, 0.15]) * rng.uniform(0.8, 1.6))
         if h >= 90:
@@ -282,7 +286,7 @@ def add_building(f, inner):
                 d = b - a; L = np.hypot(*d)
                 if L < 5: continue
                 m = (a + b) / 2; n = np.array([d[1], -d[0]]) / L; v = -m / (np.hypot(*m) + 1e-6); fc = float(n @ v)
-                if fc > 0.3: sign_cands.append(dict(a=a, b=b, L=L, n=n, fc=fc, base=base, top=top, h=h, id=pr["id"], mh=mh, rng=int(rng.integers(0, 1 << 30)), dist=float(np.hypot(*m))))
+                if fc > 0.3 and (CH is None or CH.wall_visible(a, b)): sign_cands.append(dict(a=a, b=b, L=L, n=n, fc=fc, base=base, top=top, h=h, id=pr["id"], mh=mh, rng=int(rng.integers(0, 1 << 30)), dist=float(np.hypot(*m))))
 
 def roof_extras(poly, top, h, rng, zone):
     pb = W.B(zone, "Props", "RoofProps"); rb = W.B(zone, "Buildings", "Roof")
@@ -483,6 +487,36 @@ def export():
     json.dump(manifest, open(GLB / "manifest.raw.json", "w"), indent=1)
     L = to_site(np.array(LAMPS)); json.dump([[round(float(a), 1) for a in p] for p in L], open(GLB.parent / "lamps.json", "w"))
 
+WHOLE = ("Buildings", "Signs", "Beacons", "Screen_")          # already filtered per building
+def export_chunk():
+    """crossing.glb (inner detail) + crossing_far.glb (outer detail in view), cropped to the camera area."""
+    out = {}
+    for (zone, node, mat), buf in sorted(W.bufs.items()):
+        if not buf.n: continue
+        name = "crossing" if zone == "inner" else "crossing_far"
+        P, N, UV, C, I = buf.cat(); P2 = to_site(P); N2 = to_site_dir(N)
+        if not node.startswith(WHOLE):
+            used, I = CH.crop_tris(P2, I)
+            if used is None: continue
+            P2, N2, UV, C = P2[used], N2[used], UV[used], C[used]
+        out.setdefault(name, {}).setdefault(node, {}).setdefault(mat, Buf()).add(P2, N2, UV, C, I)
+    man = {"tiles": []}
+    for name, nodes in sorted(out.items()):
+        tris = 0; lo = np.full(3, 1e9); hi = np.full(3, -1e9); out_nodes = []; mats = {}
+        for node in sorted(nodes):
+            for mat, b in nodes[node].items():
+                P = b.cat()[0]; tris += b.tris(); mats[mat] = MATS[mat]; lo = np.minimum(lo, P.min(0)); hi = np.maximum(hi, P.max(0))
+            out_nodes.append((node, nodes[node]))
+        size = write_glb(GLB / f"{name}.glb", out_nodes, mats)
+        print(f"{name}: {size/1e6:.2f} MB raw, {tris} tris, nodes {len(out_nodes)}")
+        man["tiles"].append({"file": f"{name}.glb", "zone": "inner" if name == "crossing" else "outer", "tris": tris,
+                             "boundsMin": [round(float(v), 1) for v in lo], "boundsMax": [round(float(v), 1) for v in hi]})
+    L = to_site(np.array(LAMPS)); keep = shapely.contains_xy(CH.area, L[:, 0], L[:, 2])
+    man["lamps"] = [[round(float(a), 1) for a in p] for p in L[keep]]
+    man["orientation"] = {"rotationDegAboutY": round(math.degrees(ALPHA), 2), "towerBearingDeg": round(math.degrees(math.atan2(vx, vy)) % 360, 1), "groundOffsetM": round(G0, 2)}
+    man["area"] = [[round(x, 1), round(z, 1)] for x, z in CH.area.simplify(5).exterior.coords]
+    json.dump(man, open(GLB / "manifest.chunk.raw.json", "w"), indent=1)
+
 if __name__ == "__main__":
     add_ground(); side = add_roads(); add_water(); ends = add_crossings(); add_rail()
     parts = [f for f in bfeats if f["properties"]["part"]]
@@ -494,4 +528,4 @@ if __name__ == "__main__":
         c = g.centroid; inner = np.hypot(c.x, c.y) < INNER_R or (pr["height"] >= TALL_H and np.hypot(c.x, c.y) < TALL_R)
         add_building(f, inner); nb += 1
     print("buildings", nb, "skipped (covered by parts)", skipped)
-    place_signs(); add_furniture(side, ends); add_trees(side); add_beacons(); export()
+    place_signs(); add_furniture(side, ends); add_trees(side); add_beacons(); export_chunk() if CH else export()

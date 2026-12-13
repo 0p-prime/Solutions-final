@@ -26,3 +26,14 @@ heights:
   small_height_range: [6, 9]
   neighbour_radius_m: 600
   neighbour_min_count: 30
+# Web chunk (build_city.py --chunk, export_web.py --chunk): only what the landing camera sees.
+# Mirrors WORLD.cameraPath / lookPath in lib/intro/assets.ts (site metres). Rebuild the chunk if
+# the site's camera path moves outside this area. The full build (inner + outer tiles) is untouched.
+web_chunk:
+  camera: [[40, 160, 150], [60, 75, 95], [30, 38, 56], [-12, 4, 30], [0, 2.4, 10]]
+  look: [[-20, 100, -400], [-15, 50, -330], [-10, 10, -250], [5, 35, -300], [0, 13, -90]]
+  hfov_deg: 90          # wider than 16:9 at the site's 42 deg vfov, covers 21:9 and pointer look
+  far_m: 1100           # outer-detail skyline reaches this far; fog hides the rest
+  margin_m: 30
+  sway_m: 12            # pointer parallax / idle sway on x
+  samples_per_segment: 12
