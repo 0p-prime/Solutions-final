@@ -1,0 +1,24 @@
+/*
+ * GAME START entrance (GameStartIntro.tsx). The server HTML holds all content; before
+ * hydration the animated parts ([data-gs]) are hidden only while the root is "pending".
+ * Failsafe: if JS never takes over, a delayed animation reveals them anyway. JS reads
+ * that computed opacity on mount and skips the entrance if the failsafe already ran.
+ * No-JS: a <noscript> rule in GameStartIntro forces everything visible.
+ */
+.intro[data-hero-state="pending"] [data-gs] {
+  opacity: 0;
+  animation: reveal-failsafe 0.01s linear 2.5s forwards;
+}
+
+@keyframes reveal-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro[data-hero-state="pending"] [data-gs] {
+    opacity: 1;
+    animation: none;
+  }
+}
