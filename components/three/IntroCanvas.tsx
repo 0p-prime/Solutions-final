@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/immutability -- R3F: three.js objects and uniforms are mutated per frame in useFrame, by design */
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor, useProgress } from "@react-three/drei";
 import * as THREE from "three";
@@ -11,7 +11,7 @@ import { frame } from "@/lib/intro/frame";
 import { worldUniforms } from "@/lib/intro/world";
 import type { Tier } from "@/lib/quality";
 import { Airship, type VisaPanelData } from "./Airship";
-import { preloadRealAssets } from "./Asset";
+import { AssetTierContext, preloadRealAssets } from "./Asset";
 import { Card } from "./Card";
 import { City } from "./City";
 import { Driver } from "./Driver";
@@ -35,8 +35,6 @@ export interface IntroCanvasProps {
   /** Called when sustained FPS is low; the page steps down a tier. Undefined while loading. */
   onDegrade?: () => void;
 }
-
-preloadRealAssets();
 
 /** Real asset load progress (drei useProgress) plus a few warm-up frames for shader compile. */
 function LoadReporter() {
@@ -136,6 +134,10 @@ export default function IntroCanvas({
   onDegrade,
 }: IntroCanvasProps) {
   const high = tier === "high";
+  // asset variants follow the tier the canvas started on (see AssetTierContext); the
+  // preload runs in a layout effect (never during render), still before R3F renders the scene
+  const [assetTier] = useState(tier);
+  useLayoutEffect(() => preloadRealAssets(assetTier), [assetTier]);
   return (
     <Canvas
       frameloop={paused ? "never" : "always"}
@@ -165,7 +167,9 @@ export default function IntroCanvas({
           flipflops={2}
           onFallback={onDegrade}
         />
-        <Scene tier={tier} visa={visa} />
+        <AssetTierContext value={assetTier}>
+          <Scene tier={tier} visa={visa} />
+        </AssetTierContext>
       </Suspense>
     </Canvas>
   );

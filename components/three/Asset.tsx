@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
 import type { AnimationClip, Object3D } from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
-import { ASSETS, type AssetKey } from "@/lib/intro/assets";
+import { ASSETS, assetUrl, type AssetKey } from "@/lib/intro/assets";
 import { PLACEHOLDERS } from "./placeholders";
 
 interface AssetProps {
@@ -14,11 +14,21 @@ interface AssetProps {
   onReady?: (root: Object3D, clips: AnimationClip[]) => void;
 }
 
+/**
+ * Which asset variant to load. Set once from the tier the canvas started on, so a
+ * mid-session step-down never swaps (and re-fetches) a model that is already showing.
+ */
+export const AssetTierContext = createContext<"high" | "medium">("high");
+
 function Real({ asset, onReady }: AssetProps) {
-  const gltf = useGLTF(ASSETS[asset].url, false, true);
+  const tier = useContext(AssetTierContext);
+  const gltf = useGLTF(assetUrl(asset, tier), false, true);
   // SkeletonUtils keeps skinned meshes bound to their own cloned bones
   const root = useMemo(() => cloneSkinned(gltf.scene), [gltf.scene]);
-  useLayoutEffect(() => onReady?.(root, gltf.animations), [root, onReady, gltf.animations]);
+  useLayoutEffect(
+    () => onReady?.(root, gltf.animations),
+    [root, onReady, gltf.animations],
+  );
   return <primitive object={root} />;
 }
 
@@ -46,8 +56,9 @@ export function Asset(props: AssetProps) {
 }
 
 /** Warm the cache for real, non-deferred assets (call before mounting the scene). */
-export function preloadRealAssets(): void {
+export function preloadRealAssets(tier: "high" | "medium"): void {
   (Object.keys(ASSETS) as AssetKey[]).forEach((k) => {
-    if (ASSETS[k].real && !ASSETS[k].deferred) useGLTF.preload(ASSETS[k].url, false, true);
+    if (ASSETS[k].real && !ASSETS[k].deferred)
+      useGLTF.preload(assetUrl(k, tier), false, true);
   });
 }
