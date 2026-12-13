@@ -2,7 +2,29 @@
  * Pure helpers for the event detail page (server-safe, no client code).
  * Everything here derives from data/events.json; nothing is invented.
  */
-import { formatPrizeINR, getEventsBySuitSorted, type EventItem } from "@/lib/data";
+import {
+  formatPrizeINR,
+  getEventsBySuitSorted,
+  type EventItem,
+  type Rank,
+} from "@/lib/data";
+
+/** "The King of Spades": face cards and the Ace by name, number cards as digits. */
+export const RANK_NAME: Record<Rank, string> = {
+  A: "Ace",
+  K: "King",
+  Q: "Queen",
+  J: "Jack",
+  "10": "10",
+  "9": "9",
+  "8": "8",
+  "7": "7",
+  "6": "6",
+  "5": "5",
+  "4": "4",
+  "3": "3",
+  "2": "2",
+};
 
 export const MODE_LABEL: Record<EventItem["mode"], string> = {
   online: "Online",
@@ -17,7 +39,7 @@ export interface EventFact {
   review: boolean;
 }
 
-/** Facts for the info panel, in reading order. Null fields are dropped, never "TBA". */
+/** Facts for the list under the name, in reading order. Null fields are dropped, never "TBA". */
 export function buildFacts(event: EventItem): EventFact[] {
   const r = new Set(event.needsReview);
   const facts: EventFact[] = [

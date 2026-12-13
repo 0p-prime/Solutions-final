@@ -1,118 +1,75 @@
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { EventItem } from "@/lib/data";
-import { SuitIcon, SUIT_META } from "@/components/ui";
+import { Button, SUIT_META } from "@/components/ui";
 import type { SuitDeck } from "./event-utils";
-import { plural } from "./EventSection";
 
-function NeighbourLink({
-  event,
-  direction,
+const TILE =
+  "flex min-h-20 flex-col justify-center gap-1 rounded-tile-sm bg-ink-900 px-5 py-4 transition-colors duration-200 hover:bg-ink-800 motion-reduce:transition-none";
+
+function Tile({
+  href,
+  label,
+  title,
+  align,
 }: {
-  event: EventItem;
-  direction: "prev" | "next";
+  href: string;
+  label: string;
+  title: string;
+  align: "start" | "end";
 }) {
-  const next = direction === "next";
+  const end = align === "end";
+  const Chevron = end ? ChevronRight : ChevronLeft;
   return (
-    <Link
-      href={`/events/${event.slug}`}
-      className={`group flex min-h-24 flex-col justify-center gap-1 border border-ink-700 bg-ink-900 px-5 py-4 transition-colors duration-200 hover:border-paper-100/40 motion-reduce:transition-none ${
-        next ? "items-end text-right" : ""
-      }`}
-    >
-      <span
-        className={`flex items-center gap-2 label text-ash-400 ${next ? "" : "flex-row-reverse justify-end"}`}
-      >
-        {next ? "Next game" : "Previous game"}
-        <span
-          aria-hidden="true"
-          className={`inline-block transition-transform duration-200 motion-reduce:transform-none ${
-            next ? "group-hover:translate-x-1" : "group-hover:-translate-x-1"
-          }`}
-        >
-          {next ? "→" : "←"}
-        </span>
+    <Link href={href} className={`${TILE} ${end ? "items-end text-right" : ""}`}>
+      <span className="inline-flex items-center gap-1 text-small text-ash-400">
+        {!end && <Chevron aria-hidden="true" className="size-4" strokeWidth={2.25} />}
+        {label}
+        {end && <Chevron aria-hidden="true" className="size-4" strokeWidth={2.25} />}
       </span>
-      <span className="flex items-baseline gap-2 font-display text-h3 font-bold text-paper-100">
-        <span className="font-mono text-body text-gold-400">
-          {event.rank}
-          <SuitIcon suit={event.suit} size="0.85em" className="ml-0.5 align-[-0.1em]" />
-        </span>
-        <span className="min-w-0 text-balance">{event.name}</span>
-      </span>
-    </Link>
-  );
-}
-
-function SuitLink({ suit, align }: { suit: EventItem["suit"]; align: "start" | "end" }) {
-  const meta = SUIT_META[suit];
-  return (
-    <Link
-      href={`/events?suit=${suit}`}
-      className={`flex min-h-24 flex-col justify-center gap-1 border border-dashed border-ink-700 px-5 py-4 text-ash-400 transition-colors duration-200 hover:border-paper-100/40 hover:text-paper-100 motion-reduce:transition-none ${
-        align === "end" ? "items-end text-right" : ""
-      }`}
-    >
-      <span className="label">
-        {align === "end" ? "Last card in the suit" : "Top card of the suit"}
-      </span>
-      <span className="font-display text-h3 font-bold">All {meta.label} games</span>
+      <span className="font-semibold text-balance text-paper-100">{title}</span>
     </Link>
   );
 }
 
 /**
- * Previous / next game within the suit by rank order (K, Q, J, …). No wrap-around: at the
- * ends the empty slot links to the whole suit on /events. Below, the full suit as a row
- * of small cards with the current game marked.
+ * Previous / next game within the suit by rank order (K, Q, J, …), no wrap-around. At
+ * either end of the suit the empty slot links to the whole suit on /events instead.
  */
 export function DeckNav({ event, deck }: { event: EventItem; deck: SuitDeck }) {
   const meta = SUIT_META[event.suit];
   if (deck.deck.length < 2) return null;
+  const all = `/events?suit=${event.suit}`;
+  const allTitle = `All ${deck.deck.length} ${meta.label} games`;
   return (
-    <nav aria-labelledby="deck-title" className="scroll-mt-28">
-      <header className="flex items-baseline justify-between gap-4 border-b border-ink-700 pb-3">
-        <h2 id="deck-title" className="font-display text-h2 font-bold text-paper-100">
-          The {meta.label} deck
-        </h2>
-        <span className="label whitespace-nowrap text-ash-400">
-          {plural(deck.deck.length, "game")}
-        </span>
-      </header>
-
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+    <nav aria-label={`More ${meta.label} games`} className="mt-8">
+      <div className="grid gap-3 sm:grid-cols-2">
         {deck.prev ? (
-          <NeighbourLink event={deck.prev} direction="prev" />
+          <Tile
+            href={`/events/${deck.prev.slug}`}
+            label="Previous"
+            title={deck.prev.name}
+            align="start"
+          />
         ) : (
-          <SuitLink suit={event.suit} align="start" />
+          <Tile href={all} label="Top of the suit" title={allTitle} align="start" />
         )}
         {deck.next ? (
-          <NeighbourLink event={deck.next} direction="next" />
+          <Tile
+            href={`/events/${deck.next.slug}`}
+            label="Next"
+            title={deck.next.name}
+            align="end"
+          />
         ) : (
-          <SuitLink suit={event.suit} align="end" />
+          <Tile href={all} label="End of the suit" title={allTitle} align="end" />
         )}
       </div>
-
-      <ol className="mt-6 flex flex-wrap gap-2" aria-label={`All ${meta.label} games`}>
-        {deck.deck.map((e) => {
-          const current = e.slug === event.slug;
-          return (
-            <li key={e.slug}>
-              <Link
-                href={`/events/${e.slug}`}
-                aria-current={current ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-2 border px-3 py-2 text-small transition-colors duration-200 motion-reduce:transition-none ${
-                  current
-                    ? `${meta.border} bg-ink-900 text-paper-100`
-                    : "border-ink-700 text-ash-400 hover:border-paper-100/40 hover:text-paper-100"
-                }`}
-              >
-                <span className="font-mono text-gold-400">{e.rank}</span>
-                {e.name}
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
+      {deck.prev && deck.next && (
+        <Button href={all} variant="ghost" className="mt-4">
+          {allTitle}
+        </Button>
+      )}
     </nav>
   );
 }

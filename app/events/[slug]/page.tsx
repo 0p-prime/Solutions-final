@@ -5,14 +5,12 @@ import { PageMain } from "@/components/layout/PageMain";
 import { SUIT_META } from "@/components/ui";
 import { DeckNav } from "@/components/sections/event/DeckNav";
 import { EventDetails } from "@/components/sections/event/EventDetails";
-import { EventHero } from "@/components/sections/event/EventHero";
+import { EventHero, EventHeroCard } from "@/components/sections/event/EventHero";
 import {
   EventInfoPanel,
-  PANEL_ID,
   PANEL_REGISTER_ID,
 } from "@/components/sections/event/EventInfoPanel";
 import { GameStartIntro } from "@/components/sections/event/GameStartIntro";
-import { PrizeAmount } from "@/components/sections/event/PrizeAmount";
 import { MobileRegisterBar } from "@/components/sections/event/MobileRegisterBar";
 import { RegisterAction } from "@/components/sections/event/RegisterAction";
 import { SuitBlock } from "@/components/sections/event/SuitBlock";
@@ -79,24 +77,33 @@ export default async function EventPage({
   return (
     <>
       <PageMain>
-        <GameStartIntro className="grid gap-y-section-sm lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-14 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-x-20">
-          <div className="lg:col-start-1 lg:row-start-1">
-            <EventHero event={event} kanji={info.kanji} />
+        {/* Phones: card, name and facts, prize and Register, then the rest, in one column.
+            lg+: the card and the Register box stay in a sticky left column while the
+            name, facts and sections scroll on the right. */}
+        <GameStartIntro className="grid grid-cols-1 gap-y-10 lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-section-sm xl:grid-cols-[19rem_minmax(0,1fr)] xl:gap-x-28">
+          <div className="lg:col-start-2 lg:row-start-1">
+            <EventHero event={event} />
           </div>
 
-          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <EventInfoPanel event={event} />
+          <div className="contents lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:block lg:self-start">
+            <div className="order-first lg:order-none">
+              <EventHeroCard event={event} />
+            </div>
+            <div className="lg:mt-8">
+              <EventInfoPanel event={event} />
+            </div>
           </div>
 
-          <div className="space-y-section-sm lg:col-start-1 lg:row-start-2">
+          <div className="mt-6 space-y-section-sm lg:col-start-2 lg:row-start-2 lg:mt-0">
             <EventDetails event={event} />
             <SuitBlock
               event={event}
               info={info}
               position={deck.index + 1}
               total={deck.deck.length}
-            />
-            <DeckNav event={event} deck={deck} />
+            >
+              <DeckNav event={event} deck={deck} />
+            </SuitBlock>
           </div>
         </GameStartIntro>
         {/* End-of-content marker; also clears the mobile bottom bar. */}
@@ -104,24 +111,15 @@ export default async function EventPage({
       </PageMain>
 
       <MobileRegisterBar registerId={PANEL_REGISTER_ID} endId={END_ID}>
-        <div className="mx-auto flex max-w-content items-center gap-3">
-          <a
-            href={`#${PANEL_ID}`}
-            className="flex min-h-11 min-w-0 flex-1 flex-col justify-center"
-          >
-            {prize ? (
-              <span className="font-mono text-body font-medium text-gold-400 tabular-nums">
-                <PrizeAmount label={prize} />
-              </span>
-            ) : (
-              <span className="truncate text-small font-semibold text-paper-100">
-                {event.name}
+        <div className="mx-auto flex max-w-content items-center gap-4">
+          <p className="flex min-w-0 flex-1 flex-col leading-tight">
+            <span className="truncate font-semibold text-paper-100">{event.name}</span>
+            {prize && (
+              <span className="mt-0.5 text-small text-gold-400 tabular-nums">
+                {prize} in prizes
               </span>
             )}
-            <span className="label text-ash-400 underline decoration-ink-700 underline-offset-4">
-              Details
-            </span>
-          </a>
+          </p>
           <RegisterAction url={event.registerUrl} size="md" className="shrink-0" />
         </div>
       </MobileRegisterBar>

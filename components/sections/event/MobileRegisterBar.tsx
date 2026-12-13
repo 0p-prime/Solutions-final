@@ -44,7 +44,7 @@ export function MobileRegisterBar({
     <div
       inert={hidden}
       aria-hidden={hidden || undefined}
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-ink-700 bg-ink-950/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm transition-transform duration-300 ease-(--ease-settle) motion-reduce:transition-none lg:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-ink-700 bg-ink-950/80 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl transition-transform duration-300 ease-(--ease-settle) motion-reduce:transition-none lg:hidden ${
         hidden ? "translate-y-full" : "translate-y-0"
       }`}
     >

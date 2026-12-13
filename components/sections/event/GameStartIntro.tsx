@@ -8,23 +8,16 @@ import { sfx } from "@/lib/sound";
 import styles from "./game-start.module.css";
 
 /**
- * Beats of the GAME START entrance, in seconds from the start (docs/03: about 1.2 s).
- * Stillness, then strike: the card lands, the HUD lines type in, the name rises, one red
- * hairline cuts under it, then the facts settle. Built from the motion tokens.
+ * Beats of the GAME START entrance, in seconds from the start. Short on purpose (under a
+ * second): the card is dealt onto the table, the name rises into place, then the facts
+ * and the Register box settle. Built from the motion tokens.
  */
 const BEAT = {
   card: 0,
-  start: stagger.lines,
-  meta: stagger.lines * 2.5,
-  panel: stagger.lines * 3,
-  title: stagger.lines * 3,
-  strike: stagger.lines * 6.5,
-  rise: stagger.lines * 6,
+  title: stagger.lines,
+  rise: stagger.lines * 2.5,
+  panel: stagger.lines * 3.5,
 } as const;
-
-/** Steps for the "typed" HUD lines: one step per character, capped so it stays crisp. */
-const typeSteps = (el: Element | undefined) =>
-  `steps(${Math.min(Math.max(el?.textContent?.length ?? 12, 8), 48)})`;
 
 /**
  * User input that finishes the entrance. Raw "scroll" is left out on purpose: the router's
@@ -35,7 +28,7 @@ const SKIP_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
 
 /**
  * Plays the GAME START entrance once on mount over server-rendered content marked with
- * data-gs="card | start | meta | title | strike | rise | panel". Any click, key, wheel or
+ * data-gs="card | title | rise | panel". Any click, key, wheel or
  * touch (every way to scroll) finishes it instantly. Reduced motion (or a late hydration where the
  * CSS failsafe already showed the content): no animation at all.
  */
@@ -65,10 +58,7 @@ export function GameStartIntro({
       }
 
       const card = q('[data-gs="card"]');
-      const start = q('[data-gs="start"]');
-      const meta = q('[data-gs="meta"]');
       const title = q('[data-gs="title"]');
-      const strike = q('[data-gs="strike"]');
       const rise = q('[data-gs="rise"]');
       const panel = q('[data-gs="panel"]');
 
@@ -81,21 +71,6 @@ export function GameStartIntro({
         },
       });
 
-      // Typed HUD line: clip from the right in character steps.
-      const typeIn = (targets: Element[], at: number) => {
-        if (targets.length === 0) return;
-        tl.fromTo(
-          targets,
-          { autoAlpha: 1, clipPath: "inset(0% 100% 0% 0%)" },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: duration.revealFast,
-            ease: typeSteps(targets[0]),
-          },
-          at,
-        );
-      };
-
       // Arriving through the card morph (components/layout/CardMorph): the flying card
       // is the entrance, so the card only needs to be visible when the morph lands.
       if (document.documentElement.dataset.cardMorph)
@@ -103,49 +78,37 @@ export function GameStartIntro({
       else
         tl.fromTo(
           card,
-          { autoAlpha: 0, y: 40, rotation: -5, scale: 0.92 },
-          { autoAlpha: 1, y: 0, rotation: 0, scale: 1, duration: duration.revealSlow },
+          { autoAlpha: 0, y: 32, rotation: -4, scale: 0.94 },
+          { autoAlpha: 1, y: 0, rotation: 0, scale: 1, duration: duration.reveal },
           BEAT.card,
         );
-      typeIn(start, BEAT.start);
-      typeIn(meta, BEAT.meta);
       if (title.length)
         tl.fromTo(
           title,
-          { autoAlpha: 1, yPercent: 35, clipPath: "inset(100% -5% -25% -5%)" },
+          { autoAlpha: 1, yPercent: 30, clipPath: "inset(100% -5% -25% -5%)" },
           {
             yPercent: 0,
             clipPath: "inset(-25% -5% -25% -5%)",
-            duration: duration.reveal,
+            duration: duration.revealFast,
           },
           BEAT.title,
         );
-      if (strike.length)
+      const settle = (targets: Element[], at: number) => {
+        if (targets.length === 0) return;
         tl.fromTo(
-          strike,
-          { autoAlpha: 1, scaleX: 0, transformOrigin: "0% 50%" },
-          { scaleX: 1, duration: duration.microSlow, ease: ease.blade },
-          BEAT.strike,
-        );
-      if (rise.length)
-        tl.fromTo(
-          rise,
-          { autoAlpha: 0, y: 14 },
+          targets,
+          { autoAlpha: 0, y: 12 },
           { autoAlpha: 1, y: 0, duration: duration.revealFast, stagger: stagger.items },
-          BEAT.rise,
+          at,
         );
-      if (panel.length)
-        tl.fromTo(
-          panel,
-          { autoAlpha: 0, y: 18 },
-          { autoAlpha: 1, y: 0, duration: duration.revealFast },
-          BEAT.panel,
-        );
+      };
+      settle(rise, BEAT.rise);
+      settle(panel, BEAT.panel);
 
       // Inline from-states are applied above, so the CSS pending rule can go.
       el.dataset.heroState = "playing";
       // GAME START sting (silent unless the visitor turned sound on)
-      tl.call(() => sfx.play("start"), [], BEAT.start);
+      tl.call(() => sfx.play("start"), [], BEAT.title);
 
       // Skippable: any user input jumps to the end state.
       const skip = () => {

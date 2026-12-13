@@ -1,105 +1,59 @@
 import type { EventItem } from "@/lib/data";
-import { PlaceholderBadge, PlayingCard, SUIT_META, Tag } from "@/components/ui";
-import { MODE_LABEL } from "./event-utils";
+import { PlaceholderBadge, PlayingCard, SUIT_META } from "@/components/ui";
+import { buildFacts, RANK_NAME } from "./event-utils";
 
-/** Names past this length drop one step on the type scale so they stay at 2-3 lines. */
-const LONG_NAME = 22;
-
-function Sep() {
+/**
+ * The event's card, large. It carries data-event-hero={slug} so the /events card can
+ * morph into it (components/layout/CardMorph), and data-gs="card" for the entrance.
+ */
+export function EventHeroCard({ event }: { event: EventItem }) {
   return (
-    <span aria-hidden="true" className="hidden px-2 text-ash-400 sm:inline">
-      ·
-    </span>
+    <div data-gs="card" data-event-hero={event.slug} className="w-44 sm:w-52 lg:w-full">
+      <PlayingCard rank={event.rank} suit={event.suit} name={event.name} />
+    </div>
   );
 }
 
 /**
- * GAME START hero: the event's card, the HUD lines and the event name (the page's h1).
- * All content is server-rendered; GameStartIntro only reveals it (data-gs markers).
- * The card wrapper carries data-event-hero={slug} so Stage 3 can morph /events cards into it.
+ * The page's h1 (the event name), one line under it (the tagline, or the card it is),
+ * and the short facts as a plain list. Null fields are left out, never "TBA".
  */
-export function EventHero({ event, kanji }: { event: EventItem; kanji: string }) {
+export function EventHero({ event }: { event: EventItem }) {
   const meta = SUIT_META[event.suit];
   const review = new Set(event.needsReview);
-  const long = event.name.length > LONG_NAME;
+  const facts = buildFacts(event);
+  const lead = event.tagline ?? `The ${RANK_NAME[event.rank]} of ${meta.label}.`;
 
   return (
-    <section
-      aria-labelledby="event-title"
-      className="relative isolate flex flex-col gap-8 sm:flex-row sm:items-end sm:gap-10 xl:gap-14"
-    >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-16 right-0 -z-10 font-kanji text-[11rem] leading-none text-paper-100 opacity-[0.05] select-none md:-top-24 md:text-[20rem]"
+    <header>
+      <h1
+        id="event-title"
+        data-gs="title"
+        className="headline text-h1 text-balance text-paper-100"
       >
-        {kanji}
-      </span>
+        {event.name}
+      </h1>
+      <p data-gs="rise" className="mt-4 max-w-[38rem] text-lead text-pretty text-ash-400">
+        {lead}
+        {(review.has("suit") || review.has("rank")) && (
+          <PlaceholderBadge className="ml-2 align-middle" />
+        )}
+      </p>
 
-      <div
-        data-gs="card"
-        data-event-hero={event.slug}
-        className="w-40 shrink-0 sm:w-52 lg:w-56 xl:w-64"
-      >
-        <PlayingCard rank={event.rank} suit={event.suit} name={event.name} label="Game" />
-      </div>
-
-      <div className="min-w-0 flex-1 pb-1">
-        <p data-gs="start" className="label text-neon-cyan">
-          Game start
-        </p>
-        <p data-gs="meta" className="mt-3 label leading-relaxed text-gold-400">
-          <span className="block sm:inline">Game: {event.name}</span>
-          <Sep />
-          <span className="block whitespace-nowrap sm:inline">
-            Difficulty:{" "}
-            <span aria-hidden="true" className={meta.text}>
-              {meta.glyph}
-            </span>
-            <span className="sr-only">{meta.label}</span> {event.rank}
-          </span>
-          {event.tagline && (
-            <>
-              <Sep />
-              <span className="block sm:inline">Clear condition: {event.tagline}</span>
-            </>
-          )}
-          {(review.has("suit") || review.has("rank")) && (
-            <PlaceholderBadge className="ml-2 align-middle" />
-          )}
-        </p>
-
-        <h1
-          id="event-title"
-          data-gs="title"
-          className={`mt-4 font-display font-bold text-balance text-paper-100 ${
-            long ? "text-h2" : "text-h1"
-          }`}
-        >
-          {event.name}
-        </h1>
-
-        <span
-          data-gs="strike"
-          aria-hidden="true"
-          className="mt-5 block h-px w-full max-w-sm bg-blood-500"
-        />
-
-        <ul className="mt-5 flex flex-wrap gap-2" aria-label="At a glance">
-          <li data-gs="rise">
-            <Tag kind={event.mode}>{MODE_LABEL[event.mode]}</Tag>
-          </li>
-          <li data-gs="rise">
-            <Tag>
-              {meta.label} · {meta.stance}
-            </Tag>
-          </li>
-          {event.teamSize && (
-            <li data-gs="rise">
-              <Tag kind="team">Team {event.teamSize}</Tag>
-            </li>
-          )}
-        </ul>
-      </div>
-    </section>
+      <dl data-gs="rise" className="mt-10 max-w-[32rem] border-t border-ink-700">
+        {facts.map((f) => (
+          <div
+            key={f.label}
+            className="flex items-baseline justify-between gap-6 border-b border-ink-700 py-3.5"
+          >
+            <dt className="text-ash-400">{f.label}</dt>
+            <dd className="text-right text-paper-100">
+              {f.value}
+              {f.review && <PlaceholderBadge className="ml-2" />}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </header>
   );
 }

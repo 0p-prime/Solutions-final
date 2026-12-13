@@ -1,33 +1,29 @@
 import type { ReactNode } from "react";
 
-/**
- * One content block of the event page: display h2 on a hairline, with an optional count
- * on the right (e.g. "3 rounds"), like a ledger entry. Quiet on purpose: the hero is loud.
- */
+/** One content block of the event page: a plain headline and its content. */
 export function EventSection({
   id,
   title,
-  meta,
+  icon,
   children,
 }: {
   id: string;
   title: string;
-  meta?: string;
+  /** Optional decorative mark before the title (e.g. the suit pip). */
+  icon?: ReactNode;
   children: ReactNode;
 }) {
   const headingId = `${id}-title`;
   return (
     <section id={id} aria-labelledby={headingId} className="scroll-mt-28">
-      <header className="flex items-baseline justify-between gap-4 border-b border-ink-700 pb-3">
-        <h2 id={headingId} className="font-display text-h2 font-bold text-paper-100">
-          {title}
-        </h2>
-        {meta && <span className="label whitespace-nowrap text-ash-400">{meta}</span>}
-      </header>
-      <div className="mt-6">{children}</div>
+      <h2
+        id={headingId}
+        className="flex items-center gap-2.5 headline text-h3 text-paper-100"
+      >
+        {icon}
+        {title}
+      </h2>
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
-
-export const plural = (n: number, one: string, many = `${one}s`) =>
-  `${n} ${n === 1 ? one : many}`;

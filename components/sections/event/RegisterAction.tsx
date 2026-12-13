@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { Button, type ButtonSize } from "@/components/ui";
 
 /**
@@ -21,8 +22,9 @@ export function RegisterAction({
     );
   }
   return (
-    <Button href={url} size={size} arrow className={className}>
+    <Button href={url} size={size} className={className}>
       Register on Unstop
+      <ArrowUpRight aria-hidden="true" strokeWidth={2.25} className="-mr-1" />
       <span className="sr-only"> (opens in a new tab)</span>
     </Button>
   );
