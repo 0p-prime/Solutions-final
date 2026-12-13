@@ -340,3 +340,84 @@ def review_sheet(name, loc, target, lens=50, objs=None, w=1280, h=720, floor=Fal
     add_light("AREA", (t.x - 5 * k, t.y + 2 * k, t.z - 3 * k), "#ff3a2a", e * 0.8, 3 * k, target)
     add_light("AREA", (t.x - 4 * k, t.y + 1 * k, t.z + 4 * k), "#6a8cff", e * 0.35, 4 * k, target)
     render_to(os.path.join(SCRATCH, name + ".png"))
+
+
+# ---------------------------------------------------------------- night scene for renders (moon, sky, lights)
+MOON_POS = (0.0, 160.0, -1800.0)
+MOON_R = 399.0
+
+
+def night_world(top="#04050a", mid="#1a0a10", horizon="#4a1410", fog=0.0):
+    sc = bpy.context.scene
+    if sc.world is None:
+        sc.world = bpy.data.worlds.new("World")
+    wd = sc.world
+    wd.use_nodes = True
+    nt = wd.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    bg = nt.nodes.new("ShaderNodeBackground")
+    tc = nt.nodes.new("ShaderNodeNewGeometry")
+    nrm = nt.nodes.new("ShaderNodeVectorMath")
+    nrm.operation = "NORMALIZE"
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    nt.links.new(tc.outputs["Position"], nrm.inputs[0])
+    nt.links.new(nrm.outputs["Vector"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
+    cr = ramp.color_ramp
+    cr.elements[0].position = 0.0
+    cr.elements[0].color = hexcol(horizon)
+    cr.elements[1].position = 0.85
+    cr.elements[1].color = hexcol(top)
+    e = cr.elements.new(0.22)
+    e.color = hexcol(mid)
+    bg.inputs["Strength"].default_value = 1.0
+    nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
+    nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
+    if fog > 0:
+        vs = nt.nodes.new("ShaderNodeVolumeScatter")
+        vs.inputs["Color"].default_value = hexcol("#6a3430")
+        vs.inputs["Density"].default_value = fog
+        vs.inputs["Anisotropy"].default_value = 0.4
+        nt.links.new(vs.outputs["Volume"], out.inputs["Volume"])
+
+
+def add_moon(strength=2.6, color="#ff4a26"):
+    me = bpy.data.meshes.new("MoonMesh")
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=MOON_R)
+    bm.to_mesh(me)
+    bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
+    mat = bpy.data.materials.new("MoonMat")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = hexcol(color)
+    em.inputs["Strength"].default_value = strength
+    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    me.materials.append(mat)
+    ob = bpy.data.objects.new("Moon", me)
+    ob.location = V(*MOON_POS)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.visible_shadow = False
+    return ob
+
+
+def night_lights(sun_energy=3.0, fill_energy=0.5):
+    """Moon key (red-orange, from the moon side), cold fill from the camera side, gold rim."""
+    for loc, col, en, ang in (((0, 160, -1800), "#ff5a2a", sun_energy, 3.0),
+                              ((200, 600, 900), "#7f95c4", fill_energy, 20.0),
+                              ((-300, 120, -700), "#ffb04a", sun_energy * 0.35, 6.0)):
+        ld = bpy.data.lights.new("S", "SUN")
+        ld.color = hexcol(col)[:3]
+        ld.energy = en
+        ld.angle = math.radians(ang)
+        ob = bpy.data.objects.new("S", ld)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.location = V(*loc)
+        look_at(ob, (0, 0, 0))
