@@ -73,7 +73,7 @@ export function GalleryGrid({ groups }: { groups: GalleryGroup[] }) {
     groups.slice(0, gi).reduce((sum, g) => sum + g.items.length, 0),
   );
   const label = (item: GalleryTile, i: number) =>
-    `View photo ${i + 1} of ${total}: ${item.alt}`;
+    `View ${item.kind === "render" ? "render" : "photo"} ${i + 1} of ${total}: ${item.alt}`;
 
   return (
     <>
@@ -87,18 +87,22 @@ export function GalleryGrid({ groups }: { groups: GalleryGroup[] }) {
             className="mt-section-sm first:mt-0 md:mt-section-md"
           >
             <div className="flex items-baseline justify-between gap-4">
-              <h2
+              <h3
                 id={`edition-${group.edition}`}
-                className="headline text-h2 text-paper-100"
+                className="headline text-h3 text-paper-100"
               >
                 {group.title}
-              </h2>
+              </h3>
               {photos > 0 && (
                 <p className="shrink-0 text-ash-400 tabular-nums">
-                  {photos} {photos === 1 ? "photo" : "photos"}
+                  {photos} {group.unit ?? "photo"}
+                  {photos === 1 ? "" : "s"}
                 </p>
               )}
             </div>
+            {group.note && (
+              <p className="mt-3 max-w-[38rem] text-ash-400">{group.note}</p>
+            )}
 
             <div className="mt-8 md:mt-10">
               <Tile

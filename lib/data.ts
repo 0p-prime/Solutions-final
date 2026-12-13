@@ -262,21 +262,57 @@ export type TeamMember = z.infer<typeof teamSchema>["members"][number];
 
 export const gallerySchema = z.object({
   _note: z.string(),
+  /** The scroll-driven 3D stage at the top of /gallery (docs/03, reference video 1). */
+  stage: z.object({
+    /** Accessible name of the stage section. */
+    label: z.string(),
+    /** How many frames the ring shows: real photos first, interim renders fill the rest. */
+    ringSize: z.number().int().min(6).max(16).default(14),
+    /** Captions that crossfade as the camera moves (first one is the page's h1). */
+    chapters: z
+      .array(
+        z.object({
+          title: z.string().min(1),
+          body: z.string().min(1),
+          placeholder: placeholderFlag,
+        }),
+      )
+      .min(2)
+      .max(4),
+  }),
   items: z.array(
-    z.object({
-      id: z.string(),
-      src: z.string().nullable(),
-      alt: z.string().min(1),
-      edition: z.string(),
-      /** Intrinsic size for layout without shift (required once src is set). */
-      width: z.number().int().positive().nullable().default(null),
-      height: z.number().int().positive().nullable().default(null),
-      caption: z.string().nullable().default(null),
-      placeholder: placeholderFlag,
-    }),
+    z
+      .object({
+        id: z.string(),
+        src: z.string().nullable(),
+        alt: z.string().min(1),
+        /** Edition the photo is from; renders have none. */
+        edition: z.string().nullable().default(null),
+        /**
+         * "photo": a real photo from a past edition. "render": an interim image rendered
+         * from the site's own 3D world, used only to fill the ring until photos arrive.
+         * Renders are never presented as photos of the fest.
+         */
+        kind: z.enum(["photo", "render"]).default("photo"),
+        /** Intrinsic size for layout without shift (required once src is set). */
+        width: z.number().int().positive().nullable().default(null),
+        height: z.number().int().positive().nullable().default(null),
+        caption: z.string().nullable().default(null),
+        placeholder: placeholderFlag,
+      })
+      .refine((it) => !it.src || (it.width !== null && it.height !== null), {
+        message: "gallery item with src needs width and height",
+      })
+      .refine((it) => it.kind === "render" || it.edition !== null, {
+        message: "a photo needs its edition",
+      })
+      .refine((it) => it.kind === "photo" || it.placeholder, {
+        message: "renders are interim content: mark them placeholder: true",
+      }),
   ),
 });
 export type GalleryItem = z.infer<typeof gallerySchema>["items"][number];
+export type GalleryStageData = z.infer<typeof gallerySchema>["stage"];
 
 export const faqSchema = z.object({
   _note: z.string(),
@@ -314,6 +350,7 @@ export const getSite = (): SiteData => site;
 export const getSponsors = () => sponsorsFile;
 export const getTeam = () => teamFile;
 export const getGallery = () => galleryFile.items;
+export const getGalleryStage = (): GalleryStageData => galleryFile.stage;
 export const getFaq = () => faqFile.items;
 
 /* ---------- helpers ---------- */

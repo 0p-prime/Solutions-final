@@ -24,3 +24,35 @@
     animation: none;
   }
 }
+
+/* Stage captions: the outgoing one fades and lifts away, the incoming one settles in
+   (reference video 1, minus its blur: animating filter: blur cost 50-80 ms frames on the
+   Radeon 780M). Opacity/transform only. The off state keeps 1% opacity so
+   it is rasterised before it fades in (no first-show raster mid-scroll, docs/10). */
+.caption {
+  transition:
+    opacity 0.45s var(--ease-settle),
+    transform 0.55s var(--ease-settle);
+  will-change: opacity, transform;
+}
+
+.captionOn {
+  opacity: 1;
+  transform: none;
+}
+
+.captionOff {
+  opacity: 0.01;
+  transform: translateY(18px);
+}
+
+.captionPast {
+  transform: translateY(-14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caption {
+    transition: opacity 0.2s linear;
+    transform: none;
+  }
+}
