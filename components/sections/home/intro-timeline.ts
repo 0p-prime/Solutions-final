@@ -1,7 +1,6 @@
 import { gsap } from "@/lib/gsap";
 import { scrub } from "@/lib/motion";
 import { introStore } from "@/lib/intro/store";
-import { BEAT_LABELS } from "@/lib/intro/timeline";
 
 export type IntroMode = "scrub3d" | "lite";
 
@@ -17,9 +16,6 @@ export function buildIntroTimeline(
   mode: IntroMode,
 ): () => void {
   const q = gsap.utils.selector(root);
-  const beat = root.querySelector<HTMLElement>("[data-i=beat]");
-  const rail = root.querySelector<HTMLElement>("[data-i=rail]");
-  let lastBeat = -1;
 
   const tl = gsap.timeline({
     defaults: { ease: "none" },
@@ -28,16 +24,6 @@ export function buildIntroTimeline(
       start: "top top",
       end: "bottom bottom",
       scrub,
-      onUpdate: (self) => {
-        const p = self.progress;
-        if (rail) rail.style.transform = `scaleY(${p})`;
-        let idx = 0;
-        for (let i = 0; i < BEAT_LABELS.length; i++) if (p >= BEAT_LABELS[i].at) idx = i;
-        if (idx !== lastBeat && beat) {
-          lastBeat = idx;
-          beat.textContent = BEAT_LABELS[idx].label;
-        }
-      },
     },
   });
 

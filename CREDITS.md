@@ -9,8 +9,7 @@ Add a row the moment an asset enters the repo (CLAUDE.md rule 6).
 |---|---|---|
 | Shippori Mincho B1 | Display / headings | OFL 1.1 |
 | Inter | UI / body | OFL 1.1 |
-| JetBrains Mono | HUD / numbers / labels | OFL 1.1 |
-| Noto Serif JP | Kanji accents | OFL 1.1 |
+| JetBrains Mono | Share images only (numbers on the Open Graph cards) | OFL 1.1 |
 
 ## Libraries
 

@@ -73,8 +73,7 @@ All fonts must be free for commercial use (Google Fonts or similar). Self-host w
 |---|---|---|
 | Display / headings | **Shippori Mincho B1** or **Zen Antique** | Brush-serif feel, for big titles |
 | UI / body | **Inter** or **Geist** | Clean, readable, professional |
-| HUD / numbers / labels | **JetBrains Mono** or **Geist Mono** | Timers, ranks, "GAME:" labels |
-| Japanese accents | **Noto Serif JP** | Kanji only (力 心 智 和), decorative |
+| Share-image numbers | **JetBrains Mono** (build time only, `lib/og.tsx`) | Not loaded on the site since the redesign |
 
 Type scale (fluid with `clamp`): display 64→160px, h1 40→88, h2 28→48, h3 20→28,
 body 16→18, small 13–14, label 12 mono uppercase with 0.12em tracking.

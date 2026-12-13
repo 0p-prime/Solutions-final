@@ -94,3 +94,7 @@ katana and samurai. It overrides the stylised low-poly decision above.
 | Samurai | Shown in a studio-lit **home showcase** right after the intro (turns with scroll, close-ups of the armour), because in the city's night lighting his textures don't read | 03, 04 |
 | Katana | Motion follows **reference video 2**: the katana is big in frame, the persistent hero object that changes pose per chapter | 04 |
 | Card | True 2.5:3.5 playing card; the cut is a thin blade-light streak and a hot seam, halves shear along the blade line | 04 |
+| Fonts | JetBrains Mono and Noto Serif JP are no longer loaded on the site (no mono labels or kanji after the redesign); JetBrains Mono stays in `assets/fonts/` for the share images only | 02 |
+| Intro chrome | Beat labels ("01 / Fog"…), HUD brackets and the progress rail removed; the intro speaks through the 3D scene and the title | 04 |
+| Heavy work timing | One-off GPU/main-thread work (showcase canvas mount, texture uploads, raster shader builds) is done behind the loader or while the page is not scrolling (`lib/scroll-quiet.ts`), never mid-scroll. Hidden overlays that will fade in start at 1% opacity so they are rasterised early | 05 |
+| City chunk | Occlusion-culled against the intro camera path (2.0 MB, 102k tris). **Changing the camera path, pointer parallax, sway or chapter lift in `Driver.tsx` means rebuilding the chunk** (`make -C world chunk`) | 05 |

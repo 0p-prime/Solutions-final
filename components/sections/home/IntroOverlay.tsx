@@ -60,13 +60,6 @@ export function IntroOverlay({
             <span className="text-small text-ash-400">Scroll</span>
             <span className="h-8 w-px bg-gradient-to-b from-paper-100/60 to-transparent" />
           </div>
-          <p
-            data-i="beat"
-            aria-hidden="true"
-            className="absolute bottom-6 left-1/2 -translate-x-1/2 text-small text-ash-400 tabular-nums"
-          >
-            01 / Fog
-          </p>
           <div
             data-i="flash"
             aria-hidden="true"

@@ -1,11 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import {
-  Inter,
-  JetBrains_Mono,
-  Noto_Serif_JP,
-  Shippori_Mincho_B1,
-} from "next/font/google";
+import { Inter, Shippori_Mincho_B1 } from "next/font/google";
 import { QualityProvider } from "@/lib/quality-provider";
 import { SmoothScroll } from "@/lib/smooth-scroll";
 import { SoundProvider } from "@/lib/sound";
@@ -40,21 +35,6 @@ const inter = Inter({
   display: "swap",
 });
 
-// HUD / numbers / labels
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-// Kanji accents only (力 心 智 和): not preloaded, loaded on demand via unicode-range
-const notoSerifJp = Noto_Serif_JP({
-  variable: "--font-noto-serif-jp",
-  weight: "500",
-  preload: false,
-  display: "swap",
-});
-
 const site = getSite();
 
 export const metadata: Metadata = {
@@ -73,10 +53,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${shippori.variable} ${inter.variable} ${jetbrains.variable} ${notoSerifJp.variable}`}
-    >
+    <html lang="en" className={`${shippori.variable} ${inter.variable}`}>
       <body className="min-h-dvh">
         <a
           href="#main-content"

@@ -11,16 +11,6 @@ export const BEAT = {
   title: [0.78, 1],
 } as const;
 
-export const BEAT_LABELS: { at: number; label: string }[] = [
-  { at: 0, label: "01 / Fog" },
-  { at: 0.08, label: "02 / The empty city" },
-  { at: 0.3, label: "03 / The card" },
-  { at: 0.42, label: "04 / The standoff" },
-  { at: 0.55, label: "05 / The draw" },
-  { at: 0.68, label: "06 / The cut" },
-  { at: 0.78, label: "07 / Borderland" },
-];
-
 export const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const seg = (x: number, a: number, b: number) => clamp01((x - a) / (b - a));

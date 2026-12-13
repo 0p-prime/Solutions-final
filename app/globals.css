@@ -63,8 +63,8 @@
   /* Font families (variables come from next/font in app/layout.tsx) */
   --font-display: var(--font-shippori), "Hiragino Mincho ProN", "Yu Mincho", serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --font-kanji: var(--font-noto-serif-jp), "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, monospace;
+  --font-kanji: "Hiragino Mincho ProN", "Yu Mincho", serif;
 
   /* Fluid type scale: clamp(min, intercept + slope * vw, max), 360px to 1440px */
   --text-display: clamp(4rem, 2rem + 8.889vw, 10rem);

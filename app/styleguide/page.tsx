@@ -121,9 +121,9 @@ const TYPE = [
   },
   {
     token: "label",
-    cls: "label text-neon-cyan",
-    spec: "12px · JetBrains Mono · uppercase · 0.12em",
-    sample: "Game: Robo Sumo · Sector 07 · Shibuya",
+    cls: "label text-ash-400",
+    spec: "14px · Inter 500 · sentence case",
+    sample: "Prize pool",
   },
 ];
 
@@ -250,12 +250,6 @@ export default function StyleguidePage() {
           ))}
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-2">
-          <div className="border border-ink-700 bg-ink-900 p-6">
-            <p className="label text-ash-400">Japanese accents · Noto Serif JP</p>
-            <p className="mt-3 font-kanji text-display leading-none text-paper-100/90">
-              力心智和
-            </p>
-          </div>
           <div className="border border-ink-700 bg-ink-900 p-6">
             <p className="label text-ash-400">Weights · Shippori Mincho B1</p>
             <p className="mt-3 font-display text-h3 font-medium">
