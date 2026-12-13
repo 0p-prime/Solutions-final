@@ -83,7 +83,12 @@ export const eventSchema = z.object({
 });
 export type EventItem = z.infer<typeof eventSchema>;
 
-const suitInfoSchema = z.object({ meaning: z.string(), kanji: z.string().min(1) });
+/** `stance` is the in-world name of the suit chapter (Stone, Moon, Water, Wind). */
+const suitInfoSchema = z.object({
+  meaning: z.string(),
+  kanji: z.string().min(1),
+  stance: z.string().min(1),
+});
 
 export const eventsFileSchema = z
   .object({

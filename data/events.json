@@ -17,19 +17,23 @@
   "suits": {
     "spades": {
       "meaning": "Physical: robotics, hardware, circuits",
-      "kanji": "力"
+      "kanji": "力",
+      "stance": "Stone"
     },
     "hearts": {
       "meaning": "Psychological: esports, creative, mind games",
-      "kanji": "心"
+      "kanji": "心",
+      "stance": "Moon"
     },
     "diamonds": {
       "meaning": "Intelligence: coding, data, aptitude",
-      "kanji": "智"
+      "kanji": "智",
+      "stance": "Water"
     },
     "clubs": {
       "meaning": "Teamwork: projects, business, design",
-      "kanji": "和"
+      "kanji": "和",
+      "stance": "Wind"
     }
   },
   "events": [
