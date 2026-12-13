@@ -83,7 +83,8 @@ export function Driver() {
 
     frame.strike = blade(seg(p, 0.68, 0.715));
     frame.split = easeOut3(seg(p, 0.7, 0.8));
-    frame.hit = p < 0.69 ? 0 : Math.exp(-(p - 0.69) * 42);
+    // impact: a blink, not a wash (decays within ~1% of the intro)
+    frame.hit = p < 0.69 ? 0 : Math.exp(-(p - 0.69) * 130);
     frame.wind =
       0.55 +
       1.6 * smoothSeg(p, 0.4, 0.5) * (1 - smoothSeg(p, 0.66, 0.7)) +
@@ -91,7 +92,7 @@ export function Driver() {
     frame.bloom =
       0.8 +
       0.7 * smoothSeg(p, 0.55, 0.62) * (1 - smoothSeg(p, 0.7, 0.78)) +
-      0.9 * frame.hit;
+      0.6 * frame.hit;
     frame.aberration = frame.hit * 0.013;
 
     // world uniforms

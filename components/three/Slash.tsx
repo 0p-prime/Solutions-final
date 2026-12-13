@@ -38,22 +38,16 @@ void main(){
   float v = dot(rel, nrm);
   float t = (u - uTail) / max(uHead - uTail, 1e-3);
   if (t < 0.0 || t > 1.0 || uAmt <= 0.0) discard;
-  float body = pow(sin(3.14159 * pow(t, 0.7)), 0.55);
-  float wob = (vnoise(vec2(u * 8.0, 1.7)) - 0.5) * 0.45 + (vnoise(vec2(u * 38.0, 7.3)) - 0.5) * 0.18;
-  float w = uWidth * body * (1.0 + wob);
-  float meander = (vnoise(vec2(u * 2.5, 4.1)) - 0.5) * 0.07;
-  float a = abs(v + meander);
-  float streak = vnoise(vec2(v * 220.0, u * 1.5));
-  float dry = mix(1.0, step(0.22, streak), smoothstep(0.5, 1.0, a / max(w, 1e-4)));
-  float ink = smoothstep(w, w * 0.72, a) * dry;
-  float core = smoothstep(w * 0.38, 0.0, a) * ink;
-  float fresh = smoothstep(0.35, 1.0, t);
-  vec3 col = mix(vec3(0.42, 0.01, 0.045), vec3(0.95, 0.07, 0.12), smoothstep(0.0, 0.8, ink));
-  col = mix(col, vec3(1.0, 0.88, 0.76), core * mix(0.3, 1.0, fresh));
-  col *= 1.0 + core * 3.0 * fresh;
-  float glow = exp(-a / max(uWidth * 1.7, 1e-4)) * body * 0.55;
-  vec3 outc = col * ink + vec3(1.0, 0.08, 0.06) * glow * (0.5 + fresh);
-  float alpha = clamp(max(ink, glow * 0.6), 0.0, 1.0) * uAmt;
+  // a blade-light streak: tapered both ends, white-hot core, narrow red halo
+  float body = pow(sin(3.14159 * t), 0.8);
+  float w = uWidth * body;
+  float a = abs(v);
+  float core = smoothstep(w * 0.45, 0.0, a);
+  float rim = smoothstep(w, w * 0.2, a);
+  float halo = exp(-a / max(uWidth * 2.2, 1e-4)) * body;
+  vec3 col = vec3(1.0, 0.93, 0.86) * core * 2.2 + vec3(0.95, 0.1, 0.12) * (rim * 0.9 + halo * 0.6);
+  float alpha = clamp(max(rim, halo * 0.5), 0.0, 1.0) * uAmt;
+  vec3 outc = col;
   gl_FragColor = vec4(outc * uAmt, alpha);
 }`;
 
@@ -114,15 +108,12 @@ export function Slash() {
     const u = mat.uniforms;
     u.uCenter.value.set(frame.cardNdc.x, frame.cardNdc.y);
     u.uAspect.value = frame.aspect;
+    // the head leads with the blade, the tail chases it, so the light travels and is gone;
+    // the seam on the card (Card.tsx) carries the cut afterwards
     u.uHead.value = lerp(U_START, U_END, strike);
-    u.uTail.value = U_START;
-    // fat while striking, then settles to a glowing hairline scar
-    const settle = smoothSeg(p, 0.72, 0.82);
-    u.uWidth.value = lerp(0.075, 0.011, settle);
-    u.uAmt.value =
-      p < 0.678
-        ? 0
-        : lerp(1, 0.9, smoothSeg(p, 0.8, 1)) * (1 - smoothSeg(frame.x, 0, 0.4));
+    u.uTail.value = lerp(U_START, U_END, Math.pow(strike, 2.2));
+    u.uWidth.value = 0.022;
+    u.uAmt.value = p < 0.678 ? 0 : 1 - smoothSeg(p, 0.71, 0.735);
     u.uTime.value = frame.time;
   });
 

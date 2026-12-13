@@ -25,6 +25,21 @@ interface SwordRig {
   draw?: THREE.AnimationAction;
 }
 
+/** Leg chain (and the hips that carry it). */
+const LEG_BONE = /^(Root|pelvis|thigh|calf|foot|ball)_?/;
+/** Soles sit this far above the road so toes never cut into it (lowest vertex ≈ −0.05 m). */
+const FOOT_LIFT = 0.05;
+
+/** A copy of `clip` keeping only the tracks whose bone name passes `keep`. */
+function onlyBones(
+  clip: THREE.AnimationClip | undefined,
+  keep: (bone: string) => boolean,
+): THREE.AnimationClip | undefined {
+  if (!clip) return undefined;
+  const tracks = clip.tracks.filter((t) => keep(t.name.split(".")[0]));
+  return new THREE.AnimationClip(`${clip.name}_part`, clip.duration, tracks);
+}
+
 function scrubbed(mixer: THREE.AnimationMixer, clip?: THREE.AnimationClip) {
   if (!clip) return undefined;
   const a = mixer.clipAction(clip);
@@ -49,6 +64,9 @@ export function Samurai() {
   const sword = useRef<SwordRig | null>(null);
   const [attach, setAttach] = useState<THREE.Object3D | null>(null);
   const tmp = useMemo(() => new THREE.Vector3(), []);
+  const ray = useMemo(() => new THREE.Raycaster(), []);
+  const down = useMemo(() => new THREE.Vector3(0, -1, 0), []);
+  const groundY = useRef<number | null>(null);
 
   const onReady = useCallback((root: THREE.Object3D, clips: THREE.AnimationClip[]) => {
     const mixer = new THREE.AnimationMixer(root);
@@ -72,11 +90,17 @@ export function Samurai() {
         setEnvStrength(mat, mat.name === "Samurai_Armour" ? 1.0 : 0.5),
       );
     });
+    // The three clips plant the feet in different spots and blending them made the feet
+    // skate across the road. Legs and hips now hold the standoff stance throughout; only
+    // the upper body blends idle -> standoff -> draw.
+    const legs = (n: string) => LEG_BONE.test(n);
+    const upper = (n: string) => !LEG_BONE.test(n);
+    loop(onlyBones(clip("Standoff"), legs));
     rig.current = {
       mixer,
-      idle: loop(clip("Idle_Wind")),
-      standoff: loop(clip("Standoff")),
-      draw: scrubbed(mixer, clip("Draw")),
+      idle: loop(onlyBones(clip("Idle_Wind"), upper)),
+      standoff: loop(onlyBones(clip("Standoff"), upper)),
+      draw: scrubbed(mixer, onlyBones(clip("Draw"), upper)),
       lods,
     };
     setAttach(root.getObjectByName("KatanaAttach") ?? null);
@@ -112,10 +136,24 @@ export function Samurai() {
     [],
   );
 
-  useFrame(({ camera }, dtRaw) => {
+  useFrame(({ camera, scene }, dtRaw) => {
     const g = group.current;
     const b = body.current;
     if (!g || !b) return;
+    if (groundY.current === null) {
+      // stand on the real road: the crossing surface is not at y = 0
+      const hits: THREE.Mesh[] = [];
+      scene.traverse((o) => {
+        if ((o.name === "Roads" || o.name === "Ground") && (o as THREE.Mesh).isMesh)
+          hits.push(o as THREE.Mesh);
+      });
+      if (hits.length) {
+        ray.set(tmp.set(WORLD.samurai.position[0], 50, WORLD.samurai.position[2]), down);
+        const h = ray.intersectObjects(hits, false)[0];
+        groundY.current = h ? h.point.y : 0;
+        g.position.y = WORLD.samurai.position[1] + groundY.current + FOOT_LIFT;
+      }
+    }
     const p = frame.p;
     // visible once the camera nears street level. Only the body is hidden: the rim lights
     // stay in the scene at zero intensity, since a light appearing changes the light count

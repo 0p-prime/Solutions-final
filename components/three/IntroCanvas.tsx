@@ -176,8 +176,11 @@ export default function IntroCanvas({
         toneMapping: high ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.05,
       }}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, scene, camera }) => {
         gl.setClearColor("#000000");
+        // dev only: lets the Playwright checks inspect the live scene
+        if (process.env.NODE_ENV === "development")
+          (window as unknown as { __r3f?: object }).__r3f = { gl, scene, camera, THREE };
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
           onFail();

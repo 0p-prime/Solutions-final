@@ -27,12 +27,13 @@ void main(){
   vec2 n = vec2(-uDir.y, uDir.x);
   float v = abs(dot(vP, n));
   float u = dot(vP, uDir);
-  float along = smoothstep(2.0, 1.2, abs(u));
-  float gap = uGap;
-  float core = smoothstep(gap + 0.05, gap * 0.4, v);
-  float glow = exp(-max(v - gap, 0.0) * 2.4);
-  vec3 hot = mix(vec3(1.0, 0.18, 0.1), vec3(1.0, 0.85, 0.7), core * 0.9);
-  vec3 col = hot * (core * 3.0 + glow * 0.9) * along * uAmt;
+  // only along the cut inside the card, a hot hairline on each cut edge and a short halo
+  float along = smoothstep(2.15, 1.6, abs(u));
+  float edge = abs(v - uGap);
+  float core = smoothstep(0.03, 0.0, edge);
+  float glow = exp(-edge * 14.0);
+  vec3 hot = mix(vec3(0.9, 0.08, 0.05), vec3(1.0, 0.72, 0.5), core);
+  vec3 col = hot * (core * 1.6 + glow * 0.45) * along * uAmt;
   float flick = 0.92 + 0.08 * sin(uTime * 40.0);
   gl_FragColor = vec4(col * flick, 1.0);
 }`;
@@ -46,10 +47,16 @@ export function Card() {
   const group = useRef<THREE.Group>(null);
   const left = useRef<THREE.Object3D | null>(null);
   const right = useRef<THREE.Object3D | null>(null);
+  const leftBase = useRef(new THREE.Vector3());
+  const rightBase = useRef(new THREE.Vector3());
   const textures = useRef<ReturnType<typeof makeCardTextures> | null>(null);
   const world = useMemo(() => new THREE.Vector3(), []);
   const normal = useMemo(
     () => new THREE.Vector2(-Math.sin(CUT_ANGLE), Math.cos(CUT_ANGLE)),
+    [],
+  );
+  const dir = useMemo(
+    () => new THREE.Vector2(Math.cos(CUT_ANGLE), Math.sin(CUT_ANGLE)),
     [],
   );
 
@@ -85,19 +92,30 @@ export function Card() {
     // Only draw the face and seal in code if the GLB (or placeholder) arrives without maps.
     // The GLB ships without UVs: project card space (x,y) onto 0-1 so face and seal line up
     // across the cut. The back is mirrored so the art reads correctly after the flip.
+    // Vertices are quantized: the node's scale and offset bring them back to card metres,
+    // so project through the mesh's local matrix (relative to the card root).
+    root.updateMatrixWorld(true);
+    const toCard = new THREE.Matrix4();
+    const inv = root.matrixWorld.clone().invert();
+    const v = new THREE.Vector3();
     root.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh || m.geometry.attributes.uv) return;
+      toCard.multiplyMatrices(inv, m.matrixWorld);
       const pos = m.geometry.attributes.position;
       const back = (m.material as THREE.Material).name === "CardBack";
       const uv = new Float32Array(pos.count * 2);
       for (let i = 0; i < pos.count; i++) {
-        const u = (pos.getX(i) + 1.25) / 2.5;
+        v.fromBufferAttribute(pos, i).applyMatrix4(toCard);
+        const u = (v.x + 1.25) / 2.5;
         uv[i * 2] = back ? 1 - u : u;
-        uv[i * 2 + 1] = (pos.getY(i) + 1.75) / 3.5;
+        uv[i * 2 + 1] = (v.y + 1.75) / 3.5;
       }
       m.geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     });
+    // each half carries its own offset from the card centre; the split adds to it
+    if (left.current) leftBase.current.copy(left.current.position);
+    if (right.current) rightBase.current.copy(right.current.position);
     const needs = [...mats].some(
       (m) => (m.name === "CardFront" || m.name === "CardBack") && !m.map,
     );
@@ -147,25 +165,33 @@ export function Card() {
     g.rotation.z = (1 - descend) * 0.35 + sway * 0.012;
     g.rotation.x = Math.sin(frame.time * 0.27) * 0.015;
 
-    // split along the cut
+    // The cut: the halves shear along the blade line (top half slides down it, bottom half
+    // drops), a thin hot seam between them; then they part slowly to frame the title.
     const s = frame.split;
+    const part = smoothSeg(p, 0.76, 0.9);
     const chapterAway = smoothSeg(frame.x, 0, 2.2);
-    const d =
-      s * 2.1 +
-      (1 - Math.exp(-(p - 0.78) * 2.5)) * (p > 0.78 ? 0.35 : 0) +
-      chapterAway * 2.2;
-    const push = s * 0.5 + chapterAway * 3;
+    const d = s * 0.14 + part * 1.5 + chapterAway * 2.2;
+    const slide = s * 0.5;
+    const push = s * 0.3 + chapterAway * 3;
     if (left.current) {
-      left.current.position.set(normal.x * d, normal.y * d, push * 0.5);
-      left.current.rotation.z = 0.1 * s + chapterAway * 0.12;
+      left.current.position
+        .set(normal.x * d - dir.x * slide, normal.y * d - dir.y * slide, push * 0.5)
+        .add(leftBase.current);
+      left.current.rotation.z = 0.05 * s + 0.06 * part + chapterAway * 0.12;
     }
     if (right.current) {
-      right.current.position.set(-normal.x * d, -normal.y * d, -push);
-      right.current.rotation.z = -0.085 * s - chapterAway * 0.1;
+      right.current.position
+        .set(
+          -normal.x * d + dir.x * slide * 0.4,
+          -normal.y * d + dir.y * slide * 0.4 - s * 0.28,
+          -push,
+        )
+        .add(rightBase.current);
+      right.current.rotation.z = -0.07 * s - 0.05 * part - chapterAway * 0.1;
     }
     glowMat.uniforms.uAmt.value =
-      smoothSeg(p, 0.7, 0.74) * (1 - 0.35 * smoothSeg(p, 0.8, 1)) * (1 - chapterAway);
-    glowMat.uniforms.uGap.value = Math.max(0.0, d * 1.0 - 0.02);
+      smoothSeg(p, 0.69, 0.71) * (1 - smoothSeg(p, 0.78, 0.9)) * (1 - chapterAway);
+    glowMat.uniforms.uGap.value = Math.max(0.0, d - 0.01);
 
     // card centre in aspect-corrected NDC for the slash
     g.getWorldPosition(world);
@@ -206,7 +232,10 @@ function GapLight({ card }: { card: React.RefObject<THREE.Group | null> }) {
     l.position.set(0, 0, 0.8);
     g.localToWorld(l.position);
     l.intensity = g.visible
-      ? frame.split * 260 * (0.8 + 0.2 * Math.sin(frame.time * 8))
+      ? frame.split *
+        (1 - smoothSeg(frame.p, 0.78, 0.9)) *
+        45 *
+        (0.85 + 0.15 * Math.sin(frame.time * 8))
       : 0;
   });
   return (

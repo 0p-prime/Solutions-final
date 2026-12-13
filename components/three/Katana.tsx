@@ -35,10 +35,10 @@ interface Pose {
 
 /** One pose per suit chapter: text alternates sides, the katana takes the opposite half. */
 const CHAPTER_POSES: Pose[] = [
-  { x: 0.46, y: -0.14, z: -1.55, a: 12, roll: 0, scale: 1 },
-  { x: -0.46, y: 0.06, z: -1.75, a: 58, roll: 0.5, scale: 1 },
-  { x: 0.5, y: 0.0, z: -1.0, a: 94, roll: 0.9, scale: 1 },
-  { x: -0.52, y: -0.05, z: -1.45, a: -80, roll: 0.2, scale: 1 },
+  { x: 0.42, y: -0.12, z: -1.1, a: 10, roll: 0, scale: 1 },
+  { x: -0.44, y: 0.04, z: -1.2, a: 52, roll: 0.5, scale: 1 },
+  { x: 0.46, y: 0.0, z: -0.78, a: 92, roll: 0.9, scale: 1 },
+  { x: -0.46, y: -0.04, z: -1.05, a: -78, roll: 0.2, scale: 1 },
 ];
 
 /** Reflection strength per katana material: the mirror blade needs the studio env map. */
@@ -51,7 +51,7 @@ const KATANA_ENV: Record<string, number> = {
 };
 
 /** Intro: the camera-space katana sits this far in front of the camera (smaller = bigger on screen). */
-const INTRO_DEPTH = -4.2;
+const INTRO_DEPTH = -2.7;
 
 const gleamUniforms = { uGleam: { value: -1 }, uGleamAmt: { value: 0 } };
 
@@ -118,9 +118,10 @@ export function Katana() {
   const sheath = useRef<THREE.Object3D | null>(null);
   const sheathRest = useMemo(() => new THREE.Vector3(), []);
   const bladeNode = useRef<THREE.Object3D | null>(null);
-  const draw = useRef<{ mixer: THREE.AnimationMixer; action: THREE.AnimationAction } | null>(
-    null,
-  );
+  const draw = useRef<{
+    mixer: THREE.AnimationMixer;
+    action: THREE.AnimationAction;
+  } | null>(null);
   const flare = useRef<THREE.Sprite>(null);
   const flareTex = useMemo(() => makeFlareTexture(), []);
   const tmp = useMemo(() => new THREE.Vector3(), []);
