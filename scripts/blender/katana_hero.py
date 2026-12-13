@@ -292,58 +292,15 @@ class G:
 
 
 def hamon_image():
-    """Original procedural hamon + steel masks. u = along the blade (0..L), v = distance from the
-    edge (0..3.6 cm). R = hardened-steel mask, G = nie cloud / sparkle, B = ashi streaks,
-    A = faint utsuri reflection band."""
+    """R = hardened-steel mask, G = nie cloud, B = ashi, A = utsuri (see katana_tex.py)."""
+    import importlib
+    sys.path.insert(0, HERE)
+    import katana_tex
+    importlib.reload(katana_tex)
     W, H = 6144, 384
-    rng = np.random.default_rng(20271)
-    s_mm = (np.arange(W) + 0.5) / W * L * 1000.0
-    d_mm = (np.arange(H) + 0.5) / H * 36.0
-
-    def filt(sx, sy, seed):
-        r = np.random.default_rng(seed).standard_normal((H, W)).astype(np.float32)
-        fy = np.fft.fftfreq(H)[:, None]
-        fx = np.fft.fftfreq(W)[None, :]
-        g = np.exp(-2 * (pi ** 2) * ((fx * sx) ** 2 + (fy * sy) ** 2))
-        o = np.fft.ifft2(np.fft.fft2(r) * g).real
-        return (o / (o.std() + 1e-9)).astype(np.float32)
-
-    # boundary line of the hamon (distance from the edge, mm): gentle notare + clustered gunome
-    b = 5.6 + 1.2 * np.sin(2 * pi * s_mm / 210 + 0.6) + 0.8 * np.sin(2 * pi * s_mm / 97 + 2.0)
-    c = 12.0
-    pts = []
-    while c < L * 1000 - 10:
-        sp = rng.uniform(13, 27)
-        h = rng.uniform(1.2, 4.6)
-        w = sp * rng.uniform(0.28, 0.42)
-        kind = rng.uniform()
-        pts.append((c, h, w, 1.5 if kind < 0.7 else 1.05))   # round gunome / pointed togari
-        c += sp
-    bumps = np.zeros(W, np.float32)
-    for (c0, h, w, p) in pts:
-        bumps = np.maximum(bumps, h * np.exp(-(np.abs(s_mm - c0) / w) ** p))
-    b = b + bumps
-    b = np.maximum(b, 3.2)
-    cloud = filt(14, 5, 1)
-    warp = 0.9 * cloud + 0.35 * filt(4, 2, 2)
-    soft = 0.32
-    dd = d_mm[:, None]
-    M = 1.0 / (1.0 + np.exp(-((b[None, :] + warp) - dd) / soft))
-    # ashi: thin streaks from the boundary toward the edge
-    ash = filt(3, 60, 3)[0:1, :] * np.ones((H, 1), np.float32)
-    ash = filt(2.5, 80, 3)
-    band = np.exp(-((dd - (b[None, :] - 1.8)) / 2.2) ** 2)
-    ashm = np.clip((ash - 1.2) * 1.5, 0, 1) * band
-    M = np.clip(M + 0.55 * ashm, 0, 1)
-    # nie cloud: soft bright mottling inside the hardened zone, strongest near the boundary
-    nie = np.clip(0.5 + 0.35 * filt(7, 4, 4) + 0.25 * filt(2, 2, 5), 0, 1)
-    sparkle = np.clip(0.5 + 0.5 * filt(1.2, 1.2, 6), 0, 1)
-    utsuri = np.exp(-((dd - (b[None, :] + 8.0)) / 2.6) ** 2) * np.clip(0.5 + 0.5 * filt(10, 4, 7), 0, 1) * 0.7
+    d = katana_tex.hamon_arrays(L, W, H)
     img = np.zeros((H, W, 4), np.float32)
-    img[..., 0] = M
-    img[..., 1] = nie * 0.7 + sparkle * 0.3
-    img[..., 2] = ashm
-    img[..., 3] = utsuri
+    img[..., 0], img[..., 1], img[..., 2], img[..., 3] = d["M"], d["cloud"], d["ashi"], d["utsuri"]
     im = bpy.data.images.new("katana_hamon", W, H, alpha=True, float_buffer=False)
     im.colorspace_settings.name = "Non-Color"
     im.pixels.foreach_set(img.reshape(-1))
@@ -351,6 +308,20 @@ def hamon_image():
     im.filepath_raw = os.path.join(ROOT, "assets-src", "katana_hamon.png")
     im.file_format = "PNG"
     im.save()
+    im.pack()
+    return im
+
+
+def scratch_image():
+    sys.path.insert(0, HERE)
+    import katana_tex
+    a = katana_tex.scratch_array(4096, 256)
+    img = np.zeros((256, 4096, 4), np.float32)
+    img[..., 0] = img[..., 1] = img[..., 2] = a
+    img[..., 3] = 1
+    im = bpy.data.images.new("katana_scratch", 4096, 256, alpha=False, float_buffer=False)
+    im.colorspace_settings.name = "Non-Color"
+    im.pixels.foreach_set(img.reshape(-1))
     im.pack()
     return im
 
@@ -370,23 +341,24 @@ def mat_blade():
     utsuri = im.outputs["Alpha"]
     uv = g.n("ShaderNodeSeparateXYZ")
     g.l(tc.outputs["UV"], uv.inputs["Vector"])
-    # polish scratches: long, thin, along the blade
-    v1 = g.mapping(tc.outputs["UV"], (30, 900, 1))
-    v2 = g.mapping(tc.outputs["UV"], (140, 2600, 1), (3, 5, 0))
-    sc1 = g.ramp(g.noise(v1, 1.0, 2.0, 0.6), [(0.58, (0, 0, 0)), (0.78, (1, 1, 1))])
-    sc2 = g.ramp(g.noise(v2, 1.0, 1.0, 0.6), [(0.62, (0, 0, 0)), (0.82, (1, 1, 1))])
-    bw1 = g.n("ShaderNodeRGBToBW"); g.l(sc1, bw1.inputs[0])
-    bw2 = g.n("ShaderNodeRGBToBW"); g.l(sc2, bw2.inputs[0])
-    scratch = g.math("ADD", bw1.outputs[0], g.math("MULTIPLY", bw2.outputs[0], 0.7), clamp=True)
+    # polish scratches: baked thin streaks along the blade (no aliasing)
+    st = g.n("ShaderNodeTexImage")
+    st.image = scratch_image()
+    st.extension = "EXTEND"
+    st.interpolation = "Linear"
+    g.l(tc.outputs["UV"], st.inputs["Vector"])
+    scratch = g.n("ShaderNodeSeparateColor")
+    g.l(st.outputs["Color"], scratch.inputs["Color"])
+    scratch = scratch.outputs[0]
     # body steel: slightly cool dark with a faint hada grain, hardened zone: bright and cloudy
     hada = g.noise(g.mapping(tc.outputs["UV"], (12, 140, 1)), 1.0, 5.0, 0.6)
-    body = g.mix(g.math("MULTIPLY", hada, 0.6), (0.10, 0.105, 0.12, 1), (0.17, 0.18, 0.20, 1))
-    bright = g.mix(cl, (0.42, 0.44, 0.46, 1), (0.70, 0.72, 0.75, 1))
+    body = g.mix(g.math("MULTIPLY", hada, 0.6), (0.40, 0.42, 0.45, 1), (0.52, 0.54, 0.57, 1))
+    bright = g.mix(cl, (0.30, 0.31, 0.33, 1), (0.46, 0.48, 0.50, 1))
     col = g.mix(g.math("POWER", M, 1.0), body, bright)
     col = g.mix(g.math("MULTIPLY", utsuri, 0.3), col, (0.5, 0.52, 0.55, 1))
     g.l(col, b.inputs["Base Color"])
     b.inputs["Metallic"].default_value = 1.0
-    rough = g.math("ADD", g.math("ADD", 0.075, g.math("MULTIPLY", M, 0.36)), g.math("MULTIPLY", scratch, 0.035))
+    rough = g.math("ADD", g.math("ADD", 0.055, g.math("MULTIPLY", M, 0.50)), g.math("MULTIPLY", scratch, 0.035))
     rough = g.math("ADD", rough, g.math("MULTIPLY", cl, g.math("MULTIPLY", M, 0.10)))
     g.l(rough, b.inputs["Roughness"])
     b.inputs["Anisotropic"].default_value = 0.35
@@ -510,7 +482,7 @@ def mat_horn():
     m, nt, b = new_mat("KatanaHorn")
     g = G(nt)
     tc = g.n("ShaderNodeTexCoord")
-    b.inputs["Base Color"].default_value = hexcol("#16100a")
+    b.inputs["Base Color"].default_value = hexcol("#120b08")
     b.inputs["Roughness"].default_value = 0.2
     b.inputs["Coat Weight"].default_value = 0.6
     b.inputs["Coat Roughness"].default_value = 0.05
@@ -538,7 +510,7 @@ def mat_tang():
 MAT = dict(
     steel=mat_blade(), gold=mat_gold(), iron=mat_iron(), same=mat_same(),
     silk=silk_graph("KatanaSilk", "#4e040d", 1 / 0.00042, 0.46, 0.55),
-    sageo=silk_graph("KatanaSageo", "#3a0409", 1 / 0.0006, 0.5, 0.5, 0.05),
+    sageo=silk_graph("KatanaSageo", "#2c0307", 1 / 0.0006, 0.62, 0.5, 0.0),
     lac=mat_lacquer(), horn=mat_horn(), wood=mat_wood(), tang=mat_tang(),
 )
 
@@ -566,7 +538,7 @@ def build_blade():
     sk = L - LK
     fr = B["shinogi_pos"]
     bohi = B["bo_hi"]
-    ss = list(np.linspace(0.0, sk, 420)) + list(np.linspace(sk, L - 0.0006, 90)[1:])
+    ss = list(np.linspace(0.0, sk, 420)) + list(np.linspace(sk + 0.0004, L - 0.0006, 90))
     SH = {0, 1, 7, 8, 9, 10, 17}      # sharp point indices in the front half (set below by position)
     rows = []
     sharp_idx = None
@@ -582,8 +554,9 @@ def build_blade():
             xt = -w / 2 + 0.74 * w
             xs = -w / 2 + (xt + w / 2) * u ** 1.9
             xe = xt + (w / 2 - xt) * math.sqrt(max(1 - u * u, 0))
-            thk = th * (1 - 0.55 * u ** 2)
-        xr = xs + fr * (xe - xs)
+            thk = th * (1 - 0.55 * u ** 2) * (0.93 + 0.07 * min(u / 0.08, 1.0))
+        frr = fr if s <= sk else fr - 0.085
+        xr = xs + frr * (xe - xs)
         ym = thk * 0.5 * 0.90
         yr = thk * 0.5
         ye = 0.00012
@@ -644,6 +617,14 @@ def build_blade():
                 e = bm.edges.get((vr[i][j], vr[i + 1][j]))
                 if e:
                     e.smooth = False
+    yi = 420 - 1
+    for j in range(nr):
+        e = bm.edges.get((vr[yi + 1][j], vr[yi + 1][(j + 1) % nr]))
+        if e:
+            e.smooth = False
+        e = bm.edges.get((vr[yi][j], vr[yi][(j + 1) % nr]))
+        if e:
+            e.smooth = False
     set_uv(bm, uvl, uvmap)
     return reg(make_obj("Blade", bm, [MAT["steel"]], root))
 
@@ -656,7 +637,7 @@ def build_tang():
     for i in range(6):
         z = 0.004 - tl * i / 5
         k = 1 - 0.12 * i / 5
-        rows.append([Vector((x * k, y * k * 0.9, z)) for x, y in superellipse(tw / 2, tt / 2, 6, 16)])
+        rows.append([Vector((x * k + tx(z), y * k * 0.9, z)) for x, y in superellipse(tw / 2, tt / 2, 6, 16)])
     loft(bm, rows)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return reg(make_obj("Nakago", bm, [MAT["tang"]], root))
@@ -748,6 +729,7 @@ def build_tsuba():
     bm.from_mesh(me2)
     bpy.data.meshes.remove(me)
     bpy.data.meshes.remove(me2)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
         f.smooth = True
     ob = make_obj("Tsuba", bm, [MAT["iron"]], root)
@@ -806,13 +788,20 @@ def tsuka_ab(z):
     return TA0 * k, TB0 * k
 
 
+RT = 4.0      # radius of the slight tsuka curve (continues the blade curve)
+
+
+def tx(z):
+    return RT * (1 - math.cos(z / RT))
+
+
 def surf(phi, z, off):
     a, b = tsuka_ab(z)
     c, s = math.cos(phi), math.sin(phi)
     nx, ny = c / a, s / b
     nl = math.hypot(nx, ny)
     nx, ny = nx / nl, ny / nl
-    return Vector((a * c + nx * off, b * s + ny * off, z))
+    return Vector((a * c + nx * off + tx(z), b * s + ny * off, z))
 
 
 def build_same_and_core():
@@ -823,7 +812,7 @@ def build_same_and_core():
     zs = np.linspace(TS_TOP + 0.0004, TS_BOT + 0.002, N)
     for z in zs:
         a, b = tsuka_ab(z)
-        rows.append([Vector((a * math.cos(2 * pi * k / 72), b * math.sin(2 * pi * k / 72), z)) for k in range(72)])
+        rows.append([Vector((a * math.cos(2 * pi * k / 72) + tx(z), b * math.sin(2 * pi * k / 72), z)) for k in range(72)])
     loft(bm, rows)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     reg(make_obj("Same", bm, [MAT["same"]], root))
@@ -831,7 +820,7 @@ def build_same_and_core():
     rows = []
     for z in np.linspace(TS_TOP, TS_BOT + 0.004, 24):
         a, b = tsuka_ab(z)
-        rows.append([Vector(((a - 0.0016) * math.cos(2 * pi * k / 32), (b - 0.0016) * math.sin(2 * pi * k / 32), z)) for k in range(32)])
+        rows.append([Vector(((a - 0.0016) * math.cos(2 * pi * k / 32) + tx(z), (b - 0.0016) * math.sin(2 * pi * k / 32), z)) for k in range(32)])
     loft(bm, rows)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     reg(make_obj("TsukaCore", bm, [MAT["wood"]], root))
@@ -902,7 +891,7 @@ def build_fuchi_kashira():
         z = TS_TOP - d
         inf = float(np.interp(d, cz, ci))
         a, b = tsuka_ab(z)
-        rows.append([Vector(((a + inf) * math.cos(2 * pi * k / 80), (b + inf) * math.sin(2 * pi * k / 80), z)) for k in range(80)])
+        rows.append([Vector(((a + inf) * math.cos(2 * pi * k / 80) + tx(z), (b + inf) * math.sin(2 * pi * k / 80), z)) for k in range(80)])
     loft(bm, rows, close_start=False, close_end=False)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
@@ -918,7 +907,7 @@ def build_fuchi_kashira():
         inf = 0.0030 - 0.0007 * math.sin(pi * d / cyl * 3) ** 2 if d < cyl else 0.0030
         inf = 0.0031 if d < 0.0012 else (0.0027 + 0.0004 * math.cos(d * 700))
         a, b = tsuka_ab(z)
-        rows.append([Vector(((a + inf) * math.cos(2 * pi * k / 80), (b + inf) * math.sin(2 * pi * k / 80), z)) for k in range(80)])
+        rows.append([Vector(((a + inf) * math.cos(2 * pi * k / 80) + tx(z), (b + inf) * math.sin(2 * pi * k / 80), z)) for k in range(80)])
     zb = top - cyl
     dome = cm(SP["kashira"]["height"]) - cyl + 0.0008
     for q in np.linspace(0.04, 1.0, 22):
@@ -927,10 +916,10 @@ def build_fuchi_kashira():
         sc = math.cos(q * pi / 2)
         a, b = tsuka_ab(zb)
         inf = 0.0029
-        rows.append([Vector(((a + inf) * sc * math.cos(2 * pi * k / 80), (b + inf) * sc * math.sin(2 * pi * k / 80), z)) for k in range(80)])
+        rows.append([Vector(((a + inf) * sc * math.cos(2 * pi * k / 80) + tx(zb), (b + inf) * sc * math.sin(2 * pi * k / 80), z)) for k in range(80)])
     # collapse the last ring to a point
     pole = rows[-1]
-    c = Vector((0, 0, pole[0].z))
+    c = Vector((tx(zb), 0, pole[0].z))
     rows[-1] = [c.copy() for _ in pole]
     vr = loft(bm, rows, close_start=False, close_end=False)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
@@ -962,7 +951,7 @@ def build_menuki(zc, pd):
         p3 = []
         for (x, y) in full:
             a, b = tsuka_ab(zm + y)
-            p3.append((x * side, side * (b * math.sqrt(max(1 - (x / a) ** 2, 0.2)) + 0.0013), zm + y))
+            p3.append((x * side + tx(zm + y), side * (b * math.sqrt(max(1 - (x / a) ** 2, 0.2)) + 0.0013), zm + y))
         polys.append((p3, False))
     me = wire_mesh(polys, 0.00085, closed=False, res=3, ures=3)
     bm.from_mesh(me)
@@ -973,7 +962,7 @@ def build_menuki(zc, pd):
     for side in (1, -1):
         a, b = tsuka_ab(zm)
         bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.0015,
-                                  matrix=Matrix.Translation((0.0010 * side, side * (b + 0.0016), zm + 0.0004)))
+                                  matrix=Matrix.Translation((0.0010 * side + tx(zm), side * (b + 0.0016), zm + 0.0004)))
     for f in bm.faces:
         f.smooth = True
     return reg(make_obj("Menuki", bm, [MAT["gold"]], root))
@@ -1057,9 +1046,9 @@ def saya_kurikata(s_k):
                 an = math.radians(a0 + 90 * k / (n - 1))
                 pts.append((px + r * math.cos(an), py + r * math.sin(an)))
         return pts
-    outer = rr(0, 0.0045, 0.0125, 0.0075, 0.004)
-    hole = rr(0, 0.0062, 0.0050, 0.0016, 0.0013, 5)[::-1]
-    me = curve_mesh([outer, hole], 0.0072, bevel=0.0012, bres=3, ures=4)
+    outer = [(x, y + 0.0045) for x, y in superellipse(0.0135, 0.0075, 3.2, 56)]
+    hole = [(x, y + 0.0055) for x, y in superellipse(0.0085, 0.0036, 3.0, 28)][::-1]
+    me = curve_mesh([outer, hole], 0.0078, bevel=0.0016, bres=4, ures=4)
     bm = bmesh.new()
     bm.from_mesh(me)
     bpy.data.meshes.remove(me)
@@ -1070,7 +1059,7 @@ def saya_kurikata(s_k):
     for f in bm.faces:
         f.smooth = True
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    reg(make_obj("Kurikata", bm, [MAT["horn"]], saya_root))
+    reg(make_obj("Kurikata", bm, [MAT["lac"]], saya_root))
     return a
 
 
@@ -1106,11 +1095,12 @@ def strip(bm, uvl, uvmap, pts, ups, w, th, K=6):
 def build_sageo(s_k):
     wd = cm(SP["sageo"]["width"])
     hang = cm(SP["sageo"]["hang_length"])
+    turns_ = 2.6
     a, b = saya_ab(s_k)
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new("UVMap")
     uvmap = {}
-    n_h = -(a + 0.0021 + 0.0062)      # slot centre
+    n_h = -(a + 0.0040)      # slot centre
     # tail A: wrap loops around the saya toward the mouth
     pts, ups = [], []
     turns = 2.6
@@ -1137,7 +1127,10 @@ def build_sageo(s_k):
         d.y *= 1.0
         d = d.normalized() if d.length > 1e-6 else Vector((0, 1, 0))
         ups.append(d)
-    strip(bm, uvl, uvmap, pts, ups, wd, 0.0014, 6)
+    strip(bm, uvl, uvmap, pts, ups, wd, 0.0022, 6)
+    # knot where the cord ends (tucked under the last wrap)
+    bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=1.0,
+                              matrix=Matrix.Translation(pts[-1]) @ Matrix.Diagonal((0.0075, 0.0075, 0.0075, 1)))
     # tail B: falls under gravity (the local -X direction when the sword lies edge-up)
     pts, ups = [], []
     N = 90
@@ -1151,8 +1144,15 @@ def build_sageo(s_k):
             y = 0.0008 * (1 - m) + y * m
         pts.append(bf(n, y, s))
         ups.append(Vector((0, 1, 0)).normalized())
-    strip(bm, uvl, uvmap, pts, ups, wd, 0.0014, 6)
-    # small tassel-free blunt end cap: a flat knot
+    strip(bm, uvl, uvmap, pts, ups, wd, 0.0022, 6)
+    bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=1.0,
+                              matrix=Matrix.Translation(pts[-1]) @ Matrix.Diagonal((0.0085, 0.0045, 0.0085, 1)))
+    # tying knot at the kurikata slot, binding both tails
+    kp = bf(n_h - 0.012, 0.0, s_k - 0.004)
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1.0,
+                              matrix=Matrix.Translation(kp) @ Matrix.Diagonal((0.0075, 0.0120, 0.0105, 1)))
+    for f in bm.faces:
+        f.smooth = True
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     set_uv(bm, uvl, uvmap)
     return reg(make_obj("Sageo", bm, [MAT["sageo"]], saya_root))

@@ -131,6 +131,8 @@ def area(name, loc, target, size, watts, color=(1, 1, 1), shape="RECTANGLE", sy=
 
 
 def world_studio():
+    """dark gradient studio: black camera backdrop, dim HDRI for glossy reflections, structured
+    reflector cards (long strips + flags) so polished steel shows crisp bands on a dark body."""
     w = bpy.data.worlds.new("studio")
     sc.world = w
     w.use_nodes = True
@@ -140,21 +142,30 @@ def world_studio():
     bg = nt.nodes.new("ShaderNodeBackground")
     env = nt.nodes.new("ShaderNodeTexEnvironment")
     env.image = bpy.data.images.load(HDRI)
-    bg2 = nt.nodes.new("ShaderNodeBackground")
-    bg2.inputs["Color"].default_value = (0.012, 0.013, 0.015, 1)
+    dark = nt.nodes.new("ShaderNodeBackground")
+    dark.inputs["Color"].default_value = (0.010, 0.011, 0.013, 1)
     lp = nt.nodes.new("ShaderNodeLightPath")
-    mix = nt.nodes.new("ShaderNodeMixShader")
+    mix_c = nt.nodes.new("ShaderNodeMixShader")
+    mix_g = nt.nodes.new("ShaderNodeMixShader")
+    gl = nt.nodes.new("ShaderNodeBackground")
+    gl.inputs["Strength"].default_value = 0.10
     nt.links.new(env.outputs["Color"], bg.inputs["Color"])
-    bg.inputs["Strength"].default_value = 0.9
-    nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs["Fac"])
-    nt.links.new(bg.outputs["Background"], mix.inputs[1])
-    nt.links.new(bg2.outputs["Background"], mix.inputs[2])
-    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+    nt.links.new(env.outputs["Color"], gl.inputs["Color"])
+    bg.inputs["Strength"].default_value = 0.75
+    nt.links.new(lp.outputs["Is Glossy Ray"], mix_g.inputs["Fac"])
+    nt.links.new(bg.outputs["Background"], mix_g.inputs[1])
+    nt.links.new(gl.outputs["Background"], mix_g.inputs[2])
+    nt.links.new(lp.outputs["Is Camera Ray"], mix_c.inputs["Fac"])
+    nt.links.new(mix_g.outputs["Shader"], mix_c.inputs[1])
+    nt.links.new(dark.outputs["Background"], mix_c.inputs[2])
+    nt.links.new(mix_c.outputs["Shader"], out.inputs["Surface"])
     clear_lights()
-    # soft strip + kicker to define the polished blade
-    area("strip", (0.0, -1.4, 1.2), (0, 0, 0), 2.4, 260, sy=0.35)
-    area("kick", (-1.2, 1.0, 0.8), (0, 0, 0), 1.0, 120, color=(0.9, 0.95, 1.0))
-    area("front", (0.0, -3.0, 0.4), (0, 0, 0), 3.0, 50, sy=1.2)
+    # reflector strips (visible in the mirror-polished body as crisp light bands)
+    area("strip_hi", (0.2, -1.6, 1.5), (0, 0, 0), 3.0, 75, sy=0.16)
+    area("strip_lo", (-0.3, -1.5, -1.0), (0, 0, 0), 3.0, 140, sy=0.10)
+    area("strip_side", (1.7, -0.9, 0.3), (0, 0, 0), 2.4, 45, sy=0.20, color=(0.95, 0.97, 1.0))
+    area("kick", (-1.3, 1.2, 0.8), (0, 0, 0), 1.2, 50, color=(0.9, 0.95, 1.0))
+    area("key", (0.6, -2.0, 0.9), (0, 0, 0), 1.8, 25, sy=0.9)
 
 
 def world_night():
