@@ -89,9 +89,31 @@ The same technique (adapted) drives the lower home sections (featured games onwa
 
 ## Gallery `/gallery`
 
-- Past editions from `data/gallery.json` (images in `public/gallery/`, optimised).
-- Masonry or horizontal "scroll painting" layout; images reveal with an ink wipe.
-- Lightbox with keyboard and swipe navigation. Lazy-load everything.
+Rebuilt 2026-12-13 (doc 10) on the camera technique of reference video 1.
+
+- **Stage** (`components/sections/gallery/GalleryStage.tsx` + `components/three/GalleryCanvas.tsx`):
+  a sticky section ~3.6 screens tall. An original 35 mm SLR (`public/models/camera.glb`,
+  `scripts/blender/camera.py`) sits at the centre of a ring of frames in one R3F scene.
+  Scroll beats: rest (three near frames, the far row dim behind the camera) → the view
+  rises so the far row becomes the ring around the camera → the ring orbits while the
+  camera turns → the view lines up on the lens and dollies through the glass into the
+  iris until the frame is black; the grid then scrolls up on the same black. Fully
+  reversible, damped. Captions (Inter headline + one line, no labels/counters) crossfade
+  per chapter; the first chapter title is the page's h1. Clicking a frame opens the
+  Lightbox.
+- **Data**: `data/gallery.json` `stage` (label, `ringSize`, 2–4 chapters) and `items`.
+  The ring takes real photos (`kind: "photo"` with `src`) first and fills up to
+  `ringSize` with interim renders (`kind: "render"`, `placeholder: true`) of the site's
+  own 3D world in `public/images/gallery-interim/`. Renders are never captioned as photos
+  of a past edition. To add real photos: drop them in `public/gallery/`, add items with
+  `src`, `width`, `height`, `edition`; delete render items when there are enough.
+- **Tiers**: High/Medium get the 3D stage (poster still under it until textures are
+  uploaded and shaders linked); Lite and phones get the same pinned stage as stills of
+  the 3D stage (`public/images/gallery-stage/beat-N[-p].webp`) crossfading per chapter;
+  reduced motion and no WebGL get no pin: one still, the chapter copy, then the grid.
+- **Grid** below the stage, "Every frame": photos by edition, then the renders in their
+  own block; every tile opens the Lightbox (keyboard and swipe). This is the path to every
+  image without 3D.
 
 ## FAQ / Contact `/faq`
 

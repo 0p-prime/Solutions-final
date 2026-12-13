@@ -69,10 +69,25 @@ models (step 1) are only a fallback.
 6. Make the lite-tier image plates by rendering the high-tier scene (or Blender) to
    images at fixed camera positions.
 
+## Gallery stage (`/gallery`)
+
+- `public/models/camera.glb`: original 35 mm SLR, `scripts/blender/camera.py`
+  (`scripts/blender/build.sh camera`), ~29k tris, ~250 KB (meshopt + quantised, one 512²
+  WebP leatherette normal map). Real size in metres, lens along +Z; nodes `SLR` (opaque,
+  10 materials) and `LensGlass` (two alpha-blended glass elements). The lens is hollow:
+  baffled inner barrel, seven-blade iris, dark rear disc, for the dolly into the lens.
+- Frames are `meshBasicMaterial` rounded planes in the same scene (real depth, fog falloff),
+  decoded off the main thread with `ImageBitmapLoader` and downscaled to 1024 px wide.
+- Same warm-up rules as the home showcase: frameloop `never` until every texture is
+  uploaded (one per frame) and `compileAsync` has linked the programs, then one frame;
+  a poster still covers the canvas until then. `canvasDpr(1.5)` pixel cap.
+- Lite/phones: stills of the stage (`public/images/gallery-stage/`), no WebGL.
+
 ## R3F rules
 
 - One `<Canvas>` for the intro, mounted only on the home page; unmount and dispose on
-  route change. Other pages use DOM/CSS effects, not WebGL.
+  route change. Other pages use DOM/CSS effects, not WebGL. Exception (doc 10,
+  2026-12-13): the `/gallery` stage has its own canvas.
 - Never set React state inside `useFrame`; mutate refs.
 - Instancing for repeated meshes; share materials and geometries.
 - Pause rendering when the canvas is off-screen or the tab is hidden.

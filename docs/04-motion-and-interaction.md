@@ -104,3 +104,13 @@ Fallbacks:
   "GAME CLEAR: ♠ A" and a shareable reaction-time card; lose shows "GAME OVER".
 - Built in 2D canvas or DOM (not the main 3D scene), lazy-loaded, under 30 KB.
   Fully closable with Esc, never blocks the site.
+
+## Gallery stage (`/gallery`, reference video 1)
+
+- Pinned (sticky) for ~3.6 screens; ScrollTrigger progress is damped in the render loop, so
+  the scene is slow and weighty while captions swap quickly (0.45 s blur + fade + 18 px
+  lift, CSS transitions on scroll thresholds, not scrubbed).
+- Beats: rest with a faint pointer drift and a slow sway of the camera body → rise into
+  the ring → orbit → dolly into the lens to black → the grid scrolls up on the same black.
+  Reversible.
+- Reduced motion: no pin, no scrub, no blur: one still, the chapter copy, the grid.

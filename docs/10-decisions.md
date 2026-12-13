@@ -99,3 +99,12 @@ katana and samurai. It overrides the stylised low-poly decision above.
 | Heavy work timing | One-off GPU/main-thread work (showcase canvas mount, texture uploads, raster shader builds) is done behind the loader or while the page is not scrolling (`lib/scroll-quiet.ts`), never mid-scroll. Hidden overlays that will fade in start at 1% opacity so they are rasterised early | 05 |
 | City chunk | Occlusion-culled against the intro camera path (2.0 MB, 102k tris). **Changing the camera path, pointer parallax, sway or chapter lift in `Driver.tsx` means rebuilding the chunk** (`make -C world chunk`) | 05 |
 | Suit names | The Ghost-of-Tsushima-style stance names (Stone, Moon, Water, Wind) are replaced by the **Alice in Borderland suit rules**, on the human's request: Spades = physical, Hearts = psychological, Diamonds = intelligence, Clubs = teamwork, and the card's rank is its difficulty. Rule lines are our own wording (`suits[].rule`) | 01, 03 |
+
+## 2026-12-13: gallery camera stage
+
+| Topic | Decision | Docs affected |
+|---|---|---|
+| Gallery | The human asked for the **exact camera effect of reference video 1** on `/gallery`: a film SLR in a ring of frames, pinned, scroll drives orbit and a dolly into the lens. Built as an R3F stage (frames are planes in the same scene as the camera) instead of the DOM/CSS recipe in the breakdown; the plain grid stays below it | 03, 05 |
+| Camera model | **Original 35 mm SLR** built by Blender script (`scripts/blender/camera.py`): black satin body, dark blood-red leatherette, knurled dials, prime lens with a real inner barrel and iris. No brand, no lettering | 05 |
+| Interim frames | No real photos yet (Q8): the ring is filled with **original renders of the site's own 3D world** (`kind: "render"`, `placeholder: true`), never presented as photos of past editions; real photos take precedence automatically | 03 |
+
