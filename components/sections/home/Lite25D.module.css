@@ -1,0 +1,56 @@
+.leaf {
+  position: absolute;
+  top: -6%;
+  width: 0.6rem;
+  height: 0.9rem;
+  border-radius: 0 100% 0 100%;
+  background: linear-gradient(135deg, #f12a1c, #8b0a1f);
+  opacity: 0.85;
+  animation: fall linear infinite;
+  will-change: transform;
+}
+
+@keyframes fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(14vw, 55vh, 0) rotate(240deg);
+  }
+  100% {
+    transform: translate3d(-6vw, 112vh, 0) rotate(520deg);
+  }
+}
+
+.neonOn {
+  animation: flick 3.2s steps(1, end) infinite;
+}
+
+@keyframes flick {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  41% {
+    opacity: 1;
+  }
+  42% {
+    opacity: 0.35;
+  }
+  44% {
+    opacity: 1;
+  }
+  71% {
+    opacity: 0.6;
+  }
+  72% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf,
+  .neonOn {
+    animation: none;
+  }
+}

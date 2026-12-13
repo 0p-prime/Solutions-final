@@ -1,0 +1,36 @@
+import type { Suit } from "@/lib/data";
+
+export interface ChapterData {
+  suit: Suit;
+  /** Stone / Moon / Water / Wind (data/events.json suits[].stance). */
+  stance: string;
+  kanji: string;
+  /** "Physical", "Psychological", ... (first part of the suit meaning). */
+  meaning: string;
+  /** "robotics, hardware, circuits" (rest of the suit meaning). */
+  detail: string;
+  /** Example events for this suit, best rank first. */
+  events: { slug: string; name: string; rank: string }[];
+}
+
+export interface StatData {
+  id: string;
+  label: string;
+  value: string | number;
+}
+
+export interface HomeData {
+  name: string;
+  edition: string;
+  theme: string;
+  tagline: string;
+  registerUrl: string;
+  /** ISO start date for the visa countdown, or null while dates are a placeholder. */
+  visaTarget: string | null;
+  /** Mono line shown on the airship panel while dates are unknown. */
+  visaLabel: string;
+  datesLabel: string;
+  chapters: ChapterData[];
+  stats: StatData[];
+  statsSource: string;
+}
