@@ -87,15 +87,11 @@ export function FeaturedGames({ games }: { games: FeaturedGame[] }) {
     <section
       ref={root}
       aria-labelledby="featured-heading"
-      className="relative z-10 overflow-hidden bg-ink-950 py-section-md md:py-section-lg"
+      className="relative z-10 overflow-hidden py-section-lg"
     >
       <div className="mx-auto max-w-content px-5 md:px-10">
         <div id="featured-heading">
-          <SectionHeader
-            label="Flagship games"
-            title="Four kings. Four stances."
-            kanji="王"
-          >
+          <SectionHeader title="Four kings. Four stances.">
             <p>
               The King is the biggest game in each suit: the hardest problem, the largest
               prize. Pick your stance.
@@ -129,8 +125,8 @@ export function FeaturedGames({ games }: { games: FeaturedGame[] }) {
                 prize={g.prize}
                 mode={g.mode}
               />
-              <p className="mt-4 text-center label text-ash-400">
-                {SUIT_META[g.suit].label} · {SUIT_META[g.suit].stance}
+              <p className="mt-4 text-center text-small text-ash-400">
+                King of {SUIT_META[g.suit].stance}
               </p>
             </li>
           ))}

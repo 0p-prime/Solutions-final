@@ -5,31 +5,25 @@ import type { HomeData, StatData } from "./types";
 
 function Stat({ stat }: { stat: StatData }) {
   return (
-    <div className="border-t border-paper-100/15 pt-5">
-      <p className="font-mono text-[clamp(1.5rem,0.9rem+2.4vw,2.5rem)] leading-none font-medium text-paper-100 tabular-nums">
+    <div>
+      <p className="headline text-[clamp(2rem,1.4rem+2.2vw,3.5rem)] leading-none whitespace-nowrap text-paper-100 tabular-nums">
         <CountUp value={stat.value} />
       </p>
-      <p className="mt-3 label text-ash-400">{stat.label}</p>
+      <p className="mt-3 text-body text-ash-400">{stat.label}</p>
     </div>
   );
 }
 
-/** Key numbers (read from data/site.json) that roll up once. */
+/** Key numbers from the last edition (data/site.json), rolled up once. */
 export function VisaStrip({ data }: { data: HomeData }) {
   return (
-    <section
-      aria-labelledby="numbers-heading"
-      className="relative z-10 bg-ink-950 py-section-sm md:py-section-md"
-    >
+    <section aria-labelledby="numbers-heading" className="relative z-10 py-section-lg">
       <div className="mx-auto max-w-content px-5 md:px-10">
-        <p className="label text-neon-cyan">Last edition &middot; {data.statsSource}</p>
-        <h2
-          id="numbers-heading"
-          className="mt-3 max-w-[22ch] font-display text-h1 leading-[1.02] font-bold text-paper-100"
-        >
+        <h2 id="numbers-heading" className="max-w-[18ch] headline text-h2 text-paper-100">
           The game has been played before.
         </h2>
-        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 md:mt-14 md:grid-cols-4 md:gap-x-10">
+        <p className="mt-4 text-lead text-ash-400">Figures from {data.statsSource}.</p>
+        <div className="mt-14 grid grid-cols-2 gap-x-8 gap-y-12 md:mt-20 md:grid-cols-4">
           {data.stats.map((s) => (
             <Stat key={s.id} stat={s} />
           ))}
@@ -42,30 +36,26 @@ export function VisaStrip({ data }: { data: HomeData }) {
 /** Closing call to action with the visa countdown. */
 export function FinalCta({ data }: { data: HomeData }) {
   return (
-    <section
-      aria-labelledby="final-heading"
-      className="relative z-10 overflow-hidden bg-ink-950 py-section-md md:py-section-lg"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-[radial-gradient(ellipse_at_50%_100%,rgba(200,16,46,0.4),rgba(139,10,31,0.12)_45%,transparent_72%)]"
-      />
-      <div className="relative mx-auto flex max-w-content flex-col items-center px-5 text-center md:px-10">
+    <section aria-labelledby="final-heading" className="relative z-10 py-section-lg">
+      <div className="mx-auto flex max-w-content flex-col items-center px-5 text-center md:px-10">
         <h2
           id="final-heading"
-          className="font-display text-[clamp(2.75rem,8vw,7rem)] leading-[0.98] font-bold tracking-[-0.02em] text-paper-100"
+          className="max-w-[14ch] headline text-[clamp(2.75rem,1.5rem+5.5vw,6rem)] leading-[1.02] text-paper-100"
         >
-          Your visa is <span className="text-blood-500">running out.</span>
+          Your visa is running out.
         </h2>
         <div className="mt-10">
           <VisaTimer target={data.visaTarget} label="Visa expires in" />
         </div>
-        <div className="mt-10">
-          <Button href={data.registerUrl} size="lg" arrow>
-            Register
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+          <Button href={data.registerUrl} size="lg">
+            Register on Unstop
+          </Button>
+          <Button href="/events" variant="ghost">
+            See all games
           </Button>
         </div>
-        <p className="mt-6 label text-ash-400">{data.datesLabel}</p>
+        <p className="mt-6 text-small text-ash-400">{data.datesLabel}</p>
       </div>
     </section>
   );

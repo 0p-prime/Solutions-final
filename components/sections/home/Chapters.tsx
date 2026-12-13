@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { forwardRef, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
@@ -30,7 +31,6 @@ function Chapter({
   mode: Mode;
 }) {
   const right = index % 2 === 1;
-  const num = String(index + 1).padStart(2, "0");
   const overCanvas = mode !== "static";
 
   return (
@@ -48,73 +48,45 @@ function Chapter({
             : "bg-gradient-to-r from-ink-950/85 via-ink-950/55 to-transparent md:from-ink-950/80 md:via-ink-950/40"
         } ${overCanvas ? "" : "opacity-60"}`}
       />
-      {/* ghost numeral */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute top-1/2 -translate-y-1/2 font-display text-[min(62vw,44vh)] leading-none font-bold text-paper-100/[0.05] select-none ${
-          right ? "left-[-4vw]" : "right-[-4vw]"
-        }`}
-      >
-        {num}
-      </span>
-
       <div className="relative mx-auto w-full max-w-content px-5 md:px-10">
-        <div data-ch="text" className={`w-full md:w-[46%] ${right ? "md:ml-auto" : ""}`}>
-          <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="font-kanji text-[clamp(3.5rem,8vw,6rem)] leading-none text-blood-500"
-            >
-              {chapter.kanji}
-            </span>
-            <span className="h-px w-10 bg-paper-100/30" aria-hidden="true" />
-            <p className="flex items-center gap-2 label text-paper-100/80">
-              <SuitIcon suit={chapter.suit} size="1rem" />
-              <span>
-                {num} &middot; {chapter.meaning}
-              </span>
-            </p>
-          </div>
+        <div data-ch="text" className={`w-full md:w-[44%] ${right ? "md:ml-auto" : ""}`}>
+          <p className="flex items-center gap-2 text-body text-paper-100/80">
+            <SuitIcon suit={chapter.suit} size="1rem" />
+            {chapter.meaning}
+          </p>
 
           <h2
             id={`chapter-${chapter.suit}`}
             data-ch="title"
-            className="mt-4 font-display text-[clamp(3.25rem,10vw,7rem)] leading-[0.95] font-bold tracking-[-0.02em] text-paper-100 uppercase"
+            className="mt-3 font-display text-[clamp(3.25rem,9vw,6.5rem)] leading-[0.95] font-bold tracking-[-0.02em] text-paper-100"
           >
             {chapter.stance}
           </h2>
 
-          <p data-ch="body" className="mt-4 max-w-[30rem] text-body text-paper-100/85">
-            <span className="font-semibold text-paper-100">{chapter.meaning}.</span>{" "}
+          <p data-ch="body" className="mt-5 max-w-[30rem] text-lead text-ash-400">
             <span className="capitalize">{chapter.detail}</span>.
           </p>
 
-          <ul
-            data-ch="events"
-            className="mt-6 max-w-[30rem] divide-y divide-paper-100/10 border-y border-paper-100/10"
-          >
+          <ul data-ch="events" className="mt-8 max-w-[30rem]">
             {chapter.events.map((e) => (
               <li key={e.slug}>
                 <Link
                   href={`/events/${e.slug}`}
-                  className="group flex min-h-11 items-center gap-4 py-2 text-paper-100 transition-colors duration-200 hover:text-white"
+                  className="group flex min-h-11 items-center justify-between gap-4 py-1.5 text-[1.1875rem] font-medium text-paper-100/90 transition-colors duration-200 hover:text-paper-100"
                 >
-                  <span className="w-6 label text-gold-400">{e.rank}</span>
-                  <span className="flex-1 font-display text-h3">{e.name}</span>
-                  <span
+                  {e.name}
+                  <ChevronRight
                     aria-hidden="true"
-                    className="text-blood-500 transition-transform duration-200 group-hover:translate-x-1"
-                  >
-                    &rarr;
-                  </span>
+                    className="size-4 text-ash-600 transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-paper-100"
+                  />
                 </Link>
               </li>
             ))}
           </ul>
 
-          <div data-ch="cta" className="mt-7">
-            <Button href={`/events?suit=${chapter.suit}`} variant="secondary" arrow>
-              Enter the {chapter.stance} games
+          <div data-ch="cta" className="mt-6">
+            <Button href={`/events?suit=${chapter.suit}`} variant="ghost">
+              See the {chapter.stance} games
             </Button>
           </div>
         </div>
