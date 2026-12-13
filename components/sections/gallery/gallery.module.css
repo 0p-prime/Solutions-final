@@ -1,12 +1,4 @@
-/* Lightbox open + slide change. Opacity/transform only; off under reduced motion. */
-@keyframes lb-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
+/* Lightbox slide change. Opacity/transform only; off under reduced motion. */
 @keyframes lb-in {
   from {
     opacity: 0;
@@ -18,24 +10,16 @@
   }
 }
 
-.dialog[open] {
-  animation: lb-fade 0.25s var(--ease-settle) both;
-  overscroll-behavior: contain;
-}
-.dialog::backdrop {
-  background: rgb(7 8 11 / 0.85);
-}
-
 .enter {
   animation: lb-in 0.35s var(--ease-settle) both;
 }
 
 .stage {
   touch-action: pan-y pinch-zoom;
+  overscroll-behavior: contain;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dialog[open],
   .enter {
     animation: none;
   }

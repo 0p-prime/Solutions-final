@@ -51,11 +51,11 @@ export default function GalleryPage() {
 
   return (
     <PageMain>
-      <SectionHeader as="h1" label="Past editions" title="Gallery" kanji="影">
+      <SectionHeader as="h1" title="Gallery">
         <p>
           {pending
             ? `Photos from past editions of ${site.name} are being collected and will appear here soon.`
-            : `Moments from past editions of ${site.name}. Select a photo to view it full size.`}
+            : `Moments from past editions of ${site.name}. Select a photo to see it full size.`}
         </p>
       </SectionHeader>
 
