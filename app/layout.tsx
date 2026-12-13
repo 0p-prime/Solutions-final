@@ -10,6 +10,7 @@ import { QualityProvider } from "@/lib/quality-provider";
 import { SmoothScroll } from "@/lib/smooth-scroll";
 import { SoundProvider } from "@/lib/sound";
 import { QualityOverlay } from "@/components/layout/QualityOverlay";
+import { Cursor } from "@/components/layout/Cursor";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
 import { NAV_LINKS } from "@/components/layout/nav-links";
@@ -96,6 +97,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </SmoothScroll>
           </SoundProvider>
           <QualityOverlay />
+          <Cursor />
         </QualityProvider>
         <div className="paper-grain" aria-hidden="true" />
       </body>

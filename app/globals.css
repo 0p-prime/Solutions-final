@@ -312,3 +312,113 @@ html.lenis body {
     transition: none;
   }
 }
+
+/* ---------- custom cursor (components/layout/Cursor.tsx, docs/04) ---------- */
+.cursor-layer {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+}
+.cursor-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cursor-dot,
+.cursor-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+  will-change: transform;
+}
+html.has-cursor .cursor-dot,
+html.has-cursor .cursor-ring {
+  opacity: 1;
+}
+html.has-cursor.cursor-text .cursor-dot,
+html.has-cursor.cursor-text .cursor-ring {
+  opacity: 0;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--color-paper-50);
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+}
+.cursor-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--color-paper-100) 55%, transparent);
+  border-radius: 50%;
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.15s;
+}
+.cursor-blade {
+  position: absolute;
+  inset: -3px;
+  stroke: var(--color-blood-500);
+  opacity: 0;
+  transform: scale(0.6) rotate(-20deg);
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.15s;
+}
+.cursor-label {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  margin-left: 8px;
+  transform: translateY(-50%);
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--color-paper-100);
+  white-space: nowrap;
+  padding: 2px 5px;
+  background: color-mix(in srgb, var(--color-ink-950) 85%, transparent);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.cursor-ring[data-active="true"]::before {
+  transform: scale(0.5);
+  opacity: 0;
+}
+.cursor-ring[data-active="true"] .cursor-blade {
+  opacity: 1;
+  transform: none;
+}
+.cursor-ring[data-active="true"] .cursor-label {
+  opacity: 1;
+}
+.cursor-ring.cursor-press::before,
+.cursor-ring.cursor-press .cursor-blade {
+  transform: scale(0.85);
+}
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor input,
+html.has-cursor textarea,
+html.has-cursor select,
+html.has-cursor [contenteditable="true"] {
+  cursor: auto !important;
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .cursor-layer {
+    display: none;
+  }
+}
