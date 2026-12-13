@@ -17,6 +17,9 @@ import { SceneBoundary } from "./SceneBoundary";
 import { SkipIntro } from "./SkipIntro";
 import type { HomeData } from "./types";
 import { FinalCta, VisaStrip } from "./VisaStrip";
+import { FeaturedGames } from "./FeaturedGames";
+import { AboutBoard } from "./AboutBoard";
+import { SponsorsTeaser } from "./SponsorsTeaser";
 
 // The 3D chunk (three, R3F, drei, postprocessing, scene) loads lazily, after first paint.
 const IntroCanvas = dynamic(() => import("@/components/three/IntroCanvas"), {
@@ -160,7 +163,11 @@ export function HomeExperience({ data }: { data: HomeData }) {
             trigger: intro,
             start: "top top",
             end: "bottom bottom",
-            onToggle: (self) => setInIntro(self.isActive || self.progress === 0),
+            // progress-based (not just onToggle) so a fast jump past the intro, e.g. an
+            // anchor or End key, still hides Skip intro; React drops same-value updates
+            onToggle: (self) => setInIntro(self.progress < 1),
+            onUpdate: (self) => setInIntro(self.progress < 1),
+            onRefresh: (self) => setInIntro(self.progress < 1),
           }),
         );
       } else {
@@ -251,6 +258,9 @@ export function HomeExperience({ data }: { data: HomeData }) {
       </div>
 
       <VisaStrip data={data} />
+      <FeaturedGames games={data.featured} />
+      <AboutBoard about={data.about} organiser={data.organiser} />
+      <SponsorsTeaser sponsors={data.sponsors} />
       <FinalCta data={data} />
 
       {loaderDone && inIntro && !final && <SkipIntro onSkip={handleSkip} />}

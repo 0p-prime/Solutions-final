@@ -1,4 +1,12 @@
-import { getEvents, getFest, getSite, getSuits, type Suit } from "@/lib/data";
+import {
+  formatPrizeINR,
+  getEvents,
+  getFest,
+  getSite,
+  getSponsors,
+  getSuits,
+  type Suit,
+} from "@/lib/data";
 import { SUIT_ORDER } from "@/components/ui";
 import { HomeExperience } from "@/components/sections/home/HomeExperience";
 import type { HomeData } from "@/components/sections/home/types";
@@ -40,6 +48,25 @@ function buildHomeData(): HomeData {
     chapters,
     stats: site.stats.items.map((s) => ({ id: s.id, label: s.label, value: s.value })),
     statsSource: site.stats.source,
+    featured: SUIT_ORDER.flatMap((suit: Suit) => {
+      const king = events.find((e) => e.suit === suit && e.rank === "K");
+      if (!king) return [];
+      return [
+        {
+          slug: king.slug,
+          name: king.name,
+          suit,
+          rank: king.rank,
+          prize: king.prizeINR === null ? null : formatPrizeINR(king.prizeINR),
+          mode: king.mode,
+        },
+      ];
+    }),
+    about: site.about,
+    organiser: site.organiser,
+    sponsors: getSponsors().sponsors.filter(
+      (s) => s.tier === "title" || s.tier === "gold",
+    ),
   };
 }
 

@@ -1,4 +1,4 @@
-import type { Suit } from "@/lib/data";
+import type { Rank, SiteData, Sponsor, Suit } from "@/lib/data";
 
 export interface ChapterData {
   suit: Suit;
@@ -19,6 +19,16 @@ export interface StatData {
   value: string | number;
 }
 
+export interface FeaturedGame {
+  slug: string;
+  name: string;
+  suit: Suit;
+  rank: Rank;
+  /** Formatted prize ("₹15,000") or null. */
+  prize: string | null;
+  mode: "online" | "offline" | "hybrid";
+}
+
 export interface HomeData {
   name: string;
   edition: string;
@@ -33,4 +43,9 @@ export interface HomeData {
   chapters: ChapterData[];
   stats: StatData[];
   statsSource: string;
+  featured: FeaturedGame[];
+  about: SiteData["about"];
+  organiser: string;
+  /** Title + gold sponsors for the teaser strip. */
+  sponsors: Sponsor[];
 }

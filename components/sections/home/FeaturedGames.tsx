@@ -1,0 +1,141 @@
+"use client";
+
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import { gsap } from "@/lib/gsap";
+import { PlayingCard, SectionHeader, SUIT_META } from "@/components/ui";
+import type { FeaturedGame } from "./types";
+
+/** Resting arc of the fanned hand (desktop). Index 0..3, left to right. */
+const ARC = [
+  { rotation: -7, y: 28 },
+  { rotation: -2.5, y: 0 },
+  { rotation: 2.5, y: 0 },
+  { rotation: 7, y: 28 },
+];
+
+/**
+ * Featured games (docs/03 home §4): the K of each suit as large playing cards. On desktop
+ * they start stacked in the centre like a closed hand and fan out into an arc as the
+ * section scrolls through (scrubbed). Phones get a 2×2 grid that rises in; reduced motion
+ * and no-JS show the open hand at rest.
+ */
+export function FeaturedGames({ games }: { games: FeaturedGame[] }) {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const el = root.current;
+      if (!el) return;
+      const cards = gsap.utils.toArray<HTMLElement>("[data-fan]", el);
+      const mm = gsap.matchMedia();
+      mm.add(
+        {
+          desk: "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+          phone: "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
+        },
+        (ctx) => {
+          if (ctx.conditions?.desk) {
+            const hand = el.querySelector<HTMLElement>("[data-hand]")!;
+            const mid = hand.getBoundingClientRect();
+            const cx = mid.left + mid.width / 2;
+            gsap.fromTo(
+              cards,
+              {
+                x: (_, c: HTMLElement) => {
+                  const r = c.getBoundingClientRect();
+                  return cx - (r.left + r.width / 2);
+                },
+                y: 60,
+                rotation: (i) => (i - 1.5) * 3,
+              },
+              {
+                x: 0,
+                y: (i) => ARC[i]?.y ?? 0,
+                rotation: (i) => ARC[i]?.rotation ?? 0,
+                ease: "none",
+                stagger: 0.04,
+                scrollTrigger: {
+                  trigger: hand,
+                  start: "top 85%",
+                  end: "center 55%",
+                  scrub: 0.6,
+                  invalidateOnRefresh: true,
+                },
+              },
+            );
+          } else {
+            gsap.from(cards, {
+              y: 48,
+              autoAlpha: 0,
+              duration: 0.8,
+              ease: "settle",
+              stagger: 0.08,
+              scrollTrigger: { trigger: el, start: "top 75%", once: true },
+            });
+          }
+        },
+      );
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
+  if (games.length === 0) return null;
+
+  return (
+    <section
+      ref={root}
+      aria-labelledby="featured-heading"
+      className="relative z-10 overflow-hidden bg-ink-950 py-section-md md:py-section-lg"
+    >
+      <div className="mx-auto max-w-content px-5 md:px-10">
+        <div id="featured-heading">
+          <SectionHeader
+            label="Flagship games"
+            title="Four kings. Four stances."
+            kanji="王"
+          >
+            <p>
+              The King is the biggest game in each suit: the hardest problem, the largest
+              prize. Pick your stance.
+            </p>
+          </SectionHeader>
+        </div>
+
+        <ul
+          data-hand
+          className="mt-14 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-20 md:grid-cols-4 md:gap-x-6 lg:gap-x-10"
+        >
+          {games.map((g, i) => (
+            <li
+              key={g.slug}
+              data-fan
+              className="md:[transform:rotate(var(--r))_translateY(var(--y))]"
+              style={
+                {
+                  "--r": `${ARC[i]?.rotation ?? 0}deg`,
+                  "--y": `${ARC[i]?.y ?? 0}px`,
+                  zIndex: i === 1 || i === 2 ? 2 : 1,
+                } as React.CSSProperties
+              }
+            >
+              <PlayingCard
+                href={`/events/${g.slug}`}
+                slug={g.slug}
+                rank={g.rank}
+                suit={g.suit}
+                name={g.name}
+                prize={g.prize}
+                mode={g.mode}
+              />
+              <p className="mt-4 text-center label text-ash-400">
+                {SUIT_META[g.suit].label} · {SUIT_META[g.suit].stance}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

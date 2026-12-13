@@ -181,6 +181,15 @@ export const siteSchema = z.object({
     .nullable()
     .default(null),
   stats: z.object({ source: z.string(), items: z.array(statSchema) }),
+  /** "About" block on the home page: who runs the fest. Plain paragraphs. */
+  about: z
+    .object({
+      title: z.string(),
+      paragraphs: z.array(z.string()).min(1),
+      placeholder: placeholderFlag,
+    })
+    .nullable()
+    .default(null),
 });
 export type SiteData = z.infer<typeof siteSchema>;
 

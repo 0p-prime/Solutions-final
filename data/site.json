@@ -31,6 +31,14 @@
     "mapImage": null,
     "placeholder": true
   },
+  "about": {
+    "title": "Built by students, for students",
+    "paragraphs": [
+      "Solutions is the annual tech fest of the Technical Board at the Army Institute of Technology (AIT), Pune. Every edition the board turns the campus into an arena of games: robotics, code, esports, design and business, judged on skill alone.",
+      "The Technical Board is a team of AIT students who plan, build and run every event, from the first problem statement to the final scoreboard."
+    ],
+    "placeholder": true
+  },
   "stats": {
     "source": "Solutions 2K26",
     "items": [
