@@ -403,6 +403,9 @@ html.has-cursor.cursor-text .cursor-ring {
 .cursor-ring[data-active="true"] .cursor-label {
   opacity: 1;
 }
+.cursor-label:empty {
+  display: none;
+}
 .cursor-ring.cursor-press::before,
 .cursor-ring.cursor-press .cursor-blade {
   transform: scale(0.85);

@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 
 /**
  * Custom cursor (docs/04): a small dot plus a thin ring; over links and buttons the ring
- * becomes a blade outline with a label (ENTER / VIEW / FLIP, or `data-cursor="…"` on the
- * element). Fast movement leaves a short ink trail (≤ 20 points, 300 ms fade).
+ * becomes a blade outline with a label (VIEW for internal links, ENTER for external ones, or
+ * `data-cursor="…"` on the element; plain buttons get no label). Fast movement leaves a short ink trail (≤ 20 points, 300 ms fade).
  * Desktop with a fine pointer only, never with reduced motion; the system cursor stays in
  * text inputs. One RAF loop, transforms only, no React state per frame.
  */
@@ -18,7 +18,7 @@ function labelFor(el: Element): string {
   if (custom) return custom;
   const a = el.closest("a[href]");
   if (a) return a.getAttribute("target") === "_blank" ? "ENTER" : "VIEW";
-  return "ENTER";
+  return ""; // plain buttons: the blade alone, no label
 }
 
 export function Cursor() {
