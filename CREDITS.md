@@ -32,7 +32,12 @@ Any sourced model must be listed here with title, author, URL and licence (CC0 /
 
 | Asset | Author | Source URL | Licence |
 |---|---|---|---|
-| (none yet) | | | |
+| katana.glb (katana, sheath) | Solutions 2K27 Technical Board | scripts/blender/katana.py | Original, created for Solutions 2K27 (scripted in Blender) |
+| card.glb (two-half card) | Solutions 2K27 Technical Board | scripts/blender/card.py | Original, created for Solutions 2K27 (scripted in Blender) |
+| airship.glb | Solutions 2K27 Technical Board | scripts/blender/airship.py | Original, created for Solutions 2K27 (scripted in Blender) |
+| samurai.glb | Solutions 2K27 Technical Board | scripts/blender/samurai.py | Original, created for Solutions 2K27 (scripted in Blender) |
+| city.glb (city, tower, neon, road) | Solutions 2K27 Technical Board | scripts/blender/city.py | Original, created for Solutions 2K27 (scripted in Blender) |
+| public/images/intro/* (plates, cut-outs, key art) | Solutions 2K27 Technical Board | scripts/blender/render_plates.py | Original, rendered from the models above |
 
 ## Sounds
 

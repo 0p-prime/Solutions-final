@@ -14,8 +14,10 @@ If either side needs a change, update this file in the same commit.
   `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P scripts/blender/<name>.py`.
   Each script builds from an empty scene and exports; re-running reproduces the asset.
 - Raw `.blend` files go to `assets-src/` (git-ignored). Final files only in `public/`.
-- Optimise every GLB: `npx --yes @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp`
+- Optimise every GLB: `npx --yes @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp --join false --palette false --instance false --flatten false`
   (meshopt, not draco, so no decoder download is needed; drei's `useGLTF` handles meshopt).
+  The extra flags are required: without them gltf-transform merges nodes and renames materials,
+  which breaks lookup by name. `scripts/blender/build.sh <name>` does build + optimise.
 - Materials: glTF PBR (Principled BSDF). Emissive where something glows. Material names
   below are fixed: the site looks them up by name.
 
@@ -60,3 +62,11 @@ WebP layers so the site can parallax them:
 | `keyart-{16x9,9x16}.webp` | full composite with a red moon and sky gradient, empty space in the centre for the title (Static tier and OG fallback) |
 
 Budget: all lite files together ≤ 1.5 MB; 16:9 plates at 1920 px wide, 9:16 at 1080 px wide.
+
+## Notes from the build (as delivered)
+
+- `city.glb` has 6 nodes but 13 primitives (draw calls): each layer has `Concrete` + `Windows`, `Neon` has 3, `Landmark` 2, `Road` 2. Slightly above "12"; still well inside the 120 budget.
+- `Road` also carries the whole ground plane (`RoadWet`); there is no ground in the layer nodes.
+- `Windows` uses an 8x16-cell window texture (base + emissive, webp). `CardFront`/`CardBack` have no texture in the GLB; the site assigns them.
+- Samurai holds the sword with his left hand (+X side). The airship `Panel` is on the +Z flank, 40 m x ~9 m.
+- Lite plates are rendered by `scripts/blender/render_plates.py` then `plates_to_webp.sh`.
