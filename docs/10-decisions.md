@@ -68,3 +68,11 @@ katana and samurai. It overrides the stylised low-poly decision above.
 |---|---|---|
 | City on the site | The human likes the whole Shibuya model, but the website uses **only the smallest chunk that the intro camera sees**, in full detail. The full city (`inner.glb` + 16 outer tiles) is **kept, not deleted**, as the source and for renders | 05, reference/asset-contract |
 | Camera path | The intro stays close to the crossing (crane down from 160 m above the street behind it, then hero, street, standoff); the wide flyover from 900 m out is dropped because it would need the whole city | 04, reference/asset-contract |
+
+## 2026-12-13: build stages 2-6 in one go
+
+| Topic | Decision | Docs affected |
+|---|---|---|
+| Pace | The human asked for **Stages 2 through 6 back to back**, without stopping for review between stages. Each stage still passes its quality gate before the next starts; one review at the end. Stage 7 (launch) is not included | 07 |
+| Missing club content | Built on the marked placeholders in `data/` (dev-only `PlaceholderBadge`); nothing invented as fact | 09 |
+| Schema additions | Event `faq`; site `venue`; sponsors `becomeSponsor`; team `domain`, `suit`, `rank` and group `head`; gallery `width`, `height`, `caption` (all optional, defaults in `lib/data.ts`) | 06 |

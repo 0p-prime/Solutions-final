@@ -24,6 +24,13 @@
     "address": "Army Institute of Technology, Dighi Hills, Pune, Maharashtra",
     "placeholder": true
   },
+  "venue": {
+    "name": "Army Institute of Technology (AIT)",
+    "address": "Army Institute of Technology, Dighi Hills, Pune, Maharashtra 411015",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Army+Institute+of+Technology+Pune",
+    "mapImage": null,
+    "placeholder": true
+  },
   "stats": {
     "source": "Solutions 2K26",
     "items": [

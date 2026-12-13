@@ -11,6 +11,7 @@ export const metadata: Metadata = {
 const GROUP_LABEL = {
   faculty: "Faculty coordinators",
   core: "Core team",
+  head: "Heads",
   coordinator: "Coordinators",
 } as const;
 

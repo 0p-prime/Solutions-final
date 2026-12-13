@@ -2,6 +2,7 @@ export { Button } from "./Button";
 export type { ButtonProps, ButtonVariant, ButtonSize } from "./Button";
 export { HudFrame } from "./HudFrame";
 export { InkReveal } from "./InkReveal";
+export { PlaceholderBadge } from "./PlaceholderBadge";
 export { PlayingCard } from "./PlayingCard";
 export { Seal } from "./Seal";
 export { SectionHeader } from "./SectionHeader";

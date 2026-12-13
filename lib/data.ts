@@ -79,6 +79,8 @@ export const eventSchema = z.object({
   rounds: z.array(roundSchema),
   rules: z.array(z.string()),
   coordinators: z.array(coordinatorSchema),
+  /** Event-specific questions (shown as the event page's FAQ section when non-empty). */
+  faq: z.array(z.object({ question: z.string(), answer: z.string() })).default([]),
   needsReview: z.array(needsReviewField),
 });
 export type EventItem = z.infer<typeof eventSchema>;
@@ -167,6 +169,17 @@ export const siteSchema = z.object({
     address: z.string().nullable(),
     placeholder: placeholderFlag,
   }),
+  /** Venue block on /faq: a static map image (no embedded map) linking to Google Maps. */
+  venue: z
+    .object({
+      name: z.string(),
+      address: z.string(),
+      mapsUrl: url.nullable(),
+      mapImage: z.string().nullable(),
+      placeholder: placeholderFlag,
+    })
+    .nullable()
+    .default(null),
   stats: z.object({ source: z.string(), items: z.array(statSchema) }),
 });
 export type SiteData = z.infer<typeof siteSchema>;
@@ -187,10 +200,19 @@ export const sponsorsSchema = z.object({
       placeholder: placeholderFlag,
     }),
   ),
+  /** "Become a sponsor" block: contact email and a downloadable deck (null until provided). */
+  becomeSponsor: z
+    .object({
+      email: z.string().email().nullable(),
+      deckUrl: z.string().nullable(),
+      placeholder: placeholderFlag,
+    })
+    .default({ email: null, deckUrl: null, placeholder: true }),
 });
 export type Sponsor = z.infer<typeof sponsorsSchema>["sponsors"][number];
 
-const teamGroup = z.enum(["faculty", "core", "coordinator"]);
+/** Order on the page: faculty coordinators, core team, heads by domain, then coordinators. */
+const teamGroup = z.enum(["faculty", "core", "head", "coordinator"]);
 export const teamSchema = z.object({
   _note: z.string(),
   groups: z.array(teamGroup),
@@ -200,6 +222,11 @@ export const teamSchema = z.object({
       name: z.string(),
       role: z.string(),
       group: teamGroup,
+      /** Domain for heads (e.g. "Design", "Web"); groups heads on the page. */
+      domain: z.string().nullable().default(null),
+      /** Card identity chosen by the club (docs/03 "fun touch"); null until chosen. */
+      suit: suitSchema.nullable().default(null),
+      rank: rankSchema.nullable().default(null),
       photo: z.string().nullable(),
       links: z.object({
         instagram: url.optional(),
@@ -220,6 +247,10 @@ export const gallerySchema = z.object({
       src: z.string().nullable(),
       alt: z.string().min(1),
       edition: z.string(),
+      /** Intrinsic size for layout without shift (required once src is set). */
+      width: z.number().int().positive().nullable().default(null),
+      height: z.number().int().positive().nullable().default(null),
+      caption: z.string().nullable().default(null),
       placeholder: placeholderFlag,
     }),
   ),
