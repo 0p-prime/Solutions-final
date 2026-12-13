@@ -365,7 +365,8 @@ def place_signs():
             key = (c["id"], round(a[0]), round(a[1]), int(zl // 3), int(s // 3))
             if key in used: continue
             used.add(key)
-            p0 = a + e * s + n * 0.3; p1 = a + e * (s + w) + n * 0.3
+            off = 0.3 + 0.04 * (len(used) % 4)                  # overlapping signs on one wall: no z-fighting
+            p0 = a + e * s + n * off; p1 = a + e * (s + w) + n * off
             u0, v0, u1, v1 = uvrect(vert, int(r.integers(0, 16 if vert else 8)), int(r.integers(0, 2 if vert else 8)))
             Pn, Nn = quad_arrays((*p0, zl), (*p1, zl), (*p1, zl + h), (*p0, zl + h)); sb.add(Pn, Nn, [(u0, v1), (u1, v1), (u1, v0), (u0, v0)], (1, 1, 1), QI)
             n_v += vert; n_h += (not vert)
