@@ -271,7 +271,21 @@ export const formatPrizeINR = (amount: number): string =>
   `₹${new Intl.NumberFormat("en-IN").format(amount)}`;
 
 /** Events sorted by rank within a suit (A high, 2 low), for grouped lists. */
-const RANK_ORDER = rankSchema.options;
+const RANK_ORDER: readonly Rank[] = [
+  "A",
+  "K",
+  "Q",
+  "J",
+  "10",
+  "9",
+  "8",
+  "7",
+  "6",
+  "5",
+  "4",
+  "3",
+  "2",
+];
 export const getEventsBySuitSorted = (suit: Suit): EventItem[] =>
   getEventsBySuit(suit)
     .slice()

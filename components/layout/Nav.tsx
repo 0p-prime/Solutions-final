@@ -65,7 +65,7 @@ export function Nav({ links, registerUrl, homeLabel }: NavProps) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const apply = () => {
         const p = progress.current.p;
-        ink.style.clipPath = slashPolygon(Math.max(0, p - 0.08));
+        ink.style.clipPath = slashPolygon(Math.max(0, (p - 0.08) / 0.92));
         red.style.clipPath = slashPolygon(p);
       };
       if (first.current) {
@@ -192,7 +192,7 @@ export function Nav({ links, registerUrl, homeLabel }: NavProps) {
         </ul>
 
         <div className="relative z-10 flex items-center gap-1 sm:gap-2">
-          <SoundToggle className="hidden lg:inline-flex" />
+          <SoundToggle className="max-lg:hidden" />
           <Button
             href={registerUrl}
             size="md"
