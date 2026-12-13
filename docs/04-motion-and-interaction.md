@@ -1,0 +1,104 @@
+# 04 · Motion and interaction
+
+## Motion principles
+
+1. **Stillness, then strike.** Hold, then move fast and decisively. Use custom eases:
+   - `blade`: very fast out (`CustomEase` approx. `M0,0 C0.05,0.7 0.1,1 1,1`) for slashes and cuts.
+   - `breath`: slow in-out (`power2.inOut`, 1.2–2s) for camera drifts and fog.
+   - `settle`: `expo.out` 0.6–0.9s for UI entering.
+2. **Scroll is the timeline.** Story moments are scrubbed by scroll (ScrollTrigger
+   `scrub: 1`), not autoplayed, so the user controls pace.
+3. **One hero motion per screen.** Never have two big things competing.
+4. **Durations:** UI micro 150–250ms · reveals 600–900ms · route transitions ≤ 700ms.
+5. **Reduced motion:** replace scrubs/parallax with simple fades, disable the 3D camera
+   flight (show a still frame), disable cursor trails. Content order stays identical.
+
+## Smooth scrolling
+
+- Lenis drives scrolling; ScrollTrigger is synced to Lenis's RAF (follow `gsap-frameworks`
+  and `gsap-scrolltrigger`). One shared GSAP ticker drives Lenis, GSAP and the R3F
+  frameloop (`frameloop="demand"` when the scene is idle or off-screen).
+- Native scroll on touch devices if Lenis feels heavy there (test both).
+- Kill/revert all tweens and triggers on route change (`useGSAP` scope + `gsap.context`).
+
+## The home intro: storyboard
+
+Concept (decided, doc 10): **"Blade cuts the card"**. Loader and scroll technique follow
+reference video 2 (`docs/reference/video-2-hero-scroll-3d.md`).
+
+Pinned section about 500vh tall on desktop (about 350vh on mobile). Progress 0→1 scrubbed.
+
+| Progress | Scene | What moves | Notes |
+|---|---|---|---|
+| 0.00–0.10 | **Fog** | Black, thin fog, red leaves drift on wind. Mono label `ENTERING BORDERLAND…` | Wind direction follows cursor slightly |
+| 0.10–0.35 | **The empty city** | Camera glides forward along a spline into a stylised empty crossing; neon signs flicker on one by one | Camera on a CatmullRom curve sampled by progress |
+| 0.35–0.50 | **The card** | A giant playing card fades in high in the sky, slowly rotating | Card back shows the Solutions seal |
+| 0.50–0.65 | **The standoff** | Samurai silhouette in the centre of the crossing; wind picks up; everything else goes still | Silhouette, not a detailed character |
+| 0.65–0.80 | **The draw** | Katana slides out of the sheath; a gleam travels along the blade | Gold highlight, bloom peaks here |
+| 0.80–0.90 | **The slash** | One fast diagonal red ink slash across the screen; the card splits in two; brief time-freeze | Uses the `blade` ease; sound: sharp cut |
+| 0.90–1.00 | **The title** | "SOLUTIONS 2K27" revealed in the gap; tagline; Register + "See the games" buttons | Then unpin into the Visa strip |
+
+Fallbacks:
+- **Lite tier (phones):** same storyboard but as layered 2.5D: pre-rendered city plate
+  images with parallax, the card and katana as optimised textures on planes, 2D ink
+  slash (SVG/canvas). No real-time city.
+- **Reduced motion / no WebGL:** a single still key-art image with the title and CTAs,
+  then normal page.
+- **Skip intro** button jumps to the title state instantly; remembered in
+  `sessionStorage` so returning visitors aren't forced through it.
+
+## Route transitions
+
+- `SlashTransition`: a diagonal red blade sweeps across (≈300ms), covers, the new route
+  mounts, the cover splits and slides away (≈350ms). Use the View Transitions API where
+  supported (`vercel-react-view-transitions` skill) with a GSAP fallback.
+- Event card → detail page: uses the technique from reference video 3
+  (`docs/reference/video-3-event-transition.md`) instead of the slash: the clicked card
+  morphs into the hero card (shared element), then GAME START text types in. Only this
+  route pair; every other route uses `SlashTransition`.
+
+## Micro-interactions
+
+- **Buttons:** blade-shine sweep on hover; slight press-in on click.
+- **Playing cards:** tilt toward pointer (max 10°), specular gleam follows pointer; flip
+  on click/tap (CSS 3D). Keyboard: Enter flips/opens.
+- **Section reveals:** headings split by line (SplitText) and rise in; brush underline
+  draws; kanji watermark fades to 6% opacity.
+- **Numbers:** prize pool and counters roll up once when visible.
+- **Visa timer:** digits flip like a departure board each second (cheap: CSS only).
+
+## Custom cursor (desktop with fine pointer only)
+
+- Default: small white dot plus thin ring.
+- Over links/buttons: the ring becomes a small blade outline and the label shows
+  (`ENTER`, `VIEW`, `FLIP`).
+- Fast movement leaves a short ink trail (canvas, max about 20 points, fades in 300ms).
+- Never hide the system cursor on touch, in inputs, or with reduced motion. Must not
+  lag: update via `transform` in a single RAF, no React state per frame.
+
+## Sound design
+
+- Howler.js, **muted by default**, `SoundToggle` in the nav and footer, choice saved in
+  `localStorage`. Audio starts only after the user turns it on.
+- Sounds (original or royalty-free licensed, logged in `CREDITS.md`): ambient wind loop,
+  distant city hum, katana draw, slash, card flip, UI tick, GAME START sting.
+- Keep files small (`.webm`/`.mp3`, mono, under 100 KB each except the ambient loop
+  under 500 KB). Lazy-load after first interaction.
+- Volume ducking: ambient lowers during the slash moment.
+
+## Loading screen
+
+- Shows while critical intro assets load (target under 2.5s on 4G for the lite tier).
+- Design: black, a katana slowly drawn as an ink outline whose length = load progress;
+  mono `LOADING GAME DATA… 64%`. At 100%, a quick slash reveals the site.
+- Real progress from drei `useProgress` / the asset manager; never fake long waits.
+  Content-critical HTML (nav, title, CTAs) is in the DOM behind it for SEO and no-JS.
+
+## Easter egg: "The Hidden Duel"
+
+- Trigger: type `duel` anywhere, or tap the seal logo 5 times on mobile.
+- A small overlay mini-game: a standoff. The screen goes still, a symbol flashes after
+  a random delay, and the player must click/tap within a reaction window. Win shows
+  "GAME CLEAR: ♠ A" and a shareable reaction-time card; lose shows "GAME OVER".
+- Built in 2D canvas or DOM (not the main 3D scene), lazy-loaded, under 30 KB.
+  Fully closable with Esc, never blocks the site.

@@ -1,0 +1,30 @@
+# 10 · Decisions log
+
+Decisions made with the human after the kit was written. Newer entries win over older
+docs; the affected doc is updated in the same change.
+
+## 2026-12-13: kickoff interview
+
+| Topic | Decision | Docs affected |
+|---|---|---|
+| Project location | Build inside this kit folder; git, one feature per commit | — |
+| Tagline | **"Draw your card. Draw your blade."** | 09 (Q5 closed) |
+| Fest dates | Not decided: placeholder in `data/site.json`, marked `placeholder: true` | 09 (Q1 open) |
+| Sponsors, team, gallery, FAQ | No real content yet: marked placeholders everywhere | 09 (Q6–Q9 open) |
+| Pace | One stage at a time, stop for review after each | 07 |
+| Hero concept | **"Blade cuts the card"**: a giant playing card floats in fog; on scroll the katana is drawn and one slash splits the card, revealing SOLUTIONS 2K27 + tagline. Motion/loader technique from reference video 2 | 04, 05 |
+| 3D models | **Made by Claude Code in Blender** (scripted with Blender Python, headless), then optimised with gltf-transform. Style: **stylised, clean low-poly**, good metal/lacquer materials | 05, 09 (Q12 closed) |
+| Team page + lower home sections | Scroll/gallery technique from reference video 1 (not used for the hero) | 03 |
+| Event card → event page | Transition technique from reference video 3, **only** for `/events` → `/events/[slug]`. All other routes keep the red `SlashTransition` | 04 |
+
+## Reference videos
+
+Screen recordings sit next to this kit (`../Screen Recording 2026-12-13 *.mp4`). Their
+breakdowns live in `docs/reference/`. Use the technique only: never copy the
+reference sites' branding, text or imagery.
+
+| Video | Use for | Breakdown |
+|---|---|---|
+| `132400.mp4` | Team gallery, lower home scroll | `reference/video-1-team-gallery.md` |
+| `132450.mp4` | Loader, hero, scroll-driven 3D | `reference/video-2-hero-scroll-3d.md` |
+| `132632.mp4` | Card → event detail transition | `reference/video-3-event-transition.md` |
