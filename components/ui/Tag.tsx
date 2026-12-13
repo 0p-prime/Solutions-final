@@ -8,23 +8,22 @@ interface TagProps {
   className?: string;
 }
 
-const KIND: Record<TagKind, { chip: string; dot: string }> = {
-  online: { chip: "border-neon-cyan/50 text-paper-100", dot: "bg-neon-cyan" },
-  offline: { chip: "border-paper-100/40 text-paper-100", dot: "bg-paper-100" },
-  hybrid: { chip: "border-paper-100/40 text-paper-100", dot: "bg-neon-cyan" },
-  team: { chip: "border-ink-700 text-ash-400", dot: "" },
-  prize: { chip: "border-gold-400/60 text-gold-400", dot: "" },
-  neutral: { chip: "border-ink-700 text-ash-400", dot: "" },
+/** Text colour per kind: quiet by default; gold is kept for prize money (docs/02). */
+const KIND: Record<TagKind, string> = {
+  online: "text-paper-100",
+  offline: "text-paper-100",
+  hybrid: "text-paper-100",
+  team: "text-ash-400",
+  prize: "text-gold-400",
+  neutral: "text-ash-400",
 };
 
-/** Small mono chip: mode (online/offline), team size, prize. */
+/** Small quiet pill for a fact: mode, team size, prize. Sentence case, no border. */
 export function Tag({ kind = "neutral", children, className = "" }: TagProps) {
-  const k = KIND[kind];
   return (
     <span
-      className={`inline-flex min-h-6 items-center gap-1.5 rounded-xs border bg-ink-900 px-2 py-1 label whitespace-nowrap ${k.chip} ${className}`}
+      className={`inline-flex min-h-7 items-center rounded-full bg-ink-900 px-3 py-1 label whitespace-nowrap ${KIND[kind]} ${className}`}
     >
-      {k.dot && <span aria-hidden="true" className={`size-1.5 rounded-full ${k.dot}`} />}
       {children}
     </span>
   );

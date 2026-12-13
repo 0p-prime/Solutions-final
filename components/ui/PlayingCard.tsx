@@ -13,14 +13,14 @@ interface PlayingCardProps {
   suit: Suit;
   /** Event name shown on the front. */
   name: string;
-  /** Mono label above the name. */
+  /** Optional small line above the name (none by default). */
   label?: string;
   /** Start face-down (shows the seal). Ignored when `href` is set. */
   defaultFlipped?: boolean;
   className?: string;
   /**
-   * Makes the card a link (e.g. to `/events/[slug]`) instead of a flip button. Tilt and
-   * gleam stay; there is no flip, so the front face is the only face rendered.
+   * Makes the card a link (e.g. to `/events/[slug]`) instead of a flip button. Tilt
+   * stays; there is no flip, so the front face is the only face rendered.
    */
   href?: string;
   /** Event slug, set as `data-event-slug` on the link (hook for the card-to-detail morph). */
@@ -36,7 +36,7 @@ interface PlayingCardProps {
   faceStyle?: CSSProperties;
 }
 
-const MAX_TILT = 10; // degrees (docs/04)
+const MAX_TILT = 8; // degrees (docs/04)
 
 const RANK_NAME: Partial<Record<Rank, string>> = {
   A: "Ace",
@@ -49,12 +49,6 @@ const MODE_TEXT: Record<CardMode, string> = {
   online: "Online",
   offline: "Offline",
   hybrid: "Online + offline",
-};
-
-const MODE_DOT: Record<CardMode, string> = {
-  online: "bg-neon-cyan",
-  offline: "bg-paper-100",
-  hybrid: "bg-neon-cyan",
 };
 
 /** Shippo (seven treasures) rings tile seamlessly; blood-700 on ink-900 reads as a seal field. */
@@ -124,12 +118,14 @@ function Corner({ rank, suit, flip }: { rank: Rank; suit: Suit; flip?: boolean }
   return (
     <span
       aria-hidden="true"
-      className={`absolute flex flex-col items-center leading-none ${
-        flip ? "right-[7%] bottom-[5%] rotate-180" : "top-[5%] left-[7%]"
+      className={`absolute flex w-[12cqw] flex-col items-center leading-none ${
+        flip ? "right-[6%] bottom-[4.5%] rotate-180" : "top-[4.5%] left-[6%]"
       }`}
     >
-      <span className="font-display text-[11cqw] font-bold text-gold-400">{rank}</span>
-      <SuitIcon suit={suit} size="8cqw" className="mt-[1.5cqw]" />
+      <span className="font-display text-[12cqw] font-bold tracking-[-0.04em] text-paper-100">
+        {rank}
+      </span>
+      <SuitIcon suit={suit} size="7.5cqw" className="mt-[1.5cqw]" />
     </span>
   );
 }
@@ -138,67 +134,65 @@ interface FrontProps {
   rank: Rank;
   suit: Suit;
   name: string;
-  label: string;
+  label?: string;
   prize?: string | null;
   mode?: CardMode | null;
   style?: CSSProperties;
 }
 
-/** The front face: one element, so a view-transition name can be set on it later. */
+/**
+ * The front face: one element ([data-card-face]) so the card morph can clone it. A real
+ * card: rank and pip in the corners, one large pip, the game's name set in the display
+ * face. Prize and mode sit quietly at the foot when given.
+ */
 function Front({ rank, suit, name, label, prize, mode, style }: FrontProps) {
-  const meta = SUIT_META[suit];
   const hasMeta = Boolean(prize) || Boolean(mode);
   return (
     <span
       data-card-face=""
-      className={`absolute inset-0 overflow-hidden rounded-card border bg-ink-900 backface-hidden ${meta.borderSoft}`}
-      style={{
-        backgroundImage:
-          "radial-gradient(120% 80% at 50% 0%, rgb(237 234 227 / 0.07), transparent 60%)",
-        ...style,
-      }}
+      className="absolute inset-0 overflow-hidden rounded-card border border-paper-100/12 bg-ink-900 transition-[border-color] duration-200 backface-hidden group-hover:border-paper-100/30 motion-reduce:transition-none"
+      style={style}
     >
       <Corner rank={rank} suit={suit} />
       <Corner rank={rank} suit={suit} flip />
       <span
-        className={`absolute inset-x-[15%] flex flex-col items-center justify-center text-center ${
-          hasMeta ? "top-[15%] bottom-[30%]" : "top-[17%] bottom-[17%]"
+        className={`absolute inset-x-[16%] flex flex-col items-center justify-center text-center ${
+          hasMeta ? "top-[14%] bottom-[28%]" : "top-[16%] bottom-[16%]"
         }`}
       >
-        <SuitIcon suit={suit} size={hasMeta ? "22cqw" : "30cqw"} />
-        <span className="mt-[5cqw] label text-[max(0.625rem,3.4cqw)] text-neon-cyan">
-          {label}
-        </span>
-        <span className="mt-[2cqw] line-clamp-4 font-display text-[max(1rem,8.4cqw)] leading-[1.1] font-bold text-balance text-paper-100">
+        <SuitIcon suit={suit} size={hasMeta ? "26cqw" : "32cqw"} />
+        {label && (
+          <span className="mt-[5cqw] text-[max(0.625rem,3.6cqw)] font-medium text-ash-400">
+            {label}
+          </span>
+        )}
+        <span
+          className={`${label ? "mt-[1.5cqw]" : "mt-[6cqw]"} line-clamp-4 font-display text-[max(1rem,8.4cqw)] leading-[1.1] font-bold text-balance text-paper-100`}
+        >
           {name}
         </span>
       </span>
       {hasMeta && (
-        <span className="absolute bottom-[6%] left-[7%] flex max-w-[66%] flex-col items-start gap-[1.5cqw] leading-none">
+        <span className="absolute bottom-[6%] left-[7%] flex max-w-[64%] flex-col items-start gap-[1.8cqw] leading-none">
           {prize && (
-            <span className="font-mono text-[max(0.8125rem,5.6cqw)] font-medium text-gold-400 tabular-nums">
+            <span className="text-[max(0.8125rem,5.6cqw)] font-semibold tracking-[-0.01em] text-gold-400 tabular-nums">
               {prize}
             </span>
           )}
           {mode && (
-            <span className="inline-flex items-center gap-[2cqw] label text-[max(0.625rem,3.4cqw)] text-paper-100/80">
-              <span
-                aria-hidden="true"
-                className={`size-[max(5px,1.8cqw)] rounded-full ${MODE_DOT[mode]}`}
-              />
+            <span className="text-[max(0.6875rem,3.8cqw)] font-medium text-ash-400">
               {MODE_TEXT[mode]}
             </span>
           )}
         </span>
       )}
-      <span className="card-gleam" />
     </span>
   );
 }
 
 /**
- * Playing card, 2.5:3.5, 12px radius. CSS-3D tilt toward the pointer (max 10 degrees) with a
- * specular gleam. Without `href` it flips on click / Enter / Space; with `href` it is a link
+ * Playing card, 2.5:3.5, 12px radius. CSS-3D tilt toward the pointer (max 8 degrees).
+ * Without `href` it flips on click / Enter / Space; with `href` it is a link
  * (no flip) carrying `data-event-slug`. Tilt is skipped for touch pointers and reduced
  * motion; flip then becomes an instant swap. Width comes from the parent.
  */
@@ -206,7 +200,7 @@ export function PlayingCard({
   rank,
   suit,
   name,
-  label = "Game",
+  label,
   defaultFlipped = false,
   className = "",
   href,
@@ -227,22 +221,18 @@ export function PlayingCard({
     const py = (e.clientY - r.top) / r.height;
     el.style.setProperty("--rx", `${((0.5 - py) * 2 * MAX_TILT).toFixed(2)}deg`);
     el.style.setProperty("--ry", `${((px - 0.5) * 2 * MAX_TILT).toFixed(2)}deg`);
-    el.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
-    el.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
-    el.style.setProperty("--gl", "1");
   };
   const onLeave = (e: PointerEvent<HTMLElement>) => {
     const el = e.currentTarget;
     el.style.setProperty("--rx", "0deg");
     el.style.setProperty("--ry", "0deg");
-    el.style.setProperty("--gl", "0");
   };
 
   const tilt: CSSProperties = {
     transform: "rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))",
   };
   const interactive =
-    "relative block size-full cursor-pointer rounded-card transition-transform duration-150 ease-out transform-3d active:scale-[0.98] motion-reduce:transition-none";
+    "group relative block size-full cursor-pointer rounded-card transition-transform duration-150 ease-out transform-3d active:scale-[0.98] motion-reduce:transition-none";
   const rankName = RANK_NAME[rank] ?? rank;
   const front = (
     <Front
@@ -291,7 +281,7 @@ export function PlayingCard({
         onPointerMove={onMove}
         onPointerLeave={onLeave}
         aria-pressed={flipped}
-        aria-label={`${name}, ${rank} of ${meta.label}. ${flipped ? "Showing the back" : "Showing the front"}. Press to flip.`}
+        aria-label={`${name}, ${rankName} of ${meta.label}. ${flipped ? "Showing the back" : "Showing the front"}. Press to flip.`}
         className={interactive}
         style={tilt}
       >
@@ -306,7 +296,6 @@ export function PlayingCard({
             style={{ transform: "rotateY(180deg)" }}
           >
             <CardBack />
-            <span className="card-gleam" />
           </span>
         </span>
       </button>
