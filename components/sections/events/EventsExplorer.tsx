@@ -16,7 +16,7 @@ import {
 /** Typing pause before the search text is written to the URL and announced. */
 const QUERY_COMMIT_MS = 250;
 /** Nav height + sticky filter bar, used to keep the first results below the bar. */
-const RESULTS_OFFSET_PX = 176;
+const RESULTS_OFFSET_PX = 144;
 
 type ParamPatch = Partial<Record<"suit" | "mode" | "q", string | null>>;
 

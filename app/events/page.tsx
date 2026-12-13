@@ -22,8 +22,6 @@ function loadGroups(): SuitGroupData[] {
   const suits = getSuits();
   return SUIT_KEYS.map((suit) => ({
     suit,
-    kanji: suits[suit].kanji,
-    stance: suits[suit].stance,
     meaning: suits[suit].meaning,
     events: getEventsBySuitSorted(suit).map((e) => ({
       slug: e.slug,
@@ -46,8 +44,9 @@ export default function EventsPage() {
   const total = countEvents(groups);
   return (
     <PageMain>
-      <SectionHeader as="h1" label="All games" title="Choose your game." kanji="札">
-        {total} games in {groups.length} suits. Filter by suit or mode, or search by name.
+      <SectionHeader as="h1" title="Choose your game.">
+        {total} games in {groups.length} suits. Pick a card for the details and the link
+        to register.
       </SectionHeader>
 
       {/* useSearchParams needs a Suspense boundary for static export; the server-rendered

@@ -158,7 +158,7 @@ export function EventsBrowser({
         allChipRef={allChipRef}
       />
 
-      <p aria-hidden="true" className="mt-6 label text-ash-400 md:mt-8">
+      <p aria-hidden="true" className="mt-6 text-small text-ash-400 tabular-nums md:mt-8">
         {shown === total ? `${plural(total)}` : `${shown} of ${plural(total)}`}
       </p>
       <p className="sr-only" aria-live="polite" aria-atomic="true">
@@ -168,21 +168,24 @@ export function EventsBrowser({
       </p>
 
       {visible.length > 0 ? (
-        <div id="events-results" className="mt-6 space-y-14 md:mt-8 md:space-y-20">
+        <div
+          id="events-results"
+          className="mt-10 space-y-section-sm md:mt-14 md:space-y-section-md"
+        >
           {visible.map((g) => (
             <SuitGroup key={g.suit} group={g} />
           ))}
         </div>
       ) : (
-        <div className="mt-8 flex flex-col items-start gap-5 border border-dashed border-ink-700 px-6 py-12 md:items-center md:px-10 md:py-20 md:text-center">
-          <p className="font-display text-h3 font-bold text-paper-100">
+        <div className="mt-8 flex flex-col items-start gap-4 rounded-tile bg-ink-900 px-6 py-12 md:items-center md:px-10 md:py-20 md:text-center">
+          <p className="headline text-h3 text-paper-100">
             No game matches these filters.
           </p>
-          <p className="max-w-lg text-ash-400">
+          <p className="max-w-lg text-pretty text-ash-400">
             {emptyMessage(filters)} Try a shorter word or another suit, or show every game
             again.
           </p>
-          <Button variant="secondary" onClick={reset}>
+          <Button variant="secondary" onClick={reset} className="mt-2">
             Reset filters
           </Button>
         </div>

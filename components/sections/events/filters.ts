@@ -23,8 +23,7 @@ export interface EventCardData {
 
 export interface SuitGroupData {
   suit: Suit;
-  kanji: string;
-  stance: string;
+  /** What kind of games the suit holds (data/events.json suits.meaning). */
   meaning: string;
   /** Sorted by rank, A high. */
   events: EventCardData[];
