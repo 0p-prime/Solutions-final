@@ -12,7 +12,7 @@ export default function HomePage() {
         力
       </span>
       <p className="label text-neon-cyan">{site.theme}</p>
-      <h1 className="font-display text-display font-bold text-paper-100 uppercase">
+      <h1 className="font-display text-[13vw] leading-[0.95] font-bold text-paper-100 uppercase sm:text-display">
         {site.name} <span className="text-blood-500">{site.edition}</span>
       </h1>
       <p className="font-display text-h3 text-paper-100/90">{site.tagline}</p>

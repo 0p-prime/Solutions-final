@@ -41,6 +41,8 @@ All fonts must be free for commercial use (Google Fonts or similar). Self-host w
 
 Type scale (fluid with `clamp`): display 64→160px, h1 40→88, h2 28→48, h3 20→28,
 body 16→18, small 13–14, label 12 mono uppercase with 0.12em tracking.
+Below 640px, long display words (e.g. "SOLUTIONS") may drop under 64px (about 13vw) so
+they never overflow a 390px screen.
 
 ## Space, grid, shape
 
