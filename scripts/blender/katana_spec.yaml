@@ -1,0 +1,47 @@
+# Katana hero spec. Lengths in centimetres (the script converts to metres).
+# Source: tokyo-mini-city-steps.md section K1, checked against Met refs 21811 / 21889
+# (refs/katana/): tsuka/blade ratio in 21811 is about 0.39 (27/70 = 0.386), curve is
+# deepest in the lower third, diamond wrap shows ~11 diamonds. Original design, not a copy.
+units: cm
+blade:
+  nagasa: 70          # edge length, machi to tip
+  sori: 1.8           # sagitta of the spine against the chord
+  width_base: 3.2
+  width_tip: 2.2      # at the yokote (start of the kissaki)
+  thickness_spine: 0.7
+  thickness_tip: 0.45
+  kissaki_length: 3.6
+  shinogi_pos: 0.42   # shinogi ridge, fraction of the width measured from the spine
+  bo_hi: false        # optional groove
+tang:
+  length: 22
+  width: 2.6
+  thickness: 0.55
+habaki:
+  height: 3.0
+tsuba:
+  diameter: 7.5
+  plate_thickness: 0.44
+  rim_thickness: 0.54
+  hole_width: 2.7
+  hole_height: 0.7
+tsuka:
+  length: 27
+  width: 2.9
+  thickness: 2.35
+  strands: 4          # ribbons per direction (4 + 4 -> 11 diamonds along the grip)
+  pitch: 8.6          # axial advance of one ribbon per full turn
+  ribbon_width: 0.85
+fuchi:
+  height: 2.55
+kashira:
+  height: 2.7
+saya:
+  mouth_width: 3.7
+  mouth_thickness: 2.1
+  tip_width: 3.0
+  tip_thickness: 1.65
+  kurikata_at: 11.5   # from the mouth
+sageo:
+  width: 0.7
+  hang_length: 24
