@@ -3,26 +3,26 @@
   {
    "file": "crossing.glb",
    "zone": "inner",
-   "tris": 154471,
+   "tris": 92387,
    "boundsMin": [
     -402.5,
     -9.4,
-    -522.5
+    -492.8
    ],
    "boundsMax": [
     332.0,
     238.7,
     182.2
    ],
-   "bytes": 3277236
+   "bytes": 1867620
   },
   {
    "file": "crossing_far.glb",
    "zone": "outer",
-   "tris": 57421,
+   "tris": 9977,
    "boundsMin": [
-    -758.4,
-    -17.6,
+    -673.7,
+    -15.5,
     -1089.5
    ],
    "boundsMax": [
@@ -30,7 +30,7 @@
     130.0,
     -86.5
    ],
-   "bytes": 448868
+   "bytes": 101288
   }
  ],
  "lamps": [
@@ -311,6 +311,6 @@
   "emissiveIntensity": 1.2,
   "note": "Assign to OuterFacade in crossing_far.glb (map + emissiveMap, emissive white)."
  },
- "totalBytes": 4296092,
+ "totalBytes": 2538896,
  "attribution": "Map data \u00a9 OpenStreetMap contributors (ODbL). Elevation: NASA SRTM."
 }

@@ -49,18 +49,33 @@ Only what the intro camera can see, built from the same generator:
   which mirror `WORLD.cameraPath` / `lookPath` in `lib/intro/assets.ts`;
 - whole **buildings** are kept when their footprint centre is inside the area (no cut buildings);
 - **walls that face away from every camera sample are dropped** (never seen), and so are their signs;
-- ground, roads, rail, trees and furniture are cropped per triangle to the area.
+- ground, roads, rail, trees and furniture are cropped per triangle to the area;
+- **occlusion cull** (`world/scripts/occlusion.py`, rays in `world/blender/visibility.py`, run as
+  parallel headless Blender workers, about 9 min): triangles that no camera position along the
+  intro path can see are dropped (tower floors behind other towers, ground under buildings,
+  streets behind blocks, most of the far skyline). Camera positions follow the Catmull-Rom path
+  of `Driver.tsx` widened by the pointer parallax, idle sway and chapter lift
+  (`web_chunk.occlusion` in `world/config.yaml`). Kept with slack: every triangle touching a
+  visible one, the floor x bay rectangle around the visible windows of each wall plus one cell,
+  everything within 30 m of the camera, and all `Screen_*`;
+- **textures** are chosen per map (`world/scripts/webtex.py`): flat maps (facade ORM and normal,
+  sign albedo) lossless WebP, ground/pavement/asphalt tiles at half size, `Ground` and
+  `Pavement` keep a roughness-only map (no AO map, metal 0), `Asphalt` has no ORM (roughness 0.3,
+  the site's even wet sheen);
+- `export_web.py --chunk` packs with `node scripts/models/pack_glb.mjs` (weld, reorder,
+  quantization, meshopt; no gltf-transform download). Node and material names are unchanged.
 
 | File | Content | Size |
 |---|---|---|
-| `crossing.glb` | Inner detail in view: same nodes and materials as `inner.glb` | 3.28 MB, 154k tris (inner.glb: 5.27 MB, 305k) |
-| `crossing_far.glb` | Outer detail in view, all outer tiles merged: `OuterFacade` etc., untextured, assign `outer_atlas_*` as for the tiles | 0.45 MB, 57k tris |
+| `crossing.glb` | Inner detail in view: same nodes and materials as `inner.glb` | 1.87 MB, 92k tris, 27 draw calls (inner.glb: 5.27 MB, 305k) |
+| `crossing_far.glb` | Outer detail in view, all outer tiles merged: `OuterFacade` etc., untextured, assign `outer_atlas_*` as for the tiles | 0.10 MB, 10k tris, 9 draw calls |
 | `crossing.json` | Bounds, tris, bytes, orientation, the area outline, street-lamp positions in the area (`lamps`) | — |
 
-Total with the shared outer atlas: **4.3 MB** (the full city is 8.1 MB). The site loads
+Total with the shared outer atlas: **2.5 MB** (was 4.3 MB before the occlusion cull and per-map textures; the full city is 8.1 MB). The site loads
 `crossing.glb` behind the loader and streams `crossing_far.glb` + atlas after
-(`deferred` in `ASSETS`). **If the site's camera path changes, update `web_chunk` in
-`world/config.yaml` and rebuild the chunk**, or the camera may see missing buildings or back walls.
+(`deferred` in `ASSETS`). **If the site's camera path (or the pointer parallax / sway ranges in
+`Driver.tsx`) changes, update `web_chunk` in `world/config.yaml` and rebuild the chunk**
+(`make -C world chunk`), or the camera may see missing buildings, back walls or culled faces.
 
 **Files** (`manifest.json` lists them with `bytes`, `tris`, `boundsMin/boundsMax`, `orientation`):
 `inner.glb` (load first, 5.3 MB, 305k tris) and `outer_<i>_<j>.glb` for i,j in 0..3 (400 m tiles of the
