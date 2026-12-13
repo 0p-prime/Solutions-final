@@ -1,0 +1,100 @@
+# Samurai design sheet (step S1)
+
+Status: **design for client review, nothing final is modelled yet.** Blockout script:
+`scripts/blender/samurai_blockout.py` (renders front, side and a red-moon silhouette).
+Reference sources and licences: `refs/armour/SOURCES.md` (Met Open Access, CC0).
+
+## Concept
+
+A lone, travel-worn warrior in **late-13th-century ō-yoroi-inspired armour**: a boxy, heavy
+suit of black lacquered plates laced with deep blood-red silk, giant square shoulder
+plates, a flared helmet with a gold crest, and a half-mask hiding the face. He is calm,
+sharp and dangerous (no gore). A long red-and-black scarf carries the wind. He is
+**original**: no game character, clan armour or crest is used. The Met pieces are only
+anatomy and construction references.
+
+## Colour scheme (matches docs/02 palette)
+
+| Part | Colour |
+|---|---|
+| Plates (kozane rows) | black lacquer `#15171C`, worn edges `#2A2C33` |
+| Silk lacing (odoshi) | blood red `#C8102E`, thin red bands between plate rows |
+| Fittings, crest, rosettes, helmet ridges | aged gold `#C9A45C` (metallic, scuffed) |
+| Under-layers (hakama, sleeves) | ink-indigo `#1B1D26` |
+| Cloth (obi sash, tabi) | off-white `#D9D2C0`, slightly dirty |
+| Scarf | red `#B00E28` fading to ink black `#0B0C10` at the tail |
+
+## Original crest (maedate): "Blade and Moon"
+
+A thin gold **crescent moon, opening upward, cradling a single upright blade** that rises
+above it. It ties to the brand (red moon + katana, "Way of the Blade"), reads clearly as a
+silhouette against the moon, and is a simple geometric seal that also works as the site
+card-back / favicon motif. It is not based on any game crest (those use horns or
+clan mon). Mounted on the helmet front like a Met maedate, with a short gold stem.
+
+## Armour breakdown and reference per element
+
+| Element | Design | Based on (Met ID) |
+|---|---|---|
+| Dō (cuirass) | tall barrel torso, ~11 rows of black plates, red lacing, gold-edged chest plate, nodowa collar | 22506 / 35694 (ō-yoroi of Ashikaga Takauji, 14th c.), 23025 |
+| Kusazuri | 8 stepped skirt panels, 5 rows each, flaring out, gold hem pieces | 22506, 35694 (stepped, tapering skirt) |
+| Ō-sode | two large square layered shoulder plates, 6 rows, gold edges and rosette | 22506, 35694 (large flat sode) |
+| Kote | iron-plated sleeves on indigo cloth, gold elbow cups, plated gauntlets | 24975, 22606 (gusoku sleeves) |
+| Haidate | banded thigh guards over wide hakama | 894753, 22606 |
+| Suneate | iron shin guards, gold top edge, red cord | 35721, 24975 |
+| Kabuto | riveted/ridged bowl (gold suji ridges), small visor, hoshi-style gold fittings | 35770 (hoshi kabuto in 13th-c. style), 22158, 27588 |
+| Shikoro | 4 flared laced rows, open at the front so the mask shows | 35770, 22674, 22097 |
+| Fukigaeshi | turned-back side wings, red inside, gold edge | 35770 (round gold-fitted wings) |
+| Menpō | dark iron half-mask over the lower face, red cord, gold nose ridge; no face visible | 22520, 24168, 22602, 22674 |
+| Footwear | off-white tabi, straw waraji | 894753 |
+
+Historical note: the plan says a tachi (edge-down) is period-correct, but the client's
+katana (edge up, left hip) is kept for website consistency.
+
+## Flowing element
+
+A **long scarf plus a shorter second tail**, knotted at the neck and streaming
+backwards and to the side. Red at the root, going to ink-black at the ends, with tapered,
+torn tails. Cloth simulation with a wind force, baked to a loop. Short obi sash tails
+at the waist add small secondary motion.
+
+## Weapon
+
+Katana at the **left hip, edge up**, tsuka forward, saya running back and down: black
+lacquer saya, gold fittings and kojiri, **red silk handle wrap** (the existing katana
+model is reused, see the katana task). The right hand rests on the hilt, left hand on the saya.
+
+## Poses (3)
+
+1. **Still in the wind:** feet shoulder width, right hand on the hilt, scarf and sash
+   streaming, small head tilt. (This is the blockout pose.)
+2. **The draw:** hips lowered, left hand pulls the saya back, right hand draws the blade
+   about one third out, weight forward. Matches the katana draw animation (1.2 s).
+3. **Standoff:** side-on, wide low stance, blade held in front low, edge toward the
+   opponent, scarf trailing.
+
+## Web budget plan
+
+- Web mesh **at most 60k triangles**: body and cloth 12k, armour plates 30k (plate rows as
+  geometry only on silhouette-critical parts, the rest baked to normals), helmet and crest
+  8k, scarf 4k, katana 6k (shared asset).
+- Textures **2K standard, 4K only for the dō/helmet atlas**; one armour atlas, one cloth
+  atlas, one scarf atlas. Baked normal, AO, ORM (packed), colour. KTX2 plus Meshopt.
+- **LODs:** LOD0 60k, LOD1 25k, LOD2 8k (silhouette plus crest). Hero Blender version
+  can be several million triangles with true kozane, then baked down.
+- Scarf: baked bone chain or morph loop for the web (no runtime cloth sim).
+
+## Build plan and risks (honest)
+
+| Step | Headless feasibility |
+|---|---|
+| MPFB2 body | Install of an add-on and generating a body headless is untested and fiddly. **Fallback: a clean stylised body from primitives** (almost invisible under armour, only hands and neck show). |
+| Under-cloth cloth sim | Works headless (`bpy` cloth + bake). Needs tuning and cleanup. Medium risk. |
+| Procedural kozane plates | **Very feasible**: scripted rows (the blockout already does stripes), instanced plates with lacing, bevels and worn-edge masks. Highest quality-per-effort. |
+| Scarf cloth sim | Feasible (cloth plus wind, bake loop). |
+| Sculpt pass (folds, dents) | **Not achievable headless by hand.** Substitute with procedural displacement, noise and edge-wear masks baked to normals. |
+| Rig and poses | Rigify headless is possible but the generated rig needs checking. A simple custom armature with 3 saved poses is safer. |
+| Bakes (normal, AO, curvature) | Feasible with Cycles on the RTX GPU. |
+
+Realistic expectation: armour (the hero read) can look genuinely good. The body and face
+stay hidden, so the weak points are cloth under-layers and hand/neck detail.
