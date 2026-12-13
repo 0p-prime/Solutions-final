@@ -1,5 +1,42 @@
 # 02 · Design system
 
+> **Redesign, 2026-12-13 (overrides the rest of this file where they disagree).** The human
+> found the first UI "AI slop" and the home sections' contrasting backgrounds jarring, and
+> chose **shadcn/ui + Radix** restyled with **Apple-like restraint**. Rules:
+>
+> - **One page colour.** Every section sits on true black `#000` (`ink-950`). No light or
+>   cream bands (`bg-paper-50` / `bg-paper-100` sections are gone). Raised things are
+>   tiles in `ink-900 #141416`, hover `ink-800 #1d1d1f`; no borders unless a line carries
+>   meaning (then `ink-700 #2c2c2e`), no drop shadows, no gradient washes.
+> - **Text:** `paper-100 #f5f5f7` primary, `ash-400 #a1a1a6` secondary, `ash-600 #6e6e73`
+>   tertiary. Red `blood-500` only for Register and the cut motif. Gold only for the blade
+>   and prize money. Neon is retired from the UI (the 3D city keeps its signs). Suit colours
+>   only on suit icons and card pips.
+> - **Type:** Inter does the work. Headings use the `headline` utility (Inter 600, tracking
+>   -0.028em) at `text-h1` / `text-h2` / `text-h3`; intro paragraphs `text-lead` in
+>   `ash-400`. Shippori Mincho (`font-display`) only for signature moments: the
+>   SOLUTIONS 2K27 title, the suit names in the intro chapters, playing-card faces.
+>   **No** all-caps tracked labels, **no** monospace labels, **no** eyebrow labels above
+>   headings, **no** `01 / 02` numbering unless the content is a real sequence, **no**
+>   `A · B · C` meta strings, **no** `→` characters (links get a lucide `ChevronRight`).
+>   `label` = small sentence-case Inter 500.
+> - **Shape:** tiles `rounded-tile` (28px) for big media/feature tiles, `rounded-tile-sm`
+>   (18px) for small ones, playing cards keep `rounded-card` (12px), buttons are pills.
+> - **Layout:** Apple product-page rhythm: big statement, generous space (`py-section-lg`
+>   between sections), text column ≤ 38rem, content max `max-w-content`. Left-aligned by
+>   default; centre only short statements.
+> - **Motion:** only where the user acts, plus one orchestrated moment per page (home: the
+>   3D intro and the samurai showcase). No fade-up on every section, no hover gleam on
+>   every card, no HUD corner brackets, no kanji watermarks, no brush underlines.
+> - **Components:** start from `components/primitives/*` (shadcn: button, accordion,
+>   dialog, sheet, toggle-group, tooltip; add more with
+>   `npx shadcn@latest add <name>`; fix its import to `@/lib/cn`). Site wrappers live in
+>   `components/ui/` (`Button` variants: `primary` red pill, `light` light pill,
+>   `secondary` quiet pill, `ghost` text link with chevron).
+>
+> The tables below are the original kit; token names are kept but their values changed
+> (see `app/globals.css`).
+
 Build these as Tailwind v4 theme tokens (`@theme` in `globals.css`) and as a small set of
 React components in `components/ui/`. No one-off colours or sizes in pages.
 

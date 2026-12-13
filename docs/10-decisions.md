@@ -84,3 +84,13 @@ katana and samurai. It overrides the stylised low-poly decision above.
 | Display font | Shippori Mincho B1 is **not preloaded**: next/font preloaded all 124 unicode-range slices (~6 MB per page); now only the Latin slices in use are fetched | 05 |
 | Medium tier samurai | `samurai_v2_med.glb` (2048² textures) for Medium; variant chosen from the tier the canvas started on | 05 |
 | Site URL | No domain yet (Q10): `NEXT_PUBLIC_SITE_URL`, else Vercel's production URL, else localhost, for metadataBase / sitemap / robots / OG | 06 |
+
+## 2026-12-13: redesign and intro fixes (after the human viewed the site)
+
+| Topic | Decision | Docs affected |
+|---|---|---|
+| UI base | The human found the UI "AI slop" and asked for Apple-style design on an open-source base: **shadcn/ui + Radix**, restyled with Apple-like restraint (rules at the top of docs/02). Custom cursor and paper grain removed | 02, 04 |
+| Section colour | One continuous true-black background for every section; no cream/light bands | 02 |
+| Samurai | Shown in a studio-lit **home showcase** right after the intro (turns with scroll, close-ups of the armour), because in the city's night lighting his textures don't read | 03, 04 |
+| Katana | Motion follows **reference video 2**: the katana is big in frame, the persistent hero object that changes pose per chapter | 04 |
+| Card | True 2.5:3.5 playing card; the cut is a thin blade-light streak and a hot seam, halves shear along the blade line | 04 |
