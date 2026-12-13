@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/fix-export-segments.mjs",
     "start": "npx --yes serve out",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

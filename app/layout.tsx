@@ -24,10 +24,14 @@ import "./globals.css";
 // Display / headings
 const shippori = Shippori_Mincho_B1({
   variable: "--font-shippori",
-  // Two weights only: every weight adds ~100 unicode-range slices of Japanese glyphs.
+  // Two weights only: every weight adds ~120 unicode-range slices of Japanese glyphs.
   weight: ["500", "700"],
   subsets: ["latin"],
   display: "swap",
+  // Not preloaded: next/font preloads every slice of this family (124 files, ~6 MB on
+  // every page). Without preload the browser fetches only the slices whose unicode-range
+  // the page actually uses (the Latin one for our headings).
+  preload: false,
 });
 
 // UI / body
@@ -77,7 +81,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         {/* No-JS: scroll-reveal states must never hide content. */}
         <noscript>
-          <style>{`[data-ink]{-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important}.rise{opacity:1!important;transform:none!important}.kanji-mark{opacity:.06!important}.brush-path{stroke-dashoffset:0!important}.hud-corner::before,.hud-corner::after{transform:none!important}`}</style>
+          <style>{`[data-ink]{-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important}.rise{opacity:1!important;transform:none!important}.brush-path{stroke-dashoffset:0!important}.hud-corner::before,.hud-corner::after{transform:none!important}`}</style>
         </noscript>
       </head>
       <body className="min-h-dvh">

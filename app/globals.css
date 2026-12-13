@@ -195,11 +195,9 @@ html.lenis body {
   opacity: 1;
   transform: none;
 }
+/* The kanji watermark is static (no fade-in): as the largest glyph above the fold it is
+   often the LCP element, and fading it in from 0 pushed LCP out by seconds. */
 .kanji-mark {
-  opacity: 0;
-  transition: opacity 0.9s var(--ease-settle);
-}
-[data-in-view] .kanji-mark {
   opacity: 0.06;
 }
 
@@ -294,9 +292,6 @@ html.lenis body {
   }
   .rise {
     transform: none;
-    transition: opacity 0.2s linear;
-  }
-  .kanji-mark {
     transition: opacity 0.2s linear;
   }
   .brush-path {

@@ -9,7 +9,6 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { CustomEase } from "gsap/CustomEase";
-import { Flip } from "gsap/Flip";
 
 let registered = false;
 
@@ -17,7 +16,7 @@ export function registerGsap(): void {
   if (registered || typeof window === "undefined") return;
   registered = true;
 
-  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase, Flip);
+  gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 
   // docs/04: stillness, then strike.
   // blade: very fast out, for slashes and cuts.
@@ -37,4 +36,4 @@ export function registerGsap(): void {
 
 registerGsap();
 
-export { gsap, ScrollTrigger, SplitText, CustomEase, Flip };
+export { gsap, ScrollTrigger, SplitText, CustomEase };
