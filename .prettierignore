@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+package-lock.json
+docs
+.claude
+CLAUDE.md
+README.md
+data
+public
