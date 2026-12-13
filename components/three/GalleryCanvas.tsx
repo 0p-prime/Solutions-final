@@ -43,7 +43,7 @@ const RING_Y = 0.0;
 /** Fewest frames on the ring (the ring repeats frames to reach it). */
 const RING_MIN = 18;
 const RING_H = 0.66;
-const NEAR_H = 0.72;
+const NEAR_H = 0.86;
 
 /** Seeded jitter (no Math.random: stable between renders and reloads). */
 function jitter(i: number, salt: number): number {
@@ -70,10 +70,10 @@ interface Shot {
 const SHOTS: Shot[] = [
   { at: 0, cam: [0, 0.3, 3.0], look: [0, 0.1, 0], fov: 36, yaw: -0.5, ring: 0 },
   { at: 0.27, cam: [0, 0.46, 2.5], look: [0, 0.1, 0], fov: 38, yaw: -0.62, ring: -0.12 },
-  { at: 0.5, cam: [0.8, 0.56, 2.3], look: [0, 0.1, 0], fov: 38, yaw: -1.35, ring: -1.0 },
+  { at: 0.5, cam: [0.7, 0.5, 1.9], look: [0, 0.1, 0], fov: 38, yaw: -1.35, ring: -1.0 },
   {
     at: 0.7,
-    cam: [-0.55, 0.42, 2.15],
+    cam: [-0.5, 0.38, 1.85],
     look: [0, 0.1, 0],
     fov: 37,
     yaw: -0.55,
@@ -212,9 +212,9 @@ function layout(frames: StageFrame[]): Placed[] {
   const out: Placed[] = [];
   // the three near frames at rest: centre one low in front of the camera, sides angled in
   const nearSpots: [number, number, number, number][] = [
-    [0, -0.27, 1.25, 0],
-    [-1.3, -0.22, 1.25, 0.42],
-    [1.32, -0.25, 1.2, -0.4],
+    [0, -0.19, 1.42, 0],
+    [-1.42, -0.15, 1.3, 0.45],
+    [1.44, -0.17, 1.26, -0.42],
   ];
   near.forEach((frame, i) => {
     const [x, y, z, ry] = nearSpots[i];
