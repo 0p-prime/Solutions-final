@@ -11,8 +11,6 @@ export interface DomainBlock {
 /** One group of the team = one chapter on the stage and one block in the roster. */
 export interface TeamChapter {
   group: TeamGroup;
-  /** Decorative kanji (red glyph + ghost watermark). */
-  kanji: string;
   title: string;
   subtitle: string;
   /** All members in page order (heads already grouped by domain). */
@@ -23,11 +21,11 @@ export interface TeamChapter {
 /** Page order (docs/03): faculty coordinators, core team, heads by domain, coordinators. */
 const ORDER: readonly TeamGroup[] = ["faculty", "core", "head", "coordinator"];
 
-const META: Record<TeamGroup, { kanji: string; title: string; subtitle: string }> = {
-  faculty: { kanji: "師", title: "Faculty coordinators", subtitle: "Guidance from the AIT faculty" },
-  core: { kanji: "核", title: "Core team", subtitle: "Plans and runs the fest" },
-  head: { kanji: "頭", title: "Heads", subtitle: "One lead per domain" },
-  coordinator: { kanji: "結", title: "Coordinators", subtitle: "Run the games on the day" },
+const META: Record<TeamGroup, { title: string; subtitle: string }> = {
+  faculty: { title: "Faculty coordinators", subtitle: "Guidance from the AIT faculty." },
+  core: { title: "Core team", subtitle: "Plans and runs the fest." },
+  head: { title: "Heads", subtitle: "One lead per domain." },
+  coordinator: { title: "Coordinators", subtitle: "Run the games on the day." },
 };
 
 function groupByDomain(members: TeamMember[]): DomainBlock[] {
@@ -55,16 +53,16 @@ export function buildChapters(members: TeamMember[]): TeamChapter[] {
     const list = members.filter((m) => m.group === group);
     if (list.length === 0) return [];
     const meta = META[group];
-    const domains = group === "head" ? groupByDomain(list) : [{ domain: null, members: list }];
+    const domains =
+      group === "head" ? groupByDomain(list) : [{ domain: null, members: list }];
     const named = domains.flatMap((d) => (d.domain ? [d.domain] : []));
     return [
       {
         group,
-        kanji: meta.kanji,
         title: meta.title,
         subtitle:
           group === "head" && named.length > 0
-            ? `Leads for ${listDomains(named)}`
+            ? `Leads for ${listDomains(named)}.`
             : meta.subtitle,
         members: domains.flatMap((d) => d.members),
         domains,
@@ -109,5 +107,3 @@ export function initials(name: string): string {
     .map((w) => w[0]!.toUpperCase())
     .join("");
 }
-
-export const pad2 = (n: number) => String(n).padStart(2, "0");

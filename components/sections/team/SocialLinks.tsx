@@ -36,7 +36,14 @@ function Icon({ platform }: { platform: Platform }) {
       </svg>
     );
   return (
-    <svg {...common} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      {...common}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15" />
     </svg>
   );
@@ -50,7 +57,7 @@ export function SocialLinks({ member }: { member: TeamMember }) {
   });
   if (links.length === 0) return null;
   return (
-    <ul className="mt-3 flex gap-1">
+    <ul className="mt-2 -ml-3 flex">
       {links.map(({ p, href }) => (
         <li key={p}>
           <a
@@ -58,7 +65,7 @@ export function SocialLinks({ member }: { member: TeamMember }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${member.name} on ${LABEL[p]} (opens in a new tab)`}
-            className="inline-flex size-11 items-center justify-center border border-ink-950/15 text-ink-950 transition-colors duration-200 hover:border-blood-500 hover:text-blood-500 motion-reduce:transition-none"
+            className="inline-flex size-11 items-center justify-center rounded-full text-ash-400 transition-colors duration-200 hover:bg-paper-100/10 hover:text-paper-100 motion-reduce:transition-none"
           >
             <Icon platform={p} />
           </a>

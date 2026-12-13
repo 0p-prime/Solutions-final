@@ -18,17 +18,15 @@ export default function TeamPage() {
   return (
     <main className="relative">
       <noscript>
-        <style>{`[data-intro] [data-stage=scaler],[data-intro] [data-cap="0"],[data-intro] [data-ghost="0"]{visibility:visible!important}`}</style>
+        <style>{`[data-intro] [data-stage=scaler],[data-intro] [data-cap="0"]{visibility:visible!important}`}</style>
       </noscript>
       <header className={styles.header}>
         <div className="mx-auto w-full max-w-content px-5 pt-28 pb-12 md:px-10 md:pt-36 md:pb-16">
-          <p className="label text-neon-cyan">{site.organiser}</p>
-          <h1 className="mt-3 max-w-[14ch] font-display text-h1 font-bold text-paper-100">
-            The people dealing the cards
+          <h1 className="max-w-[16ch] headline text-h1 text-balance text-paper-100">
+            The people behind every game
           </h1>
-          <p className="mt-4 max-w-xl text-paper-100/75">
-            Every game at {site.name} {site.edition} is run by the Technical Board. Meet the people
-            behind every round.
+          <p className="mt-5 max-w-[34rem] text-lead text-pretty text-ash-400">
+            {site.name} {site.edition} is planned and run by the {site.organiser}.
           </p>
         </div>
       </header>

@@ -4,13 +4,7 @@ import { PlaceholderBadge, SuitIcon, SUIT_META } from "@/components/ui";
 import { InkPortrait } from "./InkPortrait";
 import styles from "./team.module.css";
 
-function CornerIndex({
-  member,
-  flip = false,
-}: {
-  member: TeamMember;
-  flip?: boolean;
-}) {
+function CornerIndex({ member, flip = false }: { member: TeamMember; flip?: boolean }) {
   if (!member.suit || !member.rank) return null;
   return (
     <span
@@ -19,7 +13,9 @@ function CornerIndex({
         flip ? "right-2.5 bottom-2.5 rotate-180" : "top-2.5 left-2.5"
       }`}
     >
-      <span className={`font-display text-[1.35em] font-bold ${SUIT_META[member.suit].text}`}>
+      <span
+        className={`font-display text-[1.35em] font-bold ${SUIT_META[member.suit].text}`}
+      >
         {member.rank}
       </span>
       <SuitIcon suit={member.suit} size="0.95em" className="mt-0.5" />
@@ -28,10 +24,9 @@ function CornerIndex({
 }
 
 /**
- * The portrait as a playing card: duotone ink photo (or an ink placeholder portrait), gold
- * hairline frame and, when the club has chosen one, the member's rank and suit as the corner
- * index. Colour returns on hover/focus via CSS (styles.card). `withName` prints the name on
- * the card (3D stage); the roster prints it below the card instead.
+ * The portrait as a playing card: the member's photo (or a quiet placeholder portrait)
+ * and, when the club has chosen one, the member's rank and suit as the corner index.
+ * `withName` prints the name on the card (3D stage); the roster prints it below instead.
  */
 export function MemberCard({
   member,
@@ -51,24 +46,24 @@ export function MemberCard({
             alt=""
             fill
             sizes="(min-width: 1024px) 18rem, (min-width: 640px) 30vw, 45vw"
-            className={`object-cover ${styles.photoImg}`}
+            className="object-cover"
           />
         ) : (
-          <InkPortrait id={member.id} name={member.name} placeholder={member.placeholder} />
+          <InkPortrait
+            id={member.id}
+            name={member.name}
+            placeholder={member.placeholder}
+          />
         )}
       </div>
-      <span className={styles.tint} aria-hidden="true" />
-      <span className={styles.frame} aria-hidden="true" />
       <CornerIndex member={member} />
       <CornerIndex member={member} flip />
       {withName && (
         <span className={styles.caption}>
-          <span className="block font-display text-[1.3em] leading-tight font-bold text-paper-100">
+          <span className="block headline text-[1.35em] leading-tight text-paper-100">
             {member.name}
           </span>
-          <span className="mt-1 block font-mono text-[0.7em] tracking-[0.12em] text-paper-100/70 uppercase">
-            {member.role}
-          </span>
+          <span className="mt-1 block text-[0.9em] text-ash-400">{member.role}</span>
           {member.placeholder && <PlaceholderBadge className="mt-2" />}
         </span>
       )}
@@ -76,27 +71,18 @@ export function MemberCard({
   );
 }
 
-/** Face-down card: the board's seal field. Used to fill thin hands and the back row. */
+/** Face-down card: one quiet spade on a plain surface. Fills thin hands. */
 export function CardBack({ className = "" }: { className?: string }) {
   return (
     <div className={`${styles.card} ${styles.back} ${className}`} aria-hidden="true">
-      <span className={styles.frame} />
       <span className={styles.backSeal}>
-        <svg viewBox="0 0 64 64" className="size-full" focusable="false">
-          <rect x="2" y="2" width="60" height="60" rx="5" className="fill-blood-500" />
-          <rect
-            x="7"
-            y="7"
-            width="50"
-            height="50"
-            rx="2"
-            fill="none"
-            strokeWidth="1.5"
-            className="stroke-paper-50/80"
-          />
-          <circle cx="32" cy="32" r="13" fill="none" strokeWidth="3" className="stroke-paper-50" />
-          <path d="M13 51L51 13" strokeWidth="4.5" className="stroke-blood-500" />
-          <path d="M15 49L49 15" strokeWidth="2" className="stroke-ink-950" />
+        <svg
+          viewBox="0 0 24 24"
+          className="size-full"
+          fill="currentColor"
+          focusable="false"
+        >
+          <path d="M12 2C12 2 4 8.5 4 13.5a4 4 0 0 0 7 2.6C10.8 18.5 10 20 8.5 22h7c-1.5-2-2.3-3.5-2.5-5.9a4 4 0 0 0 7-2.6C20 8.5 12 2 12 2z" />
         </svg>
       </span>
     </div>

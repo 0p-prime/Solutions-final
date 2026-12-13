@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { ChevronDown } from "lucide-react";
 import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { ease } from "@/lib/motion";
 import { useQuality } from "@/lib/quality-provider";
 import type { TeamMember } from "@/lib/data";
 import { CardBack, MemberCard } from "./MemberCard";
-import { pad2, r2, seeded, type TeamChapter } from "./team-data";
+import { r2, seeded, type TeamChapter } from "./team-data";
 import styles from "./team.module.css";
 
 /** Keep in sync with the gate in team.module.css. */
@@ -112,6 +113,7 @@ const smooth = (e0: number, e1: number, x: number) => {
  * `.world` transform) orbits from hand to hand and dollies out and back in between them, then
  * pushes toward the centre card and fades to black before the roster takes over. Desktop with
  * a fine pointer only; hidden by CSS elsewhere (the roster carries all information).
+ * Kept quiet around the motion: plain cards, sentence-case captions, a thin progress line.
  */
 export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
   const root = useRef<HTMLDivElement>(null);
@@ -146,8 +148,8 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
         const dark = q("[data-stage=dark]")[0] as HTMLElement;
         const bar = q("[data-stage=bar]")[0] as HTMLElement;
         const hud = q("[data-stage=hud]")[0] as HTMLElement;
+        const capLayer = q("[data-stage=caps]")[0] as HTMLElement;
         const caps = q("[data-cap]") as HTMLElement[];
-        const ghosts = q("[data-ghost]") as HTMLElement[];
         const rails = q("[data-rail]") as HTMLElement[];
 
         // fit the scene to the viewport (1440x900 is the design size); not per frame
@@ -186,45 +188,19 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
 
         const showCap = inCtx<[next: number, delay?: number]>((next, delay = 0.12) => {
           const inn = caps[next];
-          gsap.killTweensOf([inn, ...inn.querySelectorAll("*"), ghosts[next]]);
-          gsap.set(inn, { autoAlpha: 1, y: 0, filter: "blur(0px)" });
-          const tl = gsap.timeline({ delay });
-          tl.fromTo(
-            inn.querySelector("[data-kanji]"),
-            { autoAlpha: 0, scale: 0.86 },
-            { autoAlpha: 1, scale: 1, duration: 0.45, ease: "blade" },
-            0,
-          )
-            .fromTo(
-              inn.querySelectorAll("[data-meta]"),
-              { autoAlpha: 0, y: 10 },
-              { autoAlpha: 1, y: 0, duration: 0.4, ease: "settle", stagger: 0.06 },
-              0.05,
-            )
-            .fromTo(
-              inn.querySelectorAll("[data-word]"),
-              { autoAlpha: 0, yPercent: 60, filter: "blur(6px)" },
-              {
-                autoAlpha: 1,
-                yPercent: 0,
-                filter: "blur(0px)",
-                duration: 0.5,
-                ease: "settle",
-                stagger: 0.05,
-                clearProps: "filter",
-              },
-              0,
-            )
-            .fromTo(
-              inn.querySelector("[data-line]"),
-              { scaleX: 0 },
-              { scaleX: 1, duration: 0.25, ease: "blade" },
-              0.08,
-            );
+          gsap.killTweensOf([inn, ...inn.querySelectorAll("*")]);
+          gsap.set(inn, { autoAlpha: 1, y: 0 });
           gsap.fromTo(
-            ghosts[next],
-            { autoAlpha: 0, scale: 1.06 },
-            { autoAlpha: 0.06, scale: 1, duration: 0.6, ease: "settle", delay },
+            inn.querySelectorAll("[data-meta]"),
+            { autoAlpha: 0, y: 14 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.5,
+              ease: "settle",
+              stagger: 0.06,
+              delay,
+            },
           );
           rails.forEach((el, i) => {
             if (i === next) el.setAttribute("data-active", "");
@@ -234,15 +210,8 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
 
         const hideCap = inCtx<[prev: number]>((prev) => {
           const out = caps[prev];
-          gsap.killTweensOf([out, ...out.querySelectorAll("*"), ghosts[prev]]);
-          gsap.to(out, {
-            autoAlpha: 0,
-            y: -12,
-            filter: "blur(8px)",
-            duration: 0.3,
-            ease: "power2.in",
-          });
-          gsap.to(ghosts[prev], { autoAlpha: 0, duration: 0.3 });
+          gsap.killTweensOf([out, ...out.querySelectorAll("*")]);
+          gsap.to(out, { autoAlpha: 0, y: -12, duration: 0.3, ease: "power2.in" });
         });
 
         // entrance "deal": offsets added on top of the scroll camera, so scrolling during the
@@ -336,14 +305,14 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
             tExit + EXIT * 0.55,
           )
           .to(
-            hud,
+            [hud, capLayer],
             { autoAlpha: 0, duration: EXIT * 0.3, ease: "none" },
-            tExit + EXIT * 0.7,
+            tExit + EXIT * 0.55,
           )
           .addLabel("end", tExit + EXIT);
 
         // chapter 1 caption visible, the rest hidden (CSS defaults) whenever this mode starts
-        gsap.set([...caps, ...ghosts], { clearProps: "all" });
+        gsap.set(caps, { clearProps: "all" });
         rails.forEach((el, i) =>
           i === 0
             ? el.setAttribute("data-active", "")
@@ -374,7 +343,7 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
         // probe run right after this effect); the world stays hidden until then.
         const startIntro = () => {
           if (window.scrollY < 8) {
-            gsap.set([caps[0], ghosts[0]], { autoAlpha: 0 });
+            gsap.set(caps[0], { autoAlpha: 0 });
             off.ry = 330;
             off.z = -1100;
             off.y = -60;
@@ -513,89 +482,59 @@ export function TeamStage({ chapters }: { chapters: TeamChapter[] }) {
         className="pointer-events-none absolute inset-0 bg-ink-950 opacity-0"
       />
 
-      {/* captions, rail, watermark, HUD */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_12%_88%,rgba(7,8,11,0.85),rgba(7,8,11,0.4)_55%,transparent_80%)]" />
-
-        {chapters.map((ch, k) => (
-          <span
-            key={ch.group}
-            data-ghost={k}
-            className={`${styles.ghost} absolute top-[18%] right-[3vw] font-kanji text-[min(34vw,52vh)] leading-none text-paper-100 select-none`}
-          >
-            {ch.kanji}
-          </span>
-        ))}
+      {/* chapter captions (the roster below carries the same text for assistive tech) */}
+      <div
+        data-stage="caps"
+        className="pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_12%_88%,rgb(0_0_0/0.85),rgb(0_0_0/0.4)_55%,transparent_80%)]" />
 
         {chapters.map((ch, k) => (
           <div
             key={ch.group}
             data-cap={k}
-            className={`${styles.cap} absolute bottom-[calc(3.5rem+7vh)] left-5 flex items-end gap-5 md:left-10 lg:left-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))]`}
+            className={`${styles.cap} absolute bottom-[calc(4rem+7vh)] left-5 max-w-[34rem] md:left-10 lg:left-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))]`}
           >
-            <span
-              data-kanji=""
-              className="font-kanji text-[clamp(4.5rem,8vw,7.5rem)] leading-[0.85] text-blood-500"
-            >
-              {ch.kanji}
-            </span>
-            <div className="max-w-[34rem]">
-              <p data-meta="" className="label text-gold-400">
-                {pad2(k + 1)} / {pad2(n)}
-                <span className="ml-4 text-paper-100/60">
-                  {ch.members.length} {ch.members.length === 1 ? "member" : "members"}
-                </span>
-              </p>
-              <p className="mt-2 font-display text-[clamp(2.25rem,3.6vw,3.75rem)] leading-[0.95] font-bold tracking-[-0.02em] text-paper-100 uppercase">
-                {ch.title.split(" ").map((w, i) => (
-                  <span key={i} data-word="" className={styles.word}>
-                    {w}
-                    {i < ch.title.split(" ").length - 1 ? " " : ""}
-                  </span>
-                ))}
-              </p>
-              <span
-                data-line=""
-                className="mt-3 block h-px w-24 origin-left bg-blood-500"
-              />
-              <p data-meta="" className="mt-3 font-mono text-small text-paper-100/70">
-                {ch.subtitle}
-              </p>
-            </div>
+            <p data-meta="" className="headline text-h2 text-balance text-paper-100">
+              {ch.title}
+            </p>
+            <p data-meta="" className="mt-3 text-lead text-ash-400">
+              {ch.subtitle}
+            </p>
           </div>
         ))}
       </div>
 
-      {/* bottom HUD: progress + the way out for keyboard and impatient users */}
+      {/* bottom bar: where you are, progress, and the way out for keyboard users */}
       <div
         data-stage="hud"
-        className="absolute inset-x-0 bottom-0 flex items-center gap-6 border-t border-paper-100/10 bg-ink-950/60 px-5 md:px-10"
+        className="absolute inset-x-0 bottom-0 flex items-center gap-8 px-5 pb-4 md:px-10 lg:px-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))]"
       >
-        <ol aria-hidden="true" className="flex items-center gap-5">
+        <ol aria-hidden="true" className="flex items-center gap-6">
           {chapters.map((ch, k) => (
             <li
               key={ch.group}
               data-rail={k}
               data-active={k === 0 ? "" : undefined}
-              className={`${styles.railItem} flex items-center gap-2 label text-paper-100/40`}
+              className={`${styles.railItem} text-small`}
             >
-              <span className={`${styles.railMark} size-2 border border-paper-100/40`} />
-              <span className="hidden xl:inline">{ch.title}</span>
-              <span className="xl:hidden">{pad2(k + 1)}</span>
+              {ch.title}
             </li>
           ))}
         </ol>
-        <span aria-hidden="true" className="relative h-px flex-1 bg-paper-100/10">
+        <span aria-hidden="true" className="relative h-px flex-1 bg-paper-100/12">
           <span
             data-stage="bar"
-            className="absolute inset-0 origin-left scale-x-0 bg-gold-400"
+            className="absolute inset-0 origin-left scale-x-0 bg-paper-100/70"
           />
         </span>
         <a
           href="#roster"
-          className="inline-flex min-h-11 items-center label text-paper-100/80 transition-colors duration-200 hover:text-paper-100"
+          className="inline-flex min-h-11 items-center gap-1 text-small text-paper-100 hover:underline hover:underline-offset-4"
         >
-          Skip to the roster
+          Skip to the full team
+          <ChevronDown aria-hidden="true" className="size-4" strokeWidth={2.25} />
         </a>
       </div>
     </div>
