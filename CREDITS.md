@@ -50,3 +50,13 @@ Any sourced model must be listed here with title, author, URL and licence (CC0 /
 | Asset | Author | Source URL | Licence |
 |---|---|---|---|
 | (none yet) | | | |
+
+## Samurai v2 (armoured samurai, `public/models/samurai_v2.glb`)
+
+| Asset | Author | Source | Licence |
+|---|---|---|---|
+| MPFB2 (MakeHuman Plugin for Blender) 2.0.18, used headless for the base body and the game_engine rig. Its targets and base mesh produce CC0 output | Joel Palmius and the MakeHuman community | https://extensions.blender.org/add-ons/mpfb/ , https://github.com/makehumancommunity/mpfb2 | Add-on code GPL-3.0-or-later; generated characters CC0 |
+| Armour references (study only, no pixels used): Met Open Access IDs 22506, 35694, 23025, 35770, 22674, 22158, 27588, 22097, 22520, 24168, 22602, 35721, 894753, 22606, 24975 | The Metropolitan Museum of Art | `refs/armour/SOURCES.md` | CC0 (Open Access) |
+
+All armour plates, lacing, helmet, mask, crest, scarf and textures are original procedural work
+(`scripts/blender/samurai_v2_*.py`). No HDRIs or third-party textures are used for the samurai.

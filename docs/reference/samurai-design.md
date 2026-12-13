@@ -98,3 +98,11 @@ model is reused, see the katana task). The right hand rests on the hilt, left ha
 
 Realistic expectation: armour (the hero read) can look genuinely good. The body and face
 stay hidden, so the weak points are cloth under-layers and hand/neck detail.
+
+## Build status (v2, realistic)
+
+Built by `scripts/blender/samurai_v2_*.py` (hero, extras, bake, export, poses, render, verify;
+`optimize_samurai.sh`). Hero scene: `assets-src/samurai_v2_hero.blend`. Web asset:
+`public/models/samurai_v2.glb` (nodes `Samurai_LOD0/1/2` skinned to one armature, `KatanaAttach` empty at the
+tsuba: +Y = blade direction, +X = edge, bound to the pelvis bone; clips `Idle_Wind`, `Standoff`, `Draw`).
+Main pose: right hand on the hilt, left hand on the saya (as in the approved sheet).
