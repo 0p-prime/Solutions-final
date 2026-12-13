@@ -16,7 +16,7 @@ emulation.
 
 ## Stage 1: Design system and layout shell
 **Build:** all components from doc 02 (`Button`, `PlayingCard`, `SuitIcon`, `VisaTimer`,
-`SectionHeader`, `HudFrame`, `InkReveal`, `Tag`, `SoundToggle`), `Nav` (desktop + mobile
+`SectionHeader`, `HudFrame` and `InkReveal` (both removed in the redesign), `Tag`, `SoundToggle`), `Nav` (desktop + mobile
 menu), `Footer`, paper grain overlay, every page route with a plain placeholder layout,
 404 GAME OVER page.
 **Accept when:** every component appears on `/styleguide` in all states; keyboard

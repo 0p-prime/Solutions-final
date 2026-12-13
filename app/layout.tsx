@@ -77,12 +77,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       className={`${shippori.variable} ${inter.variable} ${jetbrains.variable} ${notoSerifJp.variable}`}
     >
-      <head>
-        {/* No-JS: scroll-reveal states must never hide content. */}
-        <noscript>
-          <style>{`[data-ink]{-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important}.rise{opacity:1!important;transform:none!important}.brush-path{stroke-dashoffset:0!important}.hud-corner::before,.hud-corner::after{transform:none!important}`}</style>
-        </noscript>
-      </head>
       <body className="min-h-dvh">
         <a
           href="#main-content"

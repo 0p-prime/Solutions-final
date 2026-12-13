@@ -104,8 +104,6 @@ they never overflow a 390px screen.
 | `PlayingCard` | 2.5:3.5 ratio. Front: rank + suit + event name + mono "GAME" label. Back: Solutions seal pattern. 3D tilt on hover, flip on click (CSS 3D, not WebGL) |
 | `VisaTimer` | Mono countdown `DD : HH : MM : SS` with a thin cyan progress line |
 | `SectionHeader` | Kanji watermark + mono label + display title + brush underline |
-| `HudFrame` | Corner brackets that draw in on reveal |
-| `InkReveal` | Wrapper that reveals children with an ink-mask wipe |
 | `SlashTransition` | Full-screen diagonal red slash used between routes |
 | `Tag` | Online/offline, team size, prize chips |
 | `SoundToggle` | Speaker icon, muted by default, remembers choice |

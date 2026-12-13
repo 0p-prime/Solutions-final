@@ -3,8 +3,6 @@ import { getSuits } from "@/lib/data";
 import { EaseDemo } from "./EaseDemo";
 import {
   Button,
-  HudFrame,
-  InkReveal,
   PlayingCard,
   Seal,
   SectionHeader,
@@ -425,35 +423,6 @@ export default function StyleguidePage() {
               <Tag kind="prize">₹15,000</Tag>
               <Tag>Neutral</Tag>
             </div>
-          </div>
-
-          <div>
-            <p className="mb-4 label text-ash-400">
-              HudFrame · brackets draw in on reveal
-            </p>
-            <div className="grid gap-6 md:grid-cols-3">
-              <HudFrame label="Sector 07 · Shibuya">
-                <p className="text-ash-400">Cyan HUD brackets with a mono label.</p>
-              </HudFrame>
-              <HudFrame tone="paper">
-                <p className="text-ash-400">Paper tone for busy backgrounds.</p>
-              </HudFrame>
-              <HudFrame tone="blood">
-                <p className="text-ash-400">Blood tone for warnings.</p>
-              </HudFrame>
-            </div>
-          </div>
-
-          <div>
-            <p className="mb-4 label text-ash-400">
-              InkReveal · ink-mask wipe (reduced motion: fade)
-            </p>
-            <InkReveal className="border border-ink-700 bg-ink-900 p-8">
-              <p className="font-display text-h2 font-bold">Stillness, then strike.</p>
-              <p className="mt-2 text-ash-400">
-                This block wipes in from the left with a soft diagonal ink edge.
-              </p>
-            </InkReveal>
           </div>
 
           <div>
