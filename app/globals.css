@@ -502,3 +502,22 @@ html.has-cursor [contenteditable="true"] {
     transform: none !important;
   }
 }
+
+/* ---------- card → event morph (components/layout/CardMorph.tsx) ---------- */
+.card-morph-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9980;
+  background: var(--color-ink-950);
+  opacity: 0;
+  pointer-events: none;
+}
+.card-morph-clone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9981;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.55));
+}

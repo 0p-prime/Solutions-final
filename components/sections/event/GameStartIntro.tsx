@@ -95,12 +95,17 @@ export function GameStartIntro({
         );
       };
 
-      tl.fromTo(
-        card,
-        { autoAlpha: 0, y: 40, rotation: -5, scale: 0.92 },
-        { autoAlpha: 1, y: 0, rotation: 0, scale: 1, duration: duration.revealSlow },
-        BEAT.card,
-      );
+      // Arriving through the card morph (components/layout/CardMorph): the flying card
+      // is the entrance, so the card only needs to be visible when the morph lands.
+      if (document.documentElement.dataset.cardMorph)
+        tl.set(card, { autoAlpha: 1 }, BEAT.card);
+      else
+        tl.fromTo(
+          card,
+          { autoAlpha: 0, y: 40, rotation: -5, scale: 0.92 },
+          { autoAlpha: 1, y: 0, rotation: 0, scale: 1, duration: duration.revealSlow },
+          BEAT.card,
+        );
       typeIn(start, BEAT.start);
       typeIn(meta, BEAT.meta);
       if (title.length)
