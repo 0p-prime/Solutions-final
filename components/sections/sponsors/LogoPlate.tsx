@@ -1,51 +1,55 @@
 import Image from "next/image";
 import type { Sponsor } from "@/lib/data";
 import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
+import { cn } from "@/lib/cn";
 
 interface LogoPlateProps {
   sponsor: Sponsor;
   /** Responsive `sizes` hint for the logo image. */
   sizes: string;
+  /** Size, aspect and radius come from the caller (tiles get smaller down the tiers). */
   className?: string;
 }
 
 /**
- * One sponsor logo on a neutral white plate, so brand colours are shown exactly as
- * supplied (no theme filters). Links to the sponsor in a new tab when a URL exists.
- * With no logo file yet it renders an empty, dashed slot carrying the sponsor's name.
+ * One sponsor as a quiet dark tile. A supplied logo sits on a small light inset plate, so
+ * brand colours show exactly as supplied whatever the artwork. With no logo yet the tile
+ * carries the sponsor's name and "Logo coming soon". Links out in a new tab when a URL
+ * exists. Text sizes are relative (em), so the caller's font size scales the whole tile.
  */
-export function LogoPlate({ sponsor, sizes, className = "" }: LogoPlateProps) {
+export function LogoPlate({ sponsor, sizes, className }: LogoPlateProps) {
   const { name, logo, url, placeholder } = sponsor;
+  const tile = cn(
+    "relative flex flex-col items-center justify-center overflow-hidden rounded-tile-sm bg-ink-900 p-[1.25em] text-center text-small",
+    className,
+  );
 
-  if (!logo) {
-    return (
-      <div
-        className={`relative flex flex-col items-center justify-center gap-2 border border-dashed border-ink-950/25 p-5 text-center ${className}`}
-      >
-        <span className="text-small font-medium text-ink-950/70">{name}</span>
-        <span className="text-small text-ink-950/55">Logo coming soon</span>
-        {placeholder && <PlaceholderBadge className="mt-1" />}
-      </div>
-    );
-  }
-
-  const plate = (
-    <>
+  const body = logo ? (
+    <span className="absolute inset-[12%] rounded-[0.625rem] bg-paper-100">
       <Image
         src={logo}
         alt={name}
         fill
         sizes={sizes}
         loading="lazy"
-        className="object-contain p-[12%]"
+        className="object-contain p-[10%]"
       />
-      {placeholder && <PlaceholderBadge className="absolute top-2 right-2" />}
+    </span>
+  ) : (
+    <>
+      <span className="font-medium text-balance text-paper-100">{name}</span>
+      <span className="mt-1 text-[0.875em] text-ash-400">Logo coming soon</span>
     </>
   );
+  const badge = placeholder && <PlaceholderBadge className="absolute top-3 right-3" />;
 
-  const plateCls = `relative block border border-ink-950/10 bg-white ${className}`;
-
-  if (!url) return <div className={plateCls}>{plate}</div>;
+  if (!url)
+    return (
+      <div className={tile}>
+        {body}
+        {badge}
+      </div>
+    );
 
   return (
     <a
@@ -53,9 +57,13 @@ export function LogoPlate({ sponsor, sizes, className = "" }: LogoPlateProps) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${name} (opens in a new tab)`}
-      className={`${plateCls} transition-[border-color,transform] duration-200 ease-(--ease-settle) hover:-translate-y-0.5 hover:border-ink-950/40 motion-reduce:transition-none motion-reduce:hover:translate-y-0`}
+      className={cn(
+        tile,
+        "transition-colors duration-200 hover:bg-ink-800 motion-reduce:transition-none",
+      )}
     >
-      {plate}
+      {body}
+      {badge}
     </a>
   );
 }

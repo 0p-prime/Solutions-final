@@ -1,8 +1,8 @@
 import type { SiteData } from "@/lib/data";
 import { Button } from "@/components/ui/Button";
 import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
-import { CountUp } from "@/components/ui/CountUp";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { buttonVariants } from "@/components/primitives/button";
+import { cn } from "@/lib/cn";
 
 interface BecomeSponsorProps {
   email: string | null;
@@ -12,9 +12,13 @@ interface BecomeSponsorProps {
   stats: SiteData["stats"];
 }
 
+const fmt = (v: string | number) =>
+  typeof v === "number" ? new Intl.NumberFormat("en-IN").format(v) : v;
+
 /**
- * "Become a sponsor": why (last edition's reach) and how (email, deck). Null email or
- * deck renders a plain "coming soon" line, never a dead link.
+ * "Become a sponsor": why (last edition's reach, as plain large figures) and how (email,
+ * deck) in two tiles. A null email or deck renders a plain "coming soon" line, never a
+ * dead link.
  */
 export function BecomeSponsor({
   email,
@@ -23,74 +27,62 @@ export function BecomeSponsor({
   stats,
 }: BecomeSponsorProps) {
   const reach = stats.items.filter((s) => !s.placeholder);
-  const rowCls =
-    "flex flex-col gap-4 border-t border-ink-700 py-6 first:border-t-0 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between";
+  const tile = "relative flex flex-col rounded-tile bg-ink-900 p-7 sm:p-10";
 
   return (
-    <section
-      aria-label="Become a sponsor"
-      className="mx-auto grid w-full max-w-content gap-12 px-5 py-section-sm md:px-10 md:py-section-md lg:grid-cols-12 lg:gap-10"
-    >
-      <div className="lg:col-span-6">
-        <SectionHeader label="Partner with us" title="Become a sponsor" kanji="縁">
-          <p>
-            Put your brand in front of the students who build, code and compete at
-            Solutions.
+    <section aria-labelledby="become-sponsor">
+      <h2 id="become-sponsor" className="headline text-h1 text-balance text-paper-100">
+        Become a sponsor
+      </h2>
+      <p className="mt-5 max-w-[38rem] text-lead text-pretty text-ash-400">
+        Put your brand in front of the students who build, code and compete at Solutions.
+      </p>
+
+      {reach.length > 0 && (
+        <figure className="mt-14 md:mt-20">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+            {reach.map((s) => (
+              <div key={s.id} className="flex flex-col-reverse">
+                <dt className="mt-2 text-ash-400">{s.label}</dt>
+                <dd className="headline text-h2 text-paper-100 tabular-nums">
+                  {fmt(s.value)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <figcaption className="mt-8 text-small text-ash-400">
+            Figures from {stats.source}.
+          </figcaption>
+        </figure>
+      )}
+
+      <div className="mt-14 grid gap-3 md:mt-20 md:grid-cols-2 md:gap-4">
+        <div className={tile}>
+          <h3 className="headline text-h3 text-paper-100">Talk to the team</h3>
+          <p className="mt-2 break-words text-ash-400">
+            {email ?? "The sponsorship contact will be shared here soon."}
           </p>
-        </SectionHeader>
-
-        {reach.length > 0 && (
-          <div className="mt-10">
-            <p className="text-small text-ash-400">{stats.source} in numbers</p>
-            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4 lg:grid-cols-2">
-              {reach.map((s) => (
-                <div key={s.id} className="border-l border-ink-700 pl-4">
-                  <dt className="text-small text-ash-400">{s.label}</dt>
-                  <dd className="mt-1 font-display text-h3 font-bold text-paper-100 tabular-nums">
-                    <CountUp value={s.value} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        )}
-      </div>
-
-      <div className="relative self-end border border-ink-700 bg-ink-900 p-6 md:p-8 lg:col-span-5 lg:col-start-8">
-        {placeholder && <PlaceholderBadge className="absolute top-3 right-3" />}
-        <div className={rowCls}>
-          <div className="min-w-0">
-            <h3 className="font-display text-h3 font-bold text-paper-100">
-              Talk to the team
-            </h3>
-            <p className="mt-1 text-small break-words text-ash-400">
-              {email ?? "Sponsorship contact coming soon."}
-            </p>
-          </div>
           {email && (
-            <Button href={`mailto:${email}`} className="shrink-0">
+            <Button href={`mailto:${email}`} variant="light" className="mt-8 self-start">
               Email the team
             </Button>
           )}
+          {placeholder && <PlaceholderBadge className="absolute top-5 right-5" />}
         </div>
-        <div className={rowCls}>
-          <div className="min-w-0">
-            <h3 className="font-display text-h3 font-bold text-paper-100">
-              Sponsorship deck
-            </h3>
-            <p className="mt-1 text-small text-ash-400">
-              {deckUrl
-                ? "Tiers, benefits and audience in one PDF."
-                : "The sponsorship deck is coming soon."}
-            </p>
-          </div>
+        <div className={tile}>
+          <h3 className="headline text-h3 text-paper-100">Sponsorship deck</h3>
+          <p className="mt-2 text-ash-400">
+            {deckUrl
+              ? "Tiers, benefits and audience in one PDF."
+              : "The deck with tiers, benefits and audience is coming soon."}
+          </p>
           {deckUrl && (
             <a
               href={deckUrl}
               download
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xs border border-paper-100/40 px-5 text-[0.9375rem] font-semibold tracking-wide text-paper-100 transition-[background-color,border-color] duration-200 hover:border-paper-100 hover:bg-paper-100/10 motion-reduce:transition-none"
+              className={cn(buttonVariants({ variant: "outline" }), "mt-8 self-start")}
             >
-              Download deck
+              Download the deck
             </a>
           )}
         </div>

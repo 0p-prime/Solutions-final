@@ -1,10 +1,8 @@
+import Image from "next/image";
 import type { Sponsor } from "@/lib/data";
 import { Button } from "@/components/ui/Button";
-import { HudFrame } from "@/components/ui/HudFrame";
-import { InkReveal } from "@/components/ui/InkReveal";
 import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
-import { Seal } from "@/components/ui/Seal";
-import { LogoPlate } from "./LogoPlate";
+import { cn } from "@/lib/cn";
 
 interface TitleSponsorCardProps {
   sponsor: Sponsor;
@@ -12,47 +10,55 @@ interface TitleSponsorCardProps {
   festName: string;
 }
 
-/** Hero card for the title sponsor: name on the left, the logo on a large paper plate. */
+/**
+ * The title sponsor as the page's one big tile: "presented by" line, the name set large,
+ * and the logo on a light inset plate when one exists. The largest tile on the page, so
+ * the tiers below read as smaller steps.
+ */
 export function TitleSponsorCard({ sponsor, festName }: TitleSponsorCardProps) {
-  const pending = !sponsor.logo;
+  const { name, logo, url, placeholder } = sponsor;
   return (
-    <HudFrame label="Title sponsor" tone="paper" className="p-3! md:p-4!">
-      <div className="grid border border-ink-700 bg-ink-900 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-        <div className="flex flex-col justify-between gap-8 p-6 md:p-10">
-          <div>
-            <p className="text-small text-ash-400">{festName} is presented by</p>
-            <h2
-              id="title-sponsor"
-              className="mt-3 font-display text-h2 font-bold text-balance text-paper-100"
-            >
-              {sponsor.name}
-            </h2>
-            {sponsor.placeholder && <PlaceholderBadge className="mt-3" />}
-          </div>
-          {sponsor.url ? (
-            <Button href={sponsor.url} variant="secondary" className="self-start">
-              Visit {sponsor.name}
+    <div
+      className={cn(
+        "relative grid gap-10 overflow-hidden rounded-tile bg-ink-900 p-7 sm:p-10 md:min-h-[24rem] md:p-14",
+        logo && "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]",
+      )}
+    >
+      <div className="flex flex-col justify-between gap-10">
+        <p className="text-lead text-ash-400">{festName} is presented by</p>
+        <div>
+          <h2
+            id="title-sponsor"
+            className="max-w-[16ch] headline text-h1 text-balance text-paper-100"
+          >
+            {name}
+          </h2>
+          {placeholder && <PlaceholderBadge className="mt-3" />}
+          {url ? (
+            <Button href={url} variant="ghost" className="mt-6 text-lead">
+              Visit {name}
             </Button>
           ) : (
-            <div className="flex items-center gap-3 text-small text-ash-400">
-              <Seal size="1.75rem" />
-              <span>
-                {pending
-                  ? "The title partner will be announced here."
-                  : "Thank you for backing the fest."}
-              </span>
-            </div>
+            <p className="mt-5 max-w-[30rem] text-pretty text-ash-400">
+              {logo
+                ? "Thank you for backing the fest."
+                : "The title partner will be announced here."}
+            </p>
           )}
         </div>
-
-        <InkReveal className="border-t border-ink-700 bg-paper-50 p-4 md:border-t-0 md:border-l md:p-6">
-          <LogoPlate
-            sponsor={sponsor}
-            sizes="(min-width: 768px) 55vw, 100vw"
-            className="aspect-[16/9] w-full"
-          />
-        </InkReveal>
       </div>
-    </HudFrame>
+
+      {logo && (
+        <div className="relative aspect-[16/10] self-center rounded-tile-sm bg-paper-100 md:aspect-auto md:h-full">
+          <Image
+            src={logo}
+            alt={`${name} logo`}
+            fill
+            sizes="(min-width: 768px) 40vw, 90vw"
+            className="object-contain p-[12%]"
+          />
+        </div>
+      )}
+    </div>
   );
 }

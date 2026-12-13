@@ -21,22 +21,17 @@ export default function SponsorsPage() {
   const allPending = sponsors.every((s) => s.placeholder);
 
   return (
-    <main className="pt-28 md:pt-40">
-      <div className="mx-auto w-full max-w-content px-5 md:px-10">
-        <SectionHeader as="h1" label="Backers" title="Sponsors" kanji="盟">
-          <p>
-            {allPending
-              ? `The companies backing ${festName} will be announced here soon.`
-              : `The companies and partners who make ${festName} possible.`}
-          </p>
-        </SectionHeader>
-      </div>
+    <main className="mx-auto w-full max-w-content px-5 pt-28 pb-section-md md:px-10 md:pt-40 md:pb-section-lg">
+      <SectionHeader as="h1" title="Sponsors">
+        <p>
+          {allPending
+            ? `The companies backing ${festName} will be announced here soon.`
+            : `The companies and partners who make ${festName} possible.`}
+        </p>
+      </SectionHeader>
 
       {title && (
-        <section
-          aria-labelledby="title-sponsor"
-          className="mx-auto mt-14 w-full max-w-content px-5 md:mt-20 md:px-10"
-        >
+        <section aria-labelledby="title-sponsor" className="mt-14 md:mt-20">
           <TitleSponsorCard sponsor={title} festName={festName} />
         </section>
       )}
@@ -45,12 +40,14 @@ export default function SponsorsPage() {
         <SponsorTiers tiers={tiers} sponsors={sponsors} />
       </div>
 
-      <BecomeSponsor
-        email={becomeSponsor.email}
-        deckUrl={becomeSponsor.deckUrl}
-        placeholder={becomeSponsor.placeholder}
-        stats={site.stats}
-      />
+      <div className="mt-section-md md:mt-section-lg">
+        <BecomeSponsor
+          email={becomeSponsor.email}
+          deckUrl={becomeSponsor.deckUrl}
+          placeholder={becomeSponsor.placeholder}
+          stats={site.stats}
+        />
+      </div>
     </main>
   );
 }
