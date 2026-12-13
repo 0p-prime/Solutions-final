@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap";
 import { duration, ease, stagger } from "@/lib/motion";
+import { sfx } from "@/lib/sound";
 import styles from "./game-start.module.css";
 
 /**
@@ -143,6 +144,8 @@ export function GameStartIntro({
 
       // Inline from-states are applied above, so the CSS pending rule can go.
       el.dataset.heroState = "playing";
+      // GAME START sting (silent unless the visitor turned sound on)
+      tl.call(() => sfx.play("start"), [], BEAT.start);
 
       // Skippable: any user input jumps to the end state.
       const skip = () => {

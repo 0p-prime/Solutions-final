@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useInView } from "./useInView";
+import { useSplitReveal } from "./useSplitReveal";
 
 interface SectionHeaderProps {
   /** Mono label above the title, e.g. "01 · Games". */
@@ -27,6 +28,7 @@ export function SectionHeader({
   className = "",
 }: SectionHeaderProps) {
   const ref = useInView<HTMLElement>(0.3);
+  const heading = useSplitReveal<HTMLHeadingElement>();
   const center = align === "center";
   return (
     <header
@@ -45,6 +47,7 @@ export function SectionHeader({
       )}
       <p className="rise label text-neon-cyan">{label}</p>
       <Heading
+        ref={heading}
         className={`rise mt-3 font-display font-bold text-paper-100 ${
           Heading === "h2" ? "text-h2" : "text-h1"
         }`}

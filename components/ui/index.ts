@@ -1,5 +1,6 @@
 export { Button } from "./Button";
 export type { ButtonProps, ButtonVariant, ButtonSize } from "./Button";
+export { CountUp, formatStat, parseStat } from "./CountUp";
 export { HudFrame } from "./HudFrame";
 export { InkReveal } from "./InkReveal";
 export { PlaceholderBadge } from "./PlaceholderBadge";
@@ -12,3 +13,4 @@ export { SUIT_META, SUIT_ORDER } from "./suits";
 export { Tag } from "./Tag";
 export type { TagKind } from "./Tag";
 export { VisaTimer } from "./VisaTimer";
+export { useSplitReveal } from "./useSplitReveal";

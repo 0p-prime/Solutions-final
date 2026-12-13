@@ -1,52 +1,13 @@
 "use client";
 
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
-import { gsap } from "@/lib/gsap";
-import { Button, VisaTimer } from "@/components/ui";
+import { Button, CountUp, VisaTimer } from "@/components/ui";
 import type { HomeData, StatData } from "./types";
 
-const REDUCED = "(prefers-reduced-motion: reduce)";
-
-/** "INR 8 lakh+" -> prefix "INR ", number 8, suffix " lakh+". Non-numeric values stay as text. */
-function parseStat(value: string | number) {
-  const text = String(value);
-  const m = /^(\D*)(\d[\d,]*)(.*)$/.exec(text);
-  if (!m) return null;
-  return { prefix: m[1], n: Number(m[2].replace(/,/g, "")), suffix: m[3] };
-}
-
 function Stat({ stat }: { stat: StatData }) {
-  const parsed = parseStat(stat.value);
-  const num = useRef<HTMLSpanElement>(null);
-
-  useGSAP(
-    () => {
-      const el = num.current;
-      if (!el || !parsed) return;
-      if (window.matchMedia(REDUCED).matches) return;
-      const o = { v: 0 };
-      el.textContent = `${parsed.prefix}0${parsed.suffix}`;
-      gsap.to(o, {
-        v: parsed.n,
-        duration: 1.6,
-        ease: "power3.out",
-        scrollTrigger: { trigger: el, start: "top 85%", once: true },
-        onUpdate: () => {
-          el.textContent = `${parsed.prefix}${Math.round(o.v).toLocaleString("en-IN")}${parsed.suffix}`;
-        },
-        onComplete: () => {
-          el.textContent = String(stat.value);
-        },
-      });
-    },
-    { dependencies: [stat.value] },
-  );
-
   return (
     <div className="border-t border-paper-100/15 pt-5">
       <p className="font-mono text-[clamp(1.5rem,0.9rem+2.4vw,2.5rem)] leading-none font-medium text-paper-100 tabular-nums">
-        <span ref={num}>{String(stat.value)}</span>
+        <CountUp value={stat.value} />
       </p>
       <p className="mt-3 label text-ash-400">{stat.label}</p>
     </div>

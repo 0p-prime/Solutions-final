@@ -1,6 +1,7 @@
 import type { SiteData } from "@/lib/data";
 import { Button } from "@/components/ui/Button";
 import { PlaceholderBadge } from "@/components/ui/PlaceholderBadge";
+import { CountUp } from "@/components/ui/CountUp";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
 interface BecomeSponsorProps {
@@ -10,9 +11,6 @@ interface BecomeSponsorProps {
   /** Last edition's confirmed numbers (site.json stats), shown as reach. */
   stats: SiteData["stats"];
 }
-
-const formatStat = (v: string | number) =>
-  typeof v === "number" ? new Intl.NumberFormat("en-IN").format(v) : v;
 
 /**
  * "Become a sponsor": why (last edition's reach) and how (email, deck). Null email or
@@ -49,7 +47,7 @@ export function BecomeSponsor({
                 <div key={s.id} className="border-l border-ink-700 pl-4">
                   <dt className="text-small text-ash-400">{s.label}</dt>
                   <dd className="mt-1 font-display text-h3 font-bold text-paper-100 tabular-nums">
-                    {formatStat(s.value)}
+                    <CountUp value={s.value} />
                   </dd>
                 </div>
               ))}
