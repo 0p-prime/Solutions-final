@@ -16,7 +16,8 @@ import "./globals.css";
 // Display / headings
 const shippori = Shippori_Mincho_B1({
   variable: "--font-shippori",
-  weight: ["400", "500", "600", "700", "800"],
+  // Two weights only: every weight adds ~100 unicode-range slices of Japanese glyphs.
+  weight: ["500", "700"],
   subsets: ["latin"],
   display: "swap",
 });
@@ -38,7 +39,7 @@ const jetbrains = JetBrains_Mono({
 // Kanji accents only (力 心 智 和): not preloaded, loaded on demand via unicode-range
 const notoSerifJp = Noto_Serif_JP({
   variable: "--font-noto-serif-jp",
-  weight: ["400", "700"],
+  weight: "500",
   preload: false,
   display: "swap",
 });

@@ -85,13 +85,13 @@ const TYPE = [
   },
   {
     token: "h2",
-    cls: "font-display text-h2 font-semibold",
+    cls: "font-display text-h2 font-bold",
     spec: "28 → 48px · Shippori Mincho B1",
     sample: "Choose your game",
   },
   {
     token: "h3",
-    cls: "font-display text-h3 font-semibold",
+    cls: "font-display text-h3 font-bold",
     spec: "20 → 28px · Shippori Mincho B1",
     sample: "Robo Sumo, King of Spades",
   },
@@ -155,7 +155,7 @@ function Section({
       className="border-t border-ink-700 py-section-sm md:py-section-md"
     >
       <p className="label text-neon-cyan">{label}</p>
-      <h2 id={id} className="mt-2 mb-10 font-display text-h2 font-semibold">
+      <h2 id={id} className="mt-2 mb-10 font-display text-h2 font-bold">
         {title}
       </h2>
       {children}
@@ -247,19 +247,10 @@ export default function StyleguidePage() {
           </div>
           <div className="border border-ink-700 bg-ink-900 p-6">
             <p className="label text-ash-400">Weights · Shippori Mincho B1</p>
-            <p className="mt-3 font-display text-h3 font-normal">
-              Regular 400 · The empty city
-            </p>
-            <p className="font-display text-h3 font-medium">
+            <p className="mt-3 font-display text-h3 font-medium">
               Medium 500 · The empty city
             </p>
-            <p className="font-display text-h3 font-semibold">
-              Semibold 600 · The empty city
-            </p>
             <p className="font-display text-h3 font-bold">Bold 700 · The empty city</p>
-            <p className="font-display text-h3 font-extrabold">
-              Extrabold 800 · The empty city
-            </p>
           </div>
         </div>
       </Section>
