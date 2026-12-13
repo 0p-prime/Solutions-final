@@ -28,3 +28,13 @@ reference sites' branding, text or imagery.
 | `132400.mp4` | Team gallery, lower home scroll | `reference/video-1-team-gallery.md` |
 | `132450.mp4` | Loader, hero, scroll-driven 3D | `reference/video-2-hero-scroll-3d.md` |
 | `132632.mp4` | Card → event detail transition | `reference/video-3-event-transition.md` |
+
+## 2026-12-13: hero flow and 3D models
+
+| Topic | Decision | Docs affected |
+|---|---|---|
+| Home flow after the intro | Intro ends with the slash; then **4 suit chapters** (Stone ♠, Moon ♥, Water ♦, Wind ♣) carried by the same katana, chaptered-scroll technique from reference video 2 (pose change per chapter, text alternating sides, ghost numeral). Each chapter links to `/events?suit=x`. Replaces the static "rules of Borderland" cards on home | 03, 04 |
+| Blender models | **Katana** (blade, sheath, tsuba, handle; ≤ 10k tris) and **playing card** (rounded, pre-split along the slash line; < 1k tris) + original seal card-back texture. Fog/leaves are code. Samurai = silhouette | 05 |
+| Katana finish | **Dark steel blade with a bright temper line, gold tsuba, red-wrapped handle** | 05 |
+| Timing | Models are built **after Stage 0 is reviewed**; renders shown to the human before they go into the site | 07 |
+| Tooling | Blender 5.3.1 installed at `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` | — |

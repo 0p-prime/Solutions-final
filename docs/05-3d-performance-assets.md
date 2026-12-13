@@ -41,7 +41,9 @@ viewport width, and a short FPS sample after the first frames.
 - **Samurai:** silhouette mesh or a simple rigged model with one idle pose; dark, rim-lit
   in red/gold. No faces.
 - **Katana:** a separate optimised model (≤ 10k tris), metallic material with an
-  environment map; gleam = animated highlight in the shader or a moving light.
+  environment map; gleam = animated highlight in the shader or a moving light. Finish
+  (doc 10): dark steel blade with a bright temper line, gold tsuba, red-wrapped handle.
+  The same model carries the four suit chapters after the intro.
 - **Leaves/petals:** instanced quads with a wind noise function on the GPU.
 - **Slash:** a screen-space ink-stroke shader or a trail mesh (see `threejs-procedural-vfx`).
 - **Post:** bloom (selective on neon, blade), vignette, grain, light chromatic aberration

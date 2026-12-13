@@ -32,8 +32,11 @@ Sections, in order:
    Solutions title cut open by a slash. A "Skip intro" button is always visible.
 2. **Visa / key facts strip**: `VisaTimer` to the fest start, plus 3 big numbers
    (games, prize pool, previous registrations). Values from `data/`.
-3. **The rules of Borderland**: 4 suit cards (♠♥♦♣) explaining the categories. Hover or
-   tap flips each card to show its stance and example events. Links to `/events?suit=x`.
+3. **The four stances** (decided, doc 10): four scroll chapters carried by the intro's
+   katana, one per suit (Stone ♠, Moon ♥, Water ♦, Wind ♣). Each chapter changes the
+   blade's pose, alternates the text side, shows a ghost numeral, explains the category
+   with example events, and links to `/events?suit=x`. Technique: reference video 2.
+   Lite/static tiers show the same chapters with a still katana image.
 4. **Featured games**: the K (flagship) of each suit as large `PlayingCard`s that
    fan out on scroll.
 5. **About the Technical Board / AIT**: short, plain text with an ink-wash image.
