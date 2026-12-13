@@ -47,3 +47,17 @@ reference sites' branding, text or imagery.
 | World | **Empty Tokyo skyline at night under a huge reddish moon**, with an original **airship (blimp)** hovering over the city; its side panel glows with the visa countdown | 01, 04, 05 |
 | Story order | **World first**: fog → skyline + red moon + airship → giant card in the sky → standoff → katana draw → slash splits the card → SOLUTIONS 2K27 → 4 suit chapters | 04 |
 | New Blender models | `city.glb` (stylised skyline in depth layers, crossing at origin, one generic lattice tower), `airship.glb` (with emissive `Panel`), `samurai.glb` (faceless low-poly silhouette), plus katana and card. Lite-tier image plates and a static key-art image are rendered from Blender | 05 |
+
+## 2026-12-13: realism pass (client: "the whole world looks cartoonish")
+
+The client's plan `tokyo-mini-city-steps.md` (repo root) is now the spec for the 3D world,
+katana and samurai. It overrides the stylised low-poly decision above.
+
+| Topic | Decision | Docs affected |
+|---|---|---|
+| Style | **Realistic, high detail, good colour** (PBR, baked maps), still night + red moon + airship | 05 |
+| City | **Real Shibuya from OpenStreetMap + SRTM elevation**, 1.6 km box around the crossing, pipeline in `world/`. Used **only as the landing world** (no walk/fly page) | 03, 05 |
+| Samurai | **Original armoured samurai** (ō-yoroi style from Met Open Access references, face hidden by helmet/mask, original crest). **Design sheet shown to the client before modelling** | 05 |
+| Katana | Detailed per the plan (shinogi-zukuri blade, procedural hamon, real diamond wrap, saya with sageo). Keeps the client's finish: dark steel, **red silk wrap**, gold fittings, black lacquer saya | 05 |
+| Budget | High tier intro assets **≤ 15 MB, streamed**: crossing (inner zone) first, outer tiles after. Phones keep the image-based Lite tier rendered from the realistic scene | 05 |
+| Attribution | "Map data © OpenStreetMap contributors (ODbL). Elevation: NASA SRTM." on the credits page and README; Met Open Access references logged | — |

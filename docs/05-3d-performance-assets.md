@@ -22,7 +22,7 @@ viewport width, and a short FPS sample after the first frames.
 |---|---|
 | JS on first load (home, gzip) | ≤ 250 KB, excluding lazily loaded 3D chunk |
 | 3D chunk (three + R3F + scene) | Lazy-loaded after first paint, ≤ 350 KB gzip |
-| Intro assets, high tier | ≤ 6 MB total |
+| Intro assets, high tier | ≤ 15 MB total, streamed: inner zone first (decided 2026-12-13, doc 10) |
 | Intro assets, lite tier | ≤ 1.5 MB total |
 | Draw calls in intro | ≤ 120 high, ≤ 40 medium |
 | Triangles on screen | ≤ 300k high, ≤ 80k medium |

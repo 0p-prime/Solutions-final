@@ -11,3 +11,9 @@ playwright-report/
 test-results/
 screenshots/
 AGENTS.md
+
+# reference images (sources logged in refs/*/SOURCES.md)
+refs/**/*.jpg
+refs/**/*.jpeg
+refs/**/*.png
+refs/**/*.webp
