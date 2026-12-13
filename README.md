@@ -43,3 +43,18 @@ Blade") with Claude Code, in stages.
 - vercel-labs/agent-skills (see the repository)
 
 Downloaded 13 December 2026. To update a skill, re-download it from its repository.
+
+## Development
+
+```bash
+npm install
+npm run dev         # http://localhost:3000
+npm run lint
+npm run typecheck
+npm run build       # static export to ./out
+npm run format
+```
+
+- `/styleguide` shows every design token (colours, type, spacing, radii, eases).
+- In development a small HUD (bottom right) shows the performance tier and live FPS.
+  Force a tier with `?tier=high|medium|lite|static`.
