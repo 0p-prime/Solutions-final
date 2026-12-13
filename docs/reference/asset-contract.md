@@ -36,7 +36,31 @@ If either side needs a change, update this file in the same commit.
 
 Built by `world/` (OSM footprints + SRTM terrain, see `world/config.yaml`), rebuilt with
 `python world/scripts/run_all.py` then `build_city.py`, `export_web.py` (or `world/run.ps1`).
-`city.glb` stays untouched until the site switches over.
+The site no longer loads `city.glb`; it loads the **web chunk** below. The full city
+(`inner.glb` + 16 outer tiles + `manifest.json`) stays in the repo as the source and for renders.
+
+### Web chunk (what the site loads)
+
+Only what the intro camera can see, built from the same generator:
+`world/.venv/Scripts/python world/scripts/build_city.py --chunk` then `export_web.py --chunk`
+(run from `world/scripts`). Rules (`world/scripts/chunk.py`):
+- the **area** is the union of the camera's 2D view cones (90° wide, 1100 m deep, ±12 m sway,
+  30 m margin) sampled along `web_chunk.camera` / `web_chunk.look` in `world/config.yaml`,
+  which mirror `WORLD.cameraPath` / `lookPath` in `lib/intro/assets.ts`;
+- whole **buildings** are kept when their footprint centre is inside the area (no cut buildings);
+- **walls that face away from every camera sample are dropped** (never seen), and so are their signs;
+- ground, roads, rail, trees and furniture are cropped per triangle to the area.
+
+| File | Content | Size |
+|---|---|---|
+| `crossing.glb` | Inner detail in view: same nodes and materials as `inner.glb` | 3.28 MB, 154k tris (inner.glb: 5.27 MB, 305k) |
+| `crossing_far.glb` | Outer detail in view, all outer tiles merged: `OuterFacade` etc., untextured, assign `outer_atlas_*` as for the tiles | 0.45 MB, 57k tris |
+| `crossing.json` | Bounds, tris, bytes, orientation, the area outline, street-lamp positions in the area (`lamps`) | — |
+
+Total with the shared outer atlas: **4.3 MB** (the full city is 8.1 MB). The site loads
+`crossing.glb` behind the loader and streams `crossing_far.glb` + atlas after
+(`deferred` in `ASSETS`). **If the site's camera path changes, update `web_chunk` in
+`world/config.yaml` and rebuild the chunk**, or the camera may see missing buildings or back walls.
 
 **Files** (`manifest.json` lists them with `bytes`, `tris`, `boundsMin/boundsMax`, `orientation`):
 `inner.glb` (load first, 5.3 MB, 305k tris) and `outer_<i>_<j>.glb` for i,j in 0..3 (400 m tiles of the
@@ -94,16 +118,18 @@ The **moon, fog, sky, leaves and slash** are made in code (shaders and sprites),
 
 ## Camera path (shared)
 
-The site's intro camera runs roughly through these points (metres), so the city layout
-must look good from them:
-1. (0, 220, 900) looking at (0, 80, 0): high wide view, the moon low over −Z.
-2. (60, 90, 380) → (20, 30, 140): gliding down between towers.
-3. (0, 6, 40) looking at (0, 40, −400): street level at the crossing edge, the moon and
-   airship framed above the towers; the card appears here and the samurai stands at
-   (0, 0, 0).
+Since the realistic city (2026-12-13) the intro camera stays close to the crossing so the
+city web chunk can stay small (`WORLD.cameraPath` / `lookPath` in `lib/intro/assets.ts`):
+1. (40, 160, 150) looking at (−20, 100, −400): high above the street behind the crossing,
+   the tower cluster and moon ahead.
+2. (60, 75, 95) looking at (−15, 50, −330): craning down.
+3. (30, 38, 56) looking at (−10, 10, −250): the hero view.
+4. (−12, 4, 30) looking at (5, 35, −300): street level at the crossing edge; the card appears.
+5. (0, 2.4, 10) looking at (0, 13, −90): the standoff push; the samurai stands at (0, 0, 0).
 
-The moon sits about (0, 160, −1800) and looks huge (≈ 25° of view).
-The airship drifts from about (−400, 260, −500) to (300, 240, −350).
+The moon sits about (0, 205, −1800), radius 280 m (≈ 18° of view), low behind the towers.
+The airship drifts from about (−430, 190, −620) to (380, 150, −430).
+The old wide flyover from (0, 220, 900) is gone: it would need the whole city.
 
 ## Lite-tier plates and key art (`public/images/intro/`)
 

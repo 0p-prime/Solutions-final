@@ -4,12 +4,14 @@
  * components/three/placeholders (built to the same node and material names), true loads the GLB.
  * Switching an asset over is one line here.
  */
-export type AssetKey = "katana" | "card" | "airship" | "samurai" | "city";
+export type AssetKey = "katana" | "card" | "airship" | "samurai" | "city" | "cityFar";
 
 export interface AssetEntry {
   url: string;
   /** true: load the GLB with useGLTF (meshopt). false: procedural placeholder. */
   real: boolean;
+  /** Not preloaded: fetched once the scene is showing (streamed after the essentials). */
+  deferred?: boolean;
 }
 
 export const ASSETS: Record<AssetKey, AssetEntry> = {
@@ -17,7 +19,17 @@ export const ASSETS: Record<AssetKey, AssetEntry> = {
   card: { url: "/models/card.glb", real: true },
   airship: { url: "/models/airship.glb", real: true },
   samurai: { url: "/models/samurai.glb", real: true },
-  city: { url: "/models/city.glb", real: true },
+  /** Web chunk of the real Shibuya: only what the intro camera sees (world/scripts/chunk.py). */
+  city: { url: "/models/city/crossing.glb", real: true },
+  /** Outer-detail skyline in view; streamed after the crossing, textured from the outer atlas. */
+  cityFar: { url: "/models/city/crossing_far.glb", real: true, deferred: true },
+};
+
+/** Shared outer atlas for `OuterFacade` in crossing_far.glb (public/models/city/crossing.json). */
+export const OUTER_ATLAS = {
+  base: "/models/city/outer_atlas_base.webp",
+  emissive: "/models/city/outer_atlas_emissive.webp",
+  emissiveIntensity: 1.2,
 };
 
 /**
@@ -30,21 +42,26 @@ export type Vec3 = [number, number, number];
 
 /** World layout in metres (asset contract: camera path, moon, airship). */
 export const WORLD = {
-  moon: { position: [0, 205, -1800] as Vec3, radius: 400 },
-  /** Camera positions along the intro spline (contract points 1-3, plus a low standoff push). */
+  moon: { position: [0, 205, -1800] as Vec3, radius: 280 },
+  /**
+   * Camera positions along the intro spline: a crane down from above the crossing toward the
+   * tower cluster (-Z), the hero view, street level, then the standoff push.
+   * The city web chunk is cut to what these views see: keep world/config.yaml `web_chunk` in
+   * step and rebuild the chunk if the path moves (docs/reference/asset-contract.md).
+   */
   cameraPath: [
-    [0, 220, 900],
-    [60, 90, 380],
-    [20, 30, 140],
-    [0, 6, 40],
+    [40, 160, 150],
+    [60, 75, 95],
+    [30, 38, 56],
+    [-12, 4, 30],
     [0, 2.4, 10],
   ] as Vec3[],
   /** Where the camera looks at each point. */
   lookPath: [
-    [0, 80, 0],
-    [0, 60, -200],
-    [0, 50, -330],
-    [0, 40, -400],
+    [-20, 100, -400],
+    [-15, 50, -330],
+    [-10, 10, -250],
+    [5, 35, -300],
     [0, 13, -90],
   ] as Vec3[],
   airship: {

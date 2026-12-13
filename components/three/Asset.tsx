@@ -43,9 +43,9 @@ export function Asset(props: AssetProps) {
   return ASSETS[props.asset].real ? <Real {...props} /> : <Placeholder {...props} />;
 }
 
-/** Warm the cache for real assets (call before mounting the scene). */
+/** Warm the cache for real, non-deferred assets (call before mounting the scene). */
 export function preloadRealAssets(): void {
   (Object.keys(ASSETS) as AssetKey[]).forEach((k) => {
-    if (ASSETS[k].real) useGLTF.preload(ASSETS[k].url, false, true);
+    if (ASSETS[k].real && !ASSETS[k].deferred) useGLTF.preload(ASSETS[k].url, false, true);
   });
 }

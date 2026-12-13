@@ -61,3 +61,10 @@ katana and samurai. It overrides the stylised low-poly decision above.
 | Katana | Detailed per the plan (shinogi-zukuri blade, procedural hamon, real diamond wrap, saya with sageo). Keeps the client's finish: dark steel, **red silk wrap**, gold fittings, black lacquer saya | 05 |
 | Budget | High tier intro assets **≤ 15 MB, streamed**: crossing (inner zone) first, outer tiles after. Phones keep the image-based Lite tier rendered from the realistic scene | 05 |
 | Attribution | "Map data © OpenStreetMap contributors (ODbL). Elevation: NASA SRTM." on the credits page and README; Met Open Access references logged | — |
+
+## 2026-12-13: city web chunk
+
+| Topic | Decision | Docs affected |
+|---|---|---|
+| City on the site | The human likes the whole Shibuya model, but the website uses **only the smallest chunk that the intro camera sees**, in full detail. The full city (`inner.glb` + 16 outer tiles) is **kept, not deleted**, as the source and for renders | 05, reference/asset-contract |
+| Camera path | The intro stays close to the crossing (crane down from 160 m above the street behind it, then hero, street, standoff); the wide flyover from 900 m out is dropped because it would need the whole city | 04, reference/asset-contract |

@@ -1,4 +1,4 @@
-import type { Object3D } from "three";
+import { Group, type Object3D } from "three";
 import type { AssetKey } from "@/lib/intro/assets";
 import { buildAirshipPlaceholder } from "./airship";
 import { buildCardPlaceholder } from "./card";
@@ -12,4 +12,5 @@ export const PLACEHOLDERS: Record<AssetKey, () => Object3D> = {
   airship: buildAirshipPlaceholder,
   samurai: buildSamuraiPlaceholder,
   city: buildCityPlaceholder,
+  cityFar: () => new Group(),
 };

@@ -140,7 +140,7 @@ export default function IntroCanvas({
     <Canvas
       frameloop={paused ? "never" : "always"}
       dpr={high ? [1, 1.5] : [1, 1.25]}
-      camera={{ fov: 42, near: 0.1, far: 7000, position: [0, 220, 900] }}
+      camera={{ fov: 42, near: 0.1, far: 7000, position: [40, 160, 150] }}
       gl={{
         antialias: !high,
         powerPreference: "high-performance",
