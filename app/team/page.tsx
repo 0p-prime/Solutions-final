@@ -1,52 +1,39 @@
 import type { Metadata } from "next";
-import { getTeam } from "@/lib/data";
-import { PageMain } from "@/components/layout/PageMain";
-import { SectionHeader } from "@/components/ui";
+import { getSite, getTeam } from "@/lib/data";
+import { buildChapters } from "@/components/sections/team/team-data";
+import { TeamStage } from "@/components/sections/team/TeamStage";
+import { TeamRoster } from "@/components/sections/team/TeamRoster";
+import styles from "@/components/sections/team/team.module.css";
 
 export const metadata: Metadata = {
   title: "Team",
-  description: "The Technical Board behind Solutions 2K27.",
+  description:
+    "The Technical Board behind Solutions 2K27: faculty coordinators, the core team, domain heads and event coordinators.",
 };
 
-const GROUP_LABEL = {
-  faculty: "Faculty coordinators",
-  core: "Core team",
-  head: "Heads",
-  coordinator: "Coordinators",
-} as const;
-
 export default function TeamPage() {
-  const { groups, members } = getTeam();
+  const site = getSite();
+  const chapters = buildChapters(getTeam().members);
+
   return (
-    <PageMain>
-      <SectionHeader as="h1" label="Technical Board" title="The team" kanji="和">
-        Placeholder layout. The member gallery arrives in Stage 2.
-      </SectionHeader>
-      <div className="mt-section-sm space-y-12">
-        {groups.map((g) => {
-          const list = members.filter((m) => m.group === g);
-          if (list.length === 0) return null;
-          return (
-            <section key={g} aria-labelledby={`group-${g}`}>
-              <h2 id={`group-${g}`} className="label text-gold-400">
-                {GROUP_LABEL[g]}
-              </h2>
-              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {list.map((m) => (
-                  <li key={m.id} className="border border-ink-700 bg-ink-900 p-5">
-                    <div
-                      aria-hidden="true"
-                      className="mb-4 aspect-[4/5] border border-dashed border-ink-700"
-                    />
-                    <p className="font-display text-h3 font-bold">{m.name}</p>
-                    <p className="text-small text-ash-400">{m.role}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
-      </div>
-    </PageMain>
+    <main className="relative">
+      <noscript>
+        <style>{`[data-intro] [data-stage=scaler],[data-intro] [data-cap="0"],[data-intro] [data-ghost="0"]{visibility:visible!important}`}</style>
+      </noscript>
+      <header className={styles.header}>
+        <div className="mx-auto w-full max-w-content px-5 pt-28 pb-12 md:px-10 md:pt-36 md:pb-16">
+          <p className="label text-neon-cyan">{site.organiser}</p>
+          <h1 className="mt-3 max-w-[14ch] font-display text-h1 font-bold text-paper-100">
+            The people dealing the cards
+          </h1>
+          <p className="mt-4 max-w-xl text-paper-100/75">
+            Every game at {site.name} {site.edition} is run by the Technical Board. Meet the people
+            behind every round.
+          </p>
+        </div>
+      </header>
+      <TeamStage chapters={chapters} />
+      <TeamRoster chapters={chapters} />
+    </main>
   );
 }
