@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /*
  * Solutions 2K27 design tokens (docs/02-design-system.md).
@@ -8,20 +9,45 @@
   /* Reset the default palette so only brand colours exist. */
   --color-*: initial;
 
-  /* Ink and paper */
-  --color-ink-950: #07080b;
-  --color-ink-900: #0e1015;
-  --color-ink-700: #22252e;
-  --color-ash-400: #8a8d96;
-  --color-paper-100: #edeae3;
-  --color-paper-50: #f6f4ef;
+  /* Night and light (2026-12-13 redesign, docs/10): one continuous true-black page,
+     Apple-style neutral greys, near-white text. Old names kept so every page follows. */
+  --color-ink-950: #000000; /* the page, every section */
+  --color-ink-900: #141416; /* tiles and raised surfaces */
+  --color-ink-800: #1d1d1f; /* hover / pressed surface */
+  --color-ink-700: #2c2c2e; /* hairlines, only where a line carries meaning */
+  --color-ash-600: #6e6e73; /* tertiary text */
+  --color-ash-400: #a1a1a6; /* secondary text */
+  --color-paper-100: #f5f5f7; /* primary text */
+  --color-paper-50: #fbfbfd;
 
-  /* Accents: red is precious, neon is a rare HUD detail */
+  /* Accents: red only for Register and the cut; gold only on the blade */
   --color-blood-500: #c8102e;
-  --color-blood-700: #8b0a1f;
+  --color-blood-700: #a00d25;
   --color-gold-400: #c9a45c;
-  --color-neon-cyan: #3ee6f0;
-  --color-neon-magenta: #ff3d7f;
+  /* Retired from the UI (the 3D scene keeps its own neon); mapped to text greys so any
+     leftover use reads as plain secondary text. */
+  --color-neon-cyan: #a1a1a6;
+  --color-neon-magenta: #a1a1a6;
+
+  /* shadcn/ui semantic tokens (components/primitives) */
+  --color-background: #000000;
+  --color-foreground: #f5f5f7;
+  --color-primary: #c8102e;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #f5f5f7;
+  --color-secondary-foreground: #000000;
+  --color-muted: #1d1d1f;
+  --color-muted-foreground: #a1a1a6;
+  --color-accent: #1d1d1f;
+  --color-accent-foreground: #f5f5f7;
+  --color-destructive: #ff453a;
+  --color-border: #2c2c2e;
+  --color-input: #2c2c2e;
+  --color-ring: #f5f5f7;
+  --color-popover: #141416;
+  --color-popover-foreground: #f5f5f7;
+  --color-card: #141416;
+  --color-card-foreground: #f5f5f7;
 
   /* Suits: borders, icons, small accents, never big fills */
   --color-suit-spades: #9aa3ae;
@@ -55,9 +81,12 @@
   --text-body--line-height: 1.6;
   --text-small: clamp(0.8125rem, 0.792rem + 0.093vw, 0.875rem);
   --text-small--line-height: 1.5;
-  --text-label: 0.75rem;
-  --text-label--line-height: 1.2;
-  --text-label--letter-spacing: 0.12em;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: -0.005em;
+  /* Apple-style intro paragraph under a headline */
+  --text-lead: clamp(1.125rem, 1.017rem + 0.48vw, 1.5rem);
+  --text-lead--line-height: 1.45;
 
   /* Spacing: 4px base unit. Utilities p-1 = 4px, p-4 = 16px, etc. */
   --spacing: 0.25rem;
@@ -68,10 +97,12 @@
   --spacing-section-md: 6rem;
   --spacing-section-lg: 10rem;
 
-  /* Radii: sharp for UI, 12px for playing cards */
+  /* Radii: large soft tiles (Apple), 12px for playing cards, pills for buttons */
   --radius-none: 0;
-  --radius-xs: 2px;
+  --radius-xs: 6px;
   --radius-card: 12px;
+  --radius-tile: 28px;
+  --radius-tile-sm: 18px;
   --radius-full: 9999px;
 
   /* Motion (mirrors lib/motion.ts for CSS-only effects) */
@@ -106,29 +137,23 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-paper-100);
   outline-offset: 3px;
-  box-shadow: 0 0 0 4px var(--color-blood-500);
-}
-
-/* Paper grain: SVG fractal noise at ~4% opacity, sits above everything. */
-@utility paper-grain {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  /* plain alpha (no mix-blend-mode): a blended full-screen layer makes the compositor
-     re-blend the whole page every frame under the 3D canvas and the team stage */
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  background-size: 200px 200px;
 }
 
 /* Type roles as utilities */
+/* Small supporting text: sentence case, the UI face (no mono, no tracked caps). */
 @utility label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-label);
+  font-weight: 500;
   line-height: var(--text-label--line-height);
   letter-spacing: var(--text-label--letter-spacing);
-  text-transform: uppercase;
+}
+
+/* Headline in the UI face, tight like a display cut (Apple-style). */
+@utility headline {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.028em;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -170,8 +195,16 @@ html.lenis body {
 }
 [data-ink] {
   --ink: -15%;
-  -webkit-mask-image: linear-gradient(100deg, #000 var(--ink), transparent calc(var(--ink) + 15%));
-  mask-image: linear-gradient(100deg, #000 var(--ink), transparent calc(var(--ink) + 15%));
+  -webkit-mask-image: linear-gradient(
+    100deg,
+    #000 var(--ink),
+    transparent calc(var(--ink) + 15%)
+  );
+  mask-image: linear-gradient(
+    100deg,
+    #000 var(--ink),
+    transparent calc(var(--ink) + 15%)
+  );
   transition: --ink 0.9s var(--ease-settle) var(--ink-delay, 0s);
 }
 [data-ink][data-in-view] {
@@ -306,119 +339,6 @@ html.lenis body {
   }
   .card-gleam {
     transition: none;
-  }
-}
-
-/* ---------- custom cursor (components/layout/Cursor.tsx, docs/04) ---------- */
-.cursor-layer {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-}
-.cursor-trail {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.cursor-dot,
-.cursor-ring {
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  transition: opacity 0.2s;
-  will-change: transform;
-}
-html.has-cursor .cursor-dot,
-html.has-cursor .cursor-ring {
-  opacity: 1;
-}
-html.has-cursor.cursor-text .cursor-dot,
-html.has-cursor.cursor-text .cursor-ring {
-  opacity: 0;
-}
-.cursor-dot {
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 50%;
-  background: var(--color-paper-50);
-  mix-blend-mode: difference;
-}
-.cursor-ring {
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-}
-.cursor-ring::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid color-mix(in srgb, var(--color-paper-100) 55%, transparent);
-  border-radius: 50%;
-  transition:
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.15s;
-}
-.cursor-blade {
-  position: absolute;
-  inset: -3px;
-  stroke: var(--color-blood-500);
-  opacity: 0;
-  transform: scale(0.6) rotate(-20deg);
-  transition:
-    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.15s;
-}
-.cursor-label {
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  margin-left: 8px;
-  transform: translateY(-50%);
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  color: var(--color-paper-100);
-  white-space: nowrap;
-  padding: 2px 5px;
-  background: color-mix(in srgb, var(--color-ink-950) 85%, transparent);
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.cursor-ring[data-active="true"]::before {
-  transform: scale(0.5);
-  opacity: 0;
-}
-.cursor-ring[data-active="true"] .cursor-blade {
-  opacity: 1;
-  transform: none;
-}
-.cursor-ring[data-active="true"] .cursor-label {
-  opacity: 1;
-}
-.cursor-label:empty {
-  display: none;
-}
-.cursor-ring.cursor-press::before,
-.cursor-ring.cursor-press .cursor-blade {
-  transform: scale(0.85);
-}
-html.has-cursor,
-html.has-cursor * {
-  cursor: none !important;
-}
-html.has-cursor input,
-html.has-cursor textarea,
-html.has-cursor select,
-html.has-cursor [contenteditable="true"] {
-  cursor: auto !important;
-}
-@media (prefers-reduced-motion: reduce), (pointer: coarse) {
-  .cursor-layer {
-    display: none;
   }
 }
 

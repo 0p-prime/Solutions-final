@@ -10,7 +10,6 @@ import { QualityProvider } from "@/lib/quality-provider";
 import { SmoothScroll } from "@/lib/smooth-scroll";
 import { SoundProvider } from "@/lib/sound";
 import { QualityOverlay } from "@/components/layout/QualityOverlay";
-import { Cursor } from "@/components/layout/Cursor";
 import { SlashTransition } from "@/components/layout/SlashTransition";
 import { CardMorph } from "@/components/layout/CardMorph";
 import { DuelTrigger } from "@/components/easter-egg/DuelTrigger";
@@ -108,10 +107,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </SmoothScroll>
           </SoundProvider>
           <QualityOverlay />
-          <Cursor />
           <DuelTrigger />
         </QualityProvider>
-        <div className="paper-grain" aria-hidden="true" />
       </body>
     </html>
   );
