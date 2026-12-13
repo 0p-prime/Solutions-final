@@ -28,15 +28,17 @@ reference video 2 (`docs/reference/video-2-hero-scroll-3d.md`).
 
 Pinned section about 500vh tall on desktop (about 350vh on mobile). Progress 0→1 scrubbed.
 
+Updated 2026-12-13 (doc 10): world first, with skyline, red moon and airship.
+
 | Progress | Scene | What moves | Notes |
 |---|---|---|---|
-| 0.00–0.10 | **Fog** | Black, thin fog, red leaves drift on wind. Mono label `ENTERING BORDERLAND…` | Wind direction follows cursor slightly |
-| 0.10–0.35 | **The empty city** | Camera glides forward along a spline into a stylised empty crossing; neon signs flicker on one by one | Camera on a CatmullRom curve sampled by progress |
-| 0.35–0.50 | **The card** | A giant playing card fades in high in the sky, slowly rotating | Card back shows the Solutions seal |
-| 0.50–0.65 | **The standoff** | Samurai silhouette in the centre of the crossing; wind picks up; everything else goes still | Silhouette, not a detailed character |
-| 0.65–0.80 | **The draw** | Katana slides out of the sheath; a gleam travels along the blade | Gold highlight, bloom peaks here |
-| 0.80–0.90 | **The slash** | One fast diagonal red ink slash across the screen; the card splits in two; brief time-freeze | Uses the `blade` ease; sound: sharp cut |
-| 0.90–1.00 | **The title** | "SOLUTIONS 2K27" revealed in the gap; tagline; Register + "See the games" buttons | Then unpin into the Visa strip |
+| 0.00–0.08 | **Fog** | Black, thin fog, red leaves drift on wind. Mono label `ENTERING BORDERLAND…` | Wind follows cursor slightly |
+| 0.08–0.30 | **The empty city** | Camera glides along a spline over and into the empty Tokyo skyline at night. A huge reddish moon sits low behind the towers; neon flickers on one by one; the airship drifts across, its panel showing the visa countdown | Camera on a CatmullRom curve sampled by progress |
+| 0.30–0.42 | **The card** | A giant playing card descends in front of the moon, slowly rotating, back (seal) to front | Moon rim-lights the card |
+| 0.42–0.55 | **The standoff** | Samurai silhouette at the centre of the crossing; wind picks up; everything else goes still | Silhouette only, no face |
+| 0.55–0.68 | **The draw** | Katana slides out of the sheath; a gold gleam travels along the blade | Bloom peaks here |
+| 0.68–0.78 | **The slash** | One fast diagonal red ink slash; the card splits in two; brief time-freeze | `blade` ease; sound: sharp cut |
+| 0.78–1.00 | **The title** | "SOLUTIONS 2K27" in the gap; tagline; Register + "See the games" | Then unpin into the 4 suit chapters |
 
 Fallbacks:
 - **Lite tier (phones):** same storyboard but as layered 2.5D: pre-rendered city plate

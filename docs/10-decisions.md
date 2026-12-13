@@ -38,3 +38,12 @@ reference sites' branding, text or imagery.
 | Katana finish | **Dark steel blade with a bright temper line, gold tsuba, red-wrapped handle** | 05 |
 | Timing | Models are built **after Stage 0 is reviewed**; renders shown to the human before they go into the site | 07 |
 | Tooling | Blender 5.3.1 installed at `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` | — |
+
+## 2026-12-13: Borderland world landing
+
+| Topic | Decision | Docs affected |
+|---|---|---|
+| Landing page | Build the **scrollable animated landing now** (pulled forward from Stages 4–5), in parallel with Stage 1 | 07 |
+| World | **Empty Tokyo skyline at night under a huge reddish moon**, with an original **airship (blimp)** hovering over the city; its side panel glows with the visa countdown | 01, 04, 05 |
+| Story order | **World first**: fog → skyline + red moon + airship → giant card in the sky → standoff → katana draw → slash splits the card → SOLUTIONS 2K27 → 4 suit chapters | 04 |
+| New Blender models | `city.glb` (stylised skyline in depth layers, crossing at origin, one generic lattice tower), `airship.glb` (with emissive `Panel`), `samurai.glb` (faceless low-poly silhouette), plus katana and card. Lite-tier image plates and a static key-art image are rendered from Blender | 05 |
