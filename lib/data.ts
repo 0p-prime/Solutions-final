@@ -1,0 +1,260 @@
+/**
+ * Typed, validated loaders for data/*.json (docs/06).
+ * Every file is parsed with zod at import time. Import this module from server code
+ * (server components, generateStaticParams, sitemap) so invalid data fails the build.
+ */
+import { z } from "zod";
+import eventsJson from "@/data/events.json";
+import siteJson from "@/data/site.json";
+import sponsorsJson from "@/data/sponsors.json";
+import teamJson from "@/data/team.json";
+import galleryJson from "@/data/gallery.json";
+import faqJson from "@/data/faq.json";
+
+/* ---------- shared ---------- */
+
+const SUITS = ["spades", "hearts", "diamonds", "clubs"] as const;
+export const suitSchema = z.enum(SUITS);
+export type Suit = z.infer<typeof suitSchema>;
+
+export const rankSchema = z.enum([
+  "A",
+  "K",
+  "Q",
+  "J",
+  "10",
+  "9",
+  "8",
+  "7",
+  "6",
+  "5",
+  "4",
+  "3",
+  "2",
+]);
+export type Rank = z.infer<typeof rankSchema>;
+
+const url = z.string().url();
+const placeholderFlag = z.boolean().default(false);
+
+/* ---------- events.json ---------- */
+
+/** Event fields the club still has to confirm (see events.json needsReview). */
+const needsReviewField = z.enum([
+  "suit",
+  "rank",
+  "prizeINR",
+  "registerUrl",
+  "mode",
+  "location",
+  "name",
+  "tagline",
+  "description",
+  "teamSize",
+  "dates",
+]);
+
+// rounds / rules / coordinators are empty in the seed; these shapes are PROPOSED for
+// Stage 2 and should be revisited when the club supplies real content (docs/09 Q4).
+const roundSchema = z.object({ name: z.string(), description: z.string().nullable() });
+const coordinatorSchema = z.object({
+  name: z.string(),
+  phone: z.string().nullable(),
+  email: z.string().nullable(),
+});
+
+export const eventSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  name: z.string().min(1),
+  suit: suitSchema,
+  rank: rankSchema,
+  prizeINR: z.number().int().nonnegative().nullable(),
+  mode: z.enum(["online", "offline", "hybrid"]),
+  location: z.string().nullable(),
+  registerUrl: url.nullable(),
+  tagline: z.string().nullable(),
+  description: z.string().nullable(),
+  teamSize: z.string().nullable(),
+  dates: z.string().nullable(),
+  rounds: z.array(roundSchema),
+  rules: z.array(z.string()),
+  coordinators: z.array(coordinatorSchema),
+  needsReview: z.array(needsReviewField),
+});
+export type EventItem = z.infer<typeof eventSchema>;
+
+const suitInfoSchema = z.object({ meaning: z.string(), kanji: z.string().min(1) });
+
+export const eventsFileSchema = z
+  .object({
+    _note: z.string(),
+    fest: z.object({
+      name: z.string(),
+      edition: z.string(),
+      organiser: z.string(),
+      previousEdition: z.object({
+        name: z.string(),
+        dates: z.string(),
+        events: z.string(),
+        prizePool: z.string(),
+        registrations: z.number().int(),
+      }),
+      dates: z.string().nullable(),
+      unstopFestUrl: url,
+    }),
+    suits: z.object({
+      spades: suitInfoSchema,
+      hearts: suitInfoSchema,
+      diamonds: suitInfoSchema,
+      clubs: suitInfoSchema,
+    }),
+    events: z.array(eventSchema).min(1),
+  })
+  .superRefine((file, ctx) => {
+    const seen = new Set<string>();
+    file.events.forEach((e, i) => {
+      if (seen.has(e.slug)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["events", i, "slug"],
+          message: `duplicate slug ${e.slug}`,
+        });
+      }
+      seen.add(e.slug);
+    });
+  });
+
+/* ---------- site.json ---------- */
+
+const statSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  value: z.union([z.string(), z.number()]),
+  placeholder: placeholderFlag,
+});
+
+export const siteSchema = z.object({
+  _note: z.string(),
+  name: z.string(),
+  edition: z.string(),
+  theme: z.string(),
+  tagline: z.string(),
+  organiser: z.string(),
+  dates: z.object({
+    start: z.string().nullable(),
+    end: z.string().nullable(),
+    label: z.string(),
+    registrationDeadline: z.string().nullable(),
+    placeholder: placeholderFlag,
+  }),
+  unstopFestUrl: url,
+  socials: z.array(
+    z.object({
+      platform: z.enum(["instagram", "linkedin", "youtube", "x", "facebook", "discord"]),
+      label: z.string(),
+      url: url.nullable(),
+      placeholder: placeholderFlag,
+    }),
+  ),
+  contact: z.object({
+    email: z.string().email().nullable(),
+    phone: z.string().nullable(),
+    address: z.string().nullable(),
+    placeholder: placeholderFlag,
+  }),
+  stats: z.object({ source: z.string(), items: z.array(statSchema) }),
+});
+export type SiteData = z.infer<typeof siteSchema>;
+
+/* ---------- sponsors / team / gallery / faq ---------- */
+
+const sponsorTier = z.enum(["title", "gold", "silver", "partner"]);
+export const sponsorsSchema = z.object({
+  _note: z.string(),
+  tiers: z.array(sponsorTier),
+  sponsors: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      tier: sponsorTier,
+      logo: z.string().nullable(),
+      url: url.nullable(),
+      placeholder: placeholderFlag,
+    }),
+  ),
+});
+export type Sponsor = z.infer<typeof sponsorsSchema>["sponsors"][number];
+
+const teamGroup = z.enum(["faculty", "core", "coordinator"]);
+export const teamSchema = z.object({
+  _note: z.string(),
+  groups: z.array(teamGroup),
+  members: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      role: z.string(),
+      group: teamGroup,
+      photo: z.string().nullable(),
+      links: z.object({
+        instagram: url.optional(),
+        linkedin: url.optional(),
+        github: url.optional(),
+      }),
+      placeholder: placeholderFlag,
+    }),
+  ),
+});
+export type TeamMember = z.infer<typeof teamSchema>["members"][number];
+
+export const gallerySchema = z.object({
+  _note: z.string(),
+  items: z.array(
+    z.object({
+      id: z.string(),
+      src: z.string().nullable(),
+      alt: z.string().min(1),
+      edition: z.string(),
+      placeholder: placeholderFlag,
+    }),
+  ),
+});
+export type GalleryItem = z.infer<typeof gallerySchema>["items"][number];
+
+export const faqSchema = z.object({
+  _note: z.string(),
+  items: z.array(
+    z.object({
+      id: z.string(),
+      question: z.string(),
+      answer: z.string(),
+      placeholder: placeholderFlag,
+    }),
+  ),
+});
+export type FaqItem = z.infer<typeof faqSchema>["items"][number];
+
+/* ---------- parsed at import time: invalid data fails the build ---------- */
+
+const eventsFile = eventsFileSchema.parse(eventsJson);
+const site = siteSchema.parse(siteJson);
+const sponsorsFile = sponsorsSchema.parse(sponsorsJson);
+const teamFile = teamSchema.parse(teamJson);
+const galleryFile = gallerySchema.parse(galleryJson);
+const faqFile = faqSchema.parse(faqJson);
+
+/* ---------- loaders ---------- */
+
+export const getFest = () => eventsFile.fest;
+export const getSuits = () => eventsFile.suits;
+export const getEvents = (): EventItem[] => eventsFile.events;
+export const getEventBySlug = (slug: string): EventItem | undefined =>
+  eventsFile.events.find((e) => e.slug === slug);
+export const getEventsBySuit = (suit: Suit): EventItem[] =>
+  eventsFile.events.filter((e) => e.suit === suit);
+
+export const getSite = (): SiteData => site;
+export const getSponsors = () => sponsorsFile;
+export const getTeam = () => teamFile;
+export const getGallery = () => galleryFile.items;
+export const getFaq = () => faqFile.items;

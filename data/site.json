@@ -1,0 +1,36 @@
+{
+  "_note": "Placeholder content. Items with \"placeholder\": true are not confirmed by the club (docs/09 Q1, Q9). The tagline is decided (docs/10). Stats are copied from events.json fest.previousEdition (Solutions 2K26).",
+  "name": "Solutions",
+  "edition": "2K27",
+  "theme": "Borderland: Way of the Blade",
+  "tagline": "Draw your card. Draw your blade.",
+  "organiser": "Technical Board, Army Institute of Technology (AIT), Pune",
+  "dates": {
+    "start": null,
+    "end": null,
+    "label": "Dates to be announced",
+    "registrationDeadline": null,
+    "placeholder": true
+  },
+  "unstopFestUrl": "https://unstop.com/college-fests/solutions-2k26-army-institute-of-technology-ait-pune-433506",
+  "socials": [
+    { "platform": "instagram", "label": "Instagram", "url": null, "placeholder": true },
+    { "platform": "linkedin", "label": "LinkedIn", "url": null, "placeholder": true },
+    { "platform": "youtube", "label": "YouTube", "url": null, "placeholder": true }
+  ],
+  "contact": {
+    "email": null,
+    "phone": null,
+    "address": "Army Institute of Technology, Dighi Hills, Pune, Maharashtra",
+    "placeholder": true
+  },
+  "stats": {
+    "source": "Solutions 2K26",
+    "items": [
+      { "id": "events", "label": "Events", "value": "25+", "placeholder": false },
+      { "id": "prizePool", "label": "Prize pool", "value": "INR 8 lakh+", "placeholder": false },
+      { "id": "registrations", "label": "Registrations", "value": 11491, "placeholder": false },
+      { "id": "days", "label": "Days", "value": "6", "placeholder": false }
+    ]
+  }
+}

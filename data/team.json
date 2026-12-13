@@ -1,0 +1,12 @@
+{
+  "_note": "Placeholder content. Real team list, roles, photos and links are still to be provided by the club (docs/09 Q7).",
+  "groups": ["faculty", "core", "coordinator"],
+  "members": [
+    { "id": "placeholder-faculty-1", "name": "Faculty Coordinator (TBA)", "role": "Faculty Coordinator", "group": "faculty", "photo": null, "links": {}, "placeholder": true },
+    { "id": "placeholder-core-1", "name": "Name TBA", "role": "Convenor", "group": "core", "photo": null, "links": {}, "placeholder": true },
+    { "id": "placeholder-core-2", "name": "Name TBA", "role": "Co-Convenor", "group": "core", "photo": null, "links": {}, "placeholder": true },
+    { "id": "placeholder-core-3", "name": "Name TBA", "role": "Design Lead", "group": "core", "photo": null, "links": {}, "placeholder": true },
+    { "id": "placeholder-core-4", "name": "Name TBA", "role": "Tech Lead", "group": "core", "photo": null, "links": {}, "placeholder": true },
+    { "id": "placeholder-coord-1", "name": "Name TBA", "role": "Event Coordinator", "group": "coordinator", "photo": null, "links": {}, "placeholder": true }
+  ]
+}

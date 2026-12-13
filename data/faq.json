@@ -1,0 +1,10 @@
+{
+  "_note": "Placeholder content. Questions are typical; answers must be written and confirmed by the club (docs/09 Q9). Do not publish placeholder answers.",
+  "items": [
+    { "id": "placeholder-register", "question": "How do I register for an event?", "answer": "Placeholder answer, to be confirmed by the club. Registration is through Unstop.", "placeholder": true },
+    { "id": "placeholder-fee", "question": "Is there a registration fee?", "answer": "Placeholder answer, to be confirmed by the club.", "placeholder": true },
+    { "id": "placeholder-teams", "question": "Can I take part in more than one event?", "answer": "Placeholder answer, to be confirmed by the club.", "placeholder": true },
+    { "id": "placeholder-stay", "question": "Is accommodation available for outstation participants?", "answer": "Placeholder answer, to be confirmed by the club.", "placeholder": true },
+    { "id": "placeholder-contact", "question": "Who do I contact with questions?", "answer": "Placeholder answer, to be confirmed by the club.", "placeholder": true }
+  ]
+}

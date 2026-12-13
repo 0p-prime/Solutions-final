@@ -1,0 +1,9 @@
+{
+  "_note": "Placeholder content. Real photos from past editions (with permission to publish) are still to be provided (docs/09 Q8). src is null until a file exists under public/gallery/.",
+  "items": [
+    { "id": "placeholder-1", "src": null, "alt": "Placeholder: photo from a past Solutions edition", "edition": "2K26", "placeholder": true },
+    { "id": "placeholder-2", "src": null, "alt": "Placeholder: photo from a past Solutions edition", "edition": "2K26", "placeholder": true },
+    { "id": "placeholder-3", "src": null, "alt": "Placeholder: photo from a past Solutions edition", "edition": "2K26", "placeholder": true },
+    { "id": "placeholder-4", "src": null, "alt": "Placeholder: photo from a past Solutions edition", "edition": "2K26", "placeholder": true }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "_note": "Placeholder content. Real sponsors, tiers and logos are still to be decided by the club (docs/09 Q6).",
+  "tiers": ["title", "gold", "silver", "partner"],
+  "sponsors": [
+    { "id": "placeholder-title", "name": "Title Sponsor (TBA)", "tier": "title", "logo": null, "url": null, "placeholder": true },
+    { "id": "placeholder-gold-1", "name": "Gold Sponsor (TBA)", "tier": "gold", "logo": null, "url": null, "placeholder": true },
+    { "id": "placeholder-gold-2", "name": "Gold Sponsor (TBA)", "tier": "gold", "logo": null, "url": null, "placeholder": true },
+    { "id": "placeholder-silver-1", "name": "Silver Sponsor (TBA)", "tier": "silver", "logo": null, "url": null, "placeholder": true },
+    { "id": "placeholder-partner-1", "name": "Partner (TBA)", "tier": "partner", "logo": null, "url": null, "placeholder": true }
+  ]
+}
