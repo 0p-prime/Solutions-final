@@ -21,7 +21,7 @@ function Tile({
   const end = align === "end";
   const Chevron = end ? ChevronRight : ChevronLeft;
   return (
-    <Link href={href} className={`${TILE} ${end ? "items-end text-right" : ""}`}>
+    <Link href={href} className={`${TILE} ${end ? "sm:items-end sm:text-right" : ""}`}>
       <span className="inline-flex items-center gap-1 text-small text-ash-400">
         {!end && <Chevron aria-hidden="true" className="size-4" strokeWidth={2.25} />}
         {label}
