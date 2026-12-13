@@ -6,6 +6,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { PerformanceMonitor, useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import { setLoad } from "@/lib/intro/store";
+import { canvasDpr } from "@/lib/three-dpr";
 import { WORLD } from "@/lib/intro/assets";
 import { frame } from "@/lib/intro/frame";
 import { worldUniforms } from "@/lib/intro/world";
@@ -162,11 +163,12 @@ export default function IntroCanvas({
   // asset variants follow the tier the canvas started on (see AssetTierContext); the
   // preload runs in a layout effect (never during render), still before R3F renders the scene
   const [assetTier] = useState(tier);
+  const [dpr] = useState(() => canvasDpr(high ? 1.5 : 1.25));
   useLayoutEffect(() => preloadRealAssets(assetTier), [assetTier]);
   return (
     <Canvas
       frameloop={paused ? "never" : "always"}
-      dpr={high ? [1, 1.5] : [1, 1.25]}
+      dpr={dpr}
       camera={{ fov: 42, near: 0.1, far: 7000, position: [40, 160, 150] }}
       gl={{
         antialias: !high,

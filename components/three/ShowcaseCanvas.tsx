@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { Canvas, createPortal, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { canvasDpr } from "@/lib/three-dpr";
 import { AssetTierContext, Asset } from "./Asset";
 
 /** Scroll progress of the showcase (0..1), written by the DOM section, read per frame. */
@@ -202,10 +203,11 @@ export interface ShowcaseCanvasProps {
 
 /** Studio-lit samurai for the home showcase (High and Medium tiers). */
 export default function ShowcaseCanvas({ paused, onFail }: ShowcaseCanvasProps) {
+  const [dpr] = useState(() => canvasDpr(1.5));
   return (
     <Canvas
       frameloop={paused ? "never" : "always"}
-      dpr={[1, 1.5]}
+      dpr={dpr}
       camera={{ fov: SHOTS[0].fov, near: 0.05, far: 40, position: SHOTS[0].cam }}
       gl={{
         antialias: true,
