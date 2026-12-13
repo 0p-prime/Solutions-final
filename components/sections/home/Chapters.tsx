@@ -58,7 +58,7 @@ function Chapter({
           <h2
             id={`chapter-${chapter.suit}`}
             data-ch="title"
-            className="mt-3 font-display text-[clamp(2.75rem,1.4rem+3.6vw,4.5rem)] leading-[0.95] font-bold tracking-[-0.02em] text-paper-100"
+            className="display-rust mt-3 text-[clamp(3rem,-0.5rem+7.2vw,5.5rem)] leading-[0.95] uppercase rust-iron"
           >
             {chapter.meaning}
           </h2>

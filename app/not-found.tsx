@@ -9,7 +9,7 @@ export default function NotFound() {
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-5 py-32 text-center">
       <GameOverLaser>
-        <h1 data-go="item" className="headline text-display text-paper-100">
+        <h1 data-go="item" className="display-rust text-display uppercase">
           Game over
         </h1>
         <p
