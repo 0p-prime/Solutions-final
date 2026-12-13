@@ -24,6 +24,8 @@ Read this file fully before every task. Then read the docs that the task touches
 | `docs/09-open-questions.md` | Things the club still has to decide; never invent answers |
 | `docs/10-decisions.md` | Decisions made with the human since the kit; newer than other docs |
 | `docs/reference/` | Breakdowns of the reference videos (technique only) |
+| `docs/11-handoff.md` | Current state and next steps; read first in a new session |
+| `tokyo-mini-city-steps.md` | The client's plan for the realistic city, katana and samurai |
 | `data/events.json` | All event content. The only place event data lives |
 
 If the docs and a request disagree, ask the human. If you change a decision, update the
