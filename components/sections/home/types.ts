@@ -45,6 +45,8 @@ export interface HomeData {
   statsSource: string;
   featured: FeaturedGame[];
   about: SiteData["about"];
+  /** Samurai showcase copy with the game count filled in. */
+  showcase: SiteData["showcase"];
   organiser: string;
   /** Title + gold sponsors for the teaser strip. */
   sponsors: Sponsor[];

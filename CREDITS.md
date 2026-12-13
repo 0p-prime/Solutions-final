@@ -89,3 +89,7 @@ All sounds are original, synthesised procedurally by `scripts/audio/make_sounds.
 `assets/fonts/` holds Latin-only subsets of Shippori Mincho B1 Bold and JetBrains Mono
 Medium (both SIL OFL 1.1, from github.com/google/fonts), read at build time by `lib/og.tsx`
 to draw the Open Graph cards. They are never sent to visitors.
+
+## Samurai showcase stills
+
+`public/images/showcase/beat-{1,2,3}.webp` are captured from the site's own studio-lit samurai scene (`components/three/ShowcaseCanvas.tsx`, three.js RoomEnvironment), so they are original renders of the models above.

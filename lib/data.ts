@@ -181,6 +181,15 @@ export const siteSchema = z.object({
     .nullable()
     .default(null),
   stats: z.object({ source: z.string(), items: z.array(statSchema) }),
+  /** Samurai showcase on the home page: three short beats beside the studio-lit figure.
+   *  `{games}` in a body is replaced with the number of events in events.json. */
+  showcase: z
+    .object({
+      label: z.string(),
+      beats: z.array(z.object({ title: z.string(), body: z.string() })).length(3),
+    })
+    .nullable()
+    .default(null),
   /** "About" block on the home page: who runs the fest. Plain paragraphs. */
   about: z
     .object({

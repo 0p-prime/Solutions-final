@@ -31,6 +31,23 @@
     "mapImage": null,
     "placeholder": true
   },
+  "showcase": {
+    "label": "The samurai of Solutions 2K27",
+    "beats": [
+      {
+        "title": "Stand your ground.",
+        "body": "{games} games across four suits. Each one asks for a different kind of strength."
+      },
+      {
+        "title": "Read the game.",
+        "body": "Strategy, nerve and timing decide most rounds before the first move is made."
+      },
+      {
+        "title": "Draw when it counts.",
+        "body": "Pick your games, register on Unstop, and bring your team."
+      }
+    ]
+  },
   "about": {
     "title": "Built by students, for students",
     "paragraphs": [

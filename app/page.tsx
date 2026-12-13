@@ -63,6 +63,13 @@ function buildHomeData(): HomeData {
       ];
     }),
     about: site.about,
+    showcase: site.showcase && {
+      ...site.showcase,
+      beats: site.showcase.beats.map((b) => ({
+        ...b,
+        body: b.body.replace("{games}", String(events.length)),
+      })),
+    },
     organiser: site.organiser,
     sponsors: getSponsors().sponsors.filter(
       (s) => s.tier === "title" || s.tier === "gold",

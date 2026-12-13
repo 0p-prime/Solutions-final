@@ -9,6 +9,7 @@ import { stepDown, type Tier } from "@/lib/quality";
 import { useQuality } from "@/lib/quality-provider";
 import { useLenis } from "@/lib/smooth-scroll";
 import { Chapters } from "./Chapters";
+import { SamuraiShowcase } from "./SamuraiShowcase";
 import { buildIntroTimeline } from "./intro-timeline";
 import { IntroOverlay } from "./IntroOverlay";
 import { Loader } from "./Loader";
@@ -257,6 +258,7 @@ export function HomeExperience({ data }: { data: HomeData }) {
         />
       </div>
 
+      {data.showcase && <SamuraiShowcase data={data.showcase} mode={mode} />}
       <VisaStrip data={data} />
       <FeaturedGames games={data.featured} />
       <AboutBoard about={data.about} organiser={data.organiser} />

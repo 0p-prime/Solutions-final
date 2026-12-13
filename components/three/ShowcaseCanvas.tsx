@@ -1,0 +1,239 @@
+/* eslint-disable react-hooks/immutability -- R3F: three.js objects are mutated per frame in useFrame, by design */
+"use client";
+
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, createPortal, useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { AssetTierContext, Asset } from "./Asset";
+
+/** Scroll progress of the showcase (0..1), written by the DOM section, read per frame. */
+export const showcase = { p: 0 };
+
+interface Shot {
+  at: number;
+  cam: [number, number, number];
+  look: [number, number, number];
+  fov: number;
+}
+
+/**
+ * Camera beats around the samurai (feet at the origin, facing +Z, ~1.85 m tall):
+ * full figure, helmet and crest, the hand on the hilt for the draw, then step back.
+ */
+const SHOTS: Shot[] = [
+  { at: 0, cam: [2.5, 1.3, 4.9], look: [0, 0.98, 0], fov: 30 },
+  { at: 0.36, cam: [1.45, 1.62, 2.9], look: [0, 1.34, 0], fov: 28 },
+  { at: 0.7, cam: [-1.15, 1.32, 2.7], look: [0.08, 1.08, 0.1], fov: 29 },
+  { at: 1, cam: [-2.3, 1.3, 4.7], look: [0, 1.0, 0], fov: 30 },
+];
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const v3 = (a: [number, number, number]) => new THREE.Vector3(...a);
+
+function shotAt(p: number, cam: THREE.Vector3, look: THREE.Vector3): number {
+  let i = 0;
+  while (i < SHOTS.length - 2 && p > SHOTS[i + 1].at) i++;
+  const a = SHOTS[i];
+  const b = SHOTS[i + 1];
+  const t = smooth(Math.min(1, Math.max(0, (p - a.at) / (b.at - a.at))));
+  cam.copy(v3(a.cam)).lerp(v3(b.cam), t);
+  look.copy(v3(a.look)).lerp(v3(b.look), t);
+  return a.fov + (b.fov - a.fov) * t;
+}
+
+/** Neutral studio reflections so the lacquer, gold and silk read as materials. */
+function Studio() {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const room = new RoomEnvironment();
+    const rt = pmrem.fromScene(room, 0.04);
+    scene.environment = rt.texture;
+    scene.environmentIntensity = 0.95;
+    return () => {
+      scene.environment = null;
+      rt.dispose();
+      pmrem.dispose();
+      room.dispose();
+    };
+  }, [gl, scene]);
+  return null;
+}
+
+/** Soft contact shadow: a radial gradient on the floor, cheaper than a shadow pass. */
+function Floor() {
+  const tex = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const g = c.getContext("2d")!;
+    const r = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    r.addColorStop(0, "rgba(0,0,0,0.85)");
+    r.addColorStop(0.45, "rgba(0,0,0,0.45)");
+    r.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c);
+    return t;
+  }, []);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return (
+    <mesh rotation-x={-Math.PI / 2} position={[0, 0.002, 0]}>
+      <planeGeometry args={[2.6, 2.6]} />
+      <meshBasicMaterial map={tex} transparent depthWrite={false} />
+    </mesh>
+  );
+}
+
+interface Rig {
+  mixer: THREE.AnimationMixer;
+  draw?: THREE.AnimationAction;
+}
+
+function Figure() {
+  const group = useRef<THREE.Group>(null);
+  const rig = useRef<Rig | null>(null);
+  const sword = useRef<Rig | null>(null);
+  const [attach, setAttach] = useState<THREE.Object3D | null>(null);
+  const cam = useMemo(() => new THREE.Vector3(), []);
+  const look = useMemo(() => new THREE.Vector3(), []);
+  const pos = useRef(new THREE.Vector3(...SHOTS[0].cam));
+  const tgt = useRef(new THREE.Vector3(...SHOTS[0].look));
+  const p = useRef(0);
+
+  const onReady = useCallback((root: THREE.Object3D, clips: THREE.AnimationClip[]) => {
+    const mixer = new THREE.AnimationMixer(root);
+    const clip = (n: string) => clips.find((c) => c.name === n);
+    const idle = clip("Standoff") ?? clip("Idle_Wind");
+    if (idle) mixer.clipAction(idle).play();
+    const drawClip = clip("Draw");
+    let draw: THREE.AnimationAction | undefined;
+    if (drawClip) {
+      draw = mixer.clipAction(drawClip);
+      draw.setLoop(THREE.LoopOnce, 1);
+      draw.clampWhenFinished = true;
+      draw.play();
+      draw.paused = true;
+      draw.setEffectiveWeight(0);
+    }
+    // the hero close-ups want the full-detail mesh only
+    ["Samurai_LOD1", "Samurai_LOD2"].forEach((n) => {
+      const o = root.getObjectByName(n);
+      if (o) o.visible = false;
+    });
+    root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) m.frustumCulled = false;
+    });
+    rig.current = { mixer, draw };
+    setAttach(root.getObjectByName("KatanaAttach") ?? null);
+  }, []);
+
+  const onSwordReady = useCallback(
+    (root: THREE.Object3D, clips: THREE.AnimationClip[]) => {
+      const tsuba = root.getObjectByName("Tsuba");
+      if (tsuba) {
+        tsuba.updateMatrix();
+        tsuba.matrix
+          .clone()
+          .invert()
+          .decompose(root.position, root.quaternion, root.scale);
+      }
+      const mixer = new THREE.AnimationMixer(root);
+      const c = clips.find((x) => x.name === "Draw");
+      let draw: THREE.AnimationAction | undefined;
+      if (c) {
+        draw = mixer.clipAction(c);
+        draw.setLoop(THREE.LoopOnce, 1);
+        draw.clampWhenFinished = true;
+        draw.play();
+        draw.paused = true;
+      }
+      sword.current = { mixer, draw };
+    },
+    [],
+  );
+
+  useFrame(({ camera, size }, dt) => {
+    // damped progress: scroll scrubs, the camera glides
+    p.current = THREE.MathUtils.damp(p.current, showcase.p, 4, dt);
+    const fov = shotAt(p.current, cam, look);
+    pos.current.lerp(cam, 1 - Math.exp(-6 * dt));
+    tgt.current.lerp(look, 1 - Math.exp(-6 * dt));
+    camera.position.copy(pos.current);
+    camera.lookAt(tgt.current);
+    // wide screens: the figure stands in the right half, the copy takes the left
+    const persp = camera as THREE.PerspectiveCamera;
+    const shift = size.width / size.height > 1.1 ? -0.2 * size.width : 0;
+    persp.fov = fov;
+    persp.setViewOffset(size.width, size.height, shift, 0, size.width, size.height);
+    // a slow turn of the figure on top of the camera moves
+    if (group.current) group.current.rotation.y = -0.35 + p.current * 0.5;
+
+    const r = rig.current;
+    if (r) {
+      const drawT = Math.min(1, Math.max(0, (p.current - 0.62) / 0.3));
+      if (r.draw) {
+        r.draw.setEffectiveWeight(Math.min(1, drawT * 4));
+        r.draw.time = drawT * r.draw.getClip().duration;
+      }
+      r.mixer.update(Math.min(dt, 0.05) * 0.6);
+      const s = sword.current;
+      if (s?.draw) {
+        s.draw.time = drawT * s.draw.getClip().duration;
+        s.mixer.update(0);
+      }
+    }
+  });
+
+  return (
+    <group ref={group}>
+      <Asset asset="samurai" onReady={onReady} />
+      {attach && createPortal(<Asset asset="katana" onReady={onSwordReady} />, attach)}
+    </group>
+  );
+}
+
+export interface ShowcaseCanvasProps {
+  /** Rendering paused (off-screen or tab hidden). */
+  paused: boolean;
+  onFail: () => void;
+}
+
+/** Studio-lit samurai for the home showcase (High and Medium tiers). */
+export default function ShowcaseCanvas({ paused, onFail }: ShowcaseCanvasProps) {
+  return (
+    <Canvas
+      frameloop={paused ? "never" : "always"}
+      dpr={[1, 1.5]}
+      camera={{ fov: SHOTS[0].fov, near: 0.05, far: 40, position: SHOTS[0].cam }}
+      gl={{
+        antialias: true,
+        powerPreference: "high-performance",
+        alpha: false,
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.2,
+      }}
+      onCreated={({ gl }) => {
+        gl.setClearColor("#000000");
+        gl.domElement.addEventListener("webglcontextlost", (e) => {
+          e.preventDefault();
+          onFail();
+        });
+      }}
+      style={{ position: "absolute", inset: 0 }}
+    >
+      <Suspense fallback={null}>
+        <AssetTierContext value="high">
+          <Studio />
+          {/* key: warm, high front-left; rim: blood red from behind; fill: cool, low */}
+          <directionalLight position={[2.5, 4, 3.5]} intensity={3.6} color="#fff3e6" />
+          <directionalLight position={[-2.2, 2.6, -3]} intensity={2.2} color="#ff3b30" />
+          <directionalLight position={[-3, 0.8, 2]} intensity={0.9} color="#a9c1de" />
+          <Figure />
+          <Floor />
+        </AssetTierContext>
+      </Suspense>
+    </Canvas>
+  );
+}
