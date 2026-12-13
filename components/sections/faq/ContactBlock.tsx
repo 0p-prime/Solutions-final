@@ -64,19 +64,16 @@ export function ContactBlock({ contact, socials }: ContactBlockProps) {
   );
 
   return (
-    <section
-      aria-labelledby="contact"
-      className="border border-ink-700 bg-ink-900 p-6 md:p-8"
-    >
-      <h2 id="contact" className="font-display text-h3 font-bold text-paper-100">
+    <section aria-labelledby="contact" className="rounded-tile bg-ink-900 p-7 sm:p-9">
+      <h2 id="contact" className="headline text-h3 text-paper-100">
         Still have a question?
       </h2>
-      <p className="mt-2 text-small text-ash-400">Reach the Solutions team directly.</p>
+      <p className="mt-2 text-ash-400">Reach the Solutions team directly.</p>
 
       {present.length > 0 && (
-        <dl className="mt-6 divide-y divide-ink-700 border-y border-ink-700">
+        <dl className="mt-6 divide-y divide-ink-700">
           {present.map((r) => (
-            <div key={r.label} className="flex flex-col py-3">
+            <div key={r.label} className="flex flex-col py-3 first:pt-0">
               <dt className="text-small text-ash-400">{r.label}</dt>
               <dd className="min-w-0">
                 <a
@@ -84,7 +81,7 @@ export function ContactBlock({ contact, socials }: ContactBlockProps) {
                   {...(r.external
                     ? { target: "_blank", rel: "noopener noreferrer" }
                     : {})}
-                  className="inline-flex min-h-11 items-center break-all text-paper-100 underline decoration-ink-700 underline-offset-4 transition-colors duration-200 hover:decoration-blood-500 motion-reduce:transition-none"
+                  className="inline-flex min-h-11 items-center break-all text-paper-100 underline decoration-ash-600 underline-offset-4 transition-colors duration-200 hover:decoration-paper-100 motion-reduce:transition-none"
                 >
                   {r.value}
                   {r.external && <span className="sr-only"> (opens in a new tab)</span>}
@@ -96,7 +93,7 @@ export function ContactBlock({ contact, socials }: ContactBlockProps) {
       )}
 
       {missing.length > 0 && (
-        <p className="mt-6 text-paper-100/90">
+        <p className="mt-6 text-paper-100">
           {missingText.charAt(0).toUpperCase() + missingText.slice(1)}{" "}
           {missing.length === 1 ? "is" : "are"} coming soon.
           {missing.some((r) => r.placeholder) && (

@@ -1,4 +1,7 @@
 import Image from "next/image";
+import { ChevronRight } from "lucide-react";
+import { buttonVariants } from "@/components/primitives/button";
+import { cn } from "@/lib/cn";
 
 interface MapCardProps {
   /** Google Maps URL; the whole card links there in a new tab. */
@@ -47,7 +50,8 @@ const MAJOR_ROAD = "M-20 410C160 380 330 330 450 270S690 120 820 90";
 const RING_ROAD = "M330 -20C350 120 300 260 350 380S330 470 340 520";
 
 /** Static "map card": a decorative, original stylised map (not a copy of any map
- * service) or a provided static image, linking out to Google Maps. No embedded map. */
+ * service) or a provided static image, as one large tile linking out to Google Maps.
+ * No embedded map. */
 export function MapCard({ href, venueName, image }: MapCardProps) {
   return (
     <a
@@ -55,14 +59,14 @@ export function MapCard({ href, venueName, image }: MapCardProps) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Open ${venueName} in Google Maps (opens in a new tab)`}
-      className="group relative block aspect-[4/3] overflow-hidden border border-ink-700 bg-ink-900 transition-[border-color] duration-200 hover:border-paper-100/50 motion-reduce:transition-none sm:aspect-[16/10]"
+      className="group relative block aspect-[4/3] overflow-hidden rounded-tile bg-ink-900 sm:aspect-[16/9] lg:aspect-[21/9]"
     >
       {image ? (
         <Image
           src={image}
           alt=""
           fill
-          sizes="(min-width: 1024px) 60vw, 100vw"
+          sizes="(min-width: 1280px) 80rem, 100vw"
           loading="lazy"
           className="object-cover"
         />
@@ -77,76 +81,36 @@ export function MapCard({ href, venueName, image }: MapCardProps) {
           <rect width={W} height={H} className="fill-ink-900" />
           <g fill="none" className="stroke-paper-100" strokeWidth="1.2">
             {CONTOURS.map((d, i) => (
-              <path key={i} d={d} opacity={0.11 - i * 0.012} />
+              <path key={i} d={d} opacity={0.08 - i * 0.01} />
             ))}
           </g>
           <g fill="none" strokeLinecap="round" strokeLinejoin="round">
             {MINOR_ROADS.map((d) => (
-              <path key={d} d={d} className="stroke-ink-700" strokeWidth="5" />
+              <path key={d} d={d} className="stroke-ink-800" strokeWidth="5" />
             ))}
-            <path d={RING_ROAD} className="stroke-ink-700" strokeWidth="11" />
-            <path d={MAJOR_ROAD} stroke="#2E323D" strokeWidth="16" />
-            <path
-              d={MAJOR_ROAD}
-              className="stroke-paper-100"
-              strokeWidth="1.5"
-              strokeDasharray="14 12"
-              opacity="0.22"
-            />
+            <path d={RING_ROAD} className="stroke-ink-800" strokeWidth="11" />
+            <path d={MAJOR_ROAD} className="stroke-ink-700" strokeWidth="16" />
           </g>
           {/* Venue pin */}
           <g transform={`translate(${PIN.x} ${PIN.y})`}>
-            <ellipse cx="0" cy="2" rx="16" ry="5" className="fill-black" opacity="0.5" />
-            <circle
-              r="34"
-              fill="none"
-              className="stroke-blood-500"
-              strokeWidth="1.5"
-              opacity="0.45"
+            <ellipse cx="0" cy="2" rx="14" ry="4" className="fill-black" opacity="0.6" />
+            <path
+              d="M0 0C-5 -13 -18 -22 -18 -38A18 18 0 1 1 18 -38C18 -22 5 -13 0 0Z"
+              className="fill-paper-100"
             />
-            <circle
-              r="62"
-              fill="none"
-              className="stroke-blood-500"
-              strokeWidth="1"
-              opacity="0.2"
-            />
-            <g className="transition-transform duration-300 ease-(--ease-settle) group-hover:-translate-y-1.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
-              <path
-                d="M0 0C-5 -13 -18 -22 -18 -38A18 18 0 1 1 18 -38C18 -22 5 -13 0 0Z"
-                className="fill-blood-500"
-              />
-              <circle cy="-38" r="6.5" className="fill-paper-50" />
-            </g>
-          </g>
-          {/* HUD corner brackets */}
-          <g fill="none" className="stroke-paper-100" strokeWidth="1.5" opacity="0.45">
-            <path d="M24 52V24H52" />
-            <path d={`M${W - 52} 24H${W - 24}V52`} />
-            <path d={`M24 ${H - 52}V${H - 24}H52`} />
-            <path d={`M${W - 52} ${H - 24}H${W - 24}V${H - 52}`} />
+            <circle cy="-38" r="6.5" className="fill-ink-950" />
           </g>
         </svg>
       )}
 
-      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-ink-950/95 via-ink-950/70 to-transparent px-5 pt-12 pb-4 md:px-7 md:pb-6">
-        <span className="min-w-0 text-small text-paper-100/80">{venueName}</span>
-        <span className="inline-flex min-h-11 shrink-0 items-center gap-2 border border-paper-100/40 bg-ink-950/60 px-4 text-small font-semibold text-paper-100 transition-[border-color,background-color] duration-200 group-hover:border-paper-100 group-hover:bg-paper-100/10 motion-reduce:transition-none">
-          Open in Google Maps
-          <svg
-            viewBox="0 0 12 12"
-            aria-hidden="true"
-            focusable="false"
-            className="size-3"
-          >
-            <path
-              d="M3 9L9 3M4 3H9V8"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-          </svg>
-        </span>
+      <span
+        className={cn(
+          buttonVariants({ variant: "secondary" }),
+          "absolute bottom-5 left-5 group-hover:bg-white md:bottom-8 md:left-8",
+        )}
+      >
+        Open in Google Maps
+        <ChevronRight aria-hidden="true" className="-mr-1" strokeWidth={2.25} />
       </span>
     </a>
   );

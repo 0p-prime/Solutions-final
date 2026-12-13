@@ -17,10 +17,10 @@ export default function FaqPage() {
   const { contact, socials, venue } = getSite();
   return (
     <PageMain>
-      <SectionHeader as="h1" label="Questions" title="FAQ" kanji="問">
+      <SectionHeader as="h1" title="Questions and answers">
         <p>
-          Answers to the questions participants ask most. If yours is not here, contact
-          the team using the details on this page.
+          What participants ask most often. If your question is not here, contact the
+          team.
         </p>
       </SectionHeader>
 
@@ -39,7 +39,7 @@ export default function FaqPage() {
       </div>
 
       {venue && (
-        <div className="mt-section-sm md:mt-section-md">
+        <div className="mt-section-md md:mt-section-lg">
           <VenueBlock venue={venue} />
         </div>
       )}
