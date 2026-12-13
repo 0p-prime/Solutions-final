@@ -1,26 +1,151 @@
 @import "tailwindcss";
 
+/*
+ * Solutions 2K27 design tokens (docs/02-design-system.md).
+ * No one-off colours or sizes in pages: add a token here first.
+ */
+@theme {
+  /* Reset the default palette so only brand colours exist. */
+  --color-*: initial;
+
+  /* Ink and paper */
+  --color-ink-950: #07080b;
+  --color-ink-900: #0e1015;
+  --color-ink-700: #22252e;
+  --color-ash-400: #8a8d96;
+  --color-paper-100: #edeae3;
+  --color-paper-50: #f6f4ef;
+
+  /* Accents: red is precious, neon is a rare HUD detail */
+  --color-blood-500: #c8102e;
+  --color-blood-700: #8b0a1f;
+  --color-gold-400: #c9a45c;
+  --color-neon-cyan: #3ee6f0;
+  --color-neon-magenta: #ff3d7f;
+
+  /* Suits: borders, icons, small accents, never big fills */
+  --color-suit-spades: #9aa3ae;
+  --color-suit-hearts: #e2475a;
+  --color-suit-diamonds: #3ea6f0;
+  --color-suit-clubs: #5fbf8f;
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Font families (variables come from next/font in app/layout.tsx) */
+  --font-display: var(--font-shippori), "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-kanji: var(--font-noto-serif-jp), "Hiragino Mincho ProN", "Yu Mincho", serif;
+
+  /* Fluid type scale: clamp(min, intercept + slope * vw, max), 360px to 1440px */
+  --text-display: clamp(4rem, 2rem + 8.889vw, 10rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: clamp(2.5rem, 1.5rem + 4.444vw, 5.5rem);
+  --text-h1--line-height: 1.02;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: clamp(1.75rem, 1.333rem + 1.852vw, 3rem);
+  --text-h2--line-height: 1.1;
+  --text-h3: clamp(1.25rem, 1.083rem + 0.741vw, 1.75rem);
+  --text-h3--line-height: 1.25;
+  --text-body: clamp(1rem, 0.958rem + 0.185vw, 1.125rem);
+  --text-body--line-height: 1.6;
+  --text-small: clamp(0.8125rem, 0.792rem + 0.093vw, 0.875rem);
+  --text-small--line-height: 1.5;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.2;
+  --text-label--letter-spacing: 0.12em;
+
+  /* Spacing: 4px base unit. Utilities p-1 = 4px, p-4 = 16px, etc. */
+  --spacing: 0.25rem;
+  --container-content: 80rem; /* 1280px max content width */
+
+  /* Section padding (96-160px desktop, 64-96px mobile) */
+  --spacing-section-sm: 4rem;
+  --spacing-section-md: 6rem;
+  --spacing-section-lg: 10rem;
+
+  /* Radii: sharp for UI, 12px for playing cards */
+  --radius-none: 0;
+  --radius-xs: 2px;
+  --radius-card: 12px;
+  --radius-full: 9999px;
+
+  /* Motion (mirrors lib/motion.ts for CSS-only effects) */
+  --ease-blade: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-breath: cubic-bezier(0.45, 0, 0.55, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-ink-950);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink-950);
+  color: var(--color-paper-100);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-blood-500);
+  color: var(--color-paper-50);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-paper-100);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px var(--color-blood-500);
+}
+
+/* Paper grain: SVG fractal noise at ~4% opacity, sits above everything. */
+@utility paper-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 200px 200px;
+}
+
+/* Type roles as utilities */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
