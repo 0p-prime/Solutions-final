@@ -127,7 +127,8 @@ city web chunk can stay small (`WORLD.cameraPath` / `lookPath` in `lib/intro/ass
 4. (−12, 4, 30) looking at (5, 35, −300): street level at the crossing edge; the card appears.
 5. (0, 2.4, 10) looking at (0, 13, −90): the standoff push; the samurai stands at (0, 0, 0).
 
-The moon sits about (0, 205, −1800), radius 280 m (≈ 18° of view), low behind the towers.
+The moon sits about (330, 215, −1800), radius 280 m (≈ 18° of view), low behind the towers and
+off to the right so it rises beside the card (not behind it) in the standoff and the draw.
 The airship drifts from about (−430, 190, −620) to (380, 150, −430).
 The old wide flyover from (0, 220, 900) is gone: it would need the whole city.
 

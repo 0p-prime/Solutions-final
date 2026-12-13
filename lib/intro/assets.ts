@@ -54,7 +54,7 @@ export type Vec3 = [number, number, number];
 
 /** World layout in metres (asset contract: camera path, moon, airship). */
 export const WORLD = {
-  moon: { position: [0, 205, -1800] as Vec3, radius: 280 },
+  moon: { position: [330, 215, -1800] as Vec3, radius: 280 },
   /**
    * Camera positions along the intro spline: a crane down from above the crossing toward the
    * tower cluster (-Z), the hero view, street level, then the standoff push.

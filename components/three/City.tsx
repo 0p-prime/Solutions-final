@@ -43,6 +43,14 @@ function collect(root: THREE.Object3D, into: Glow[]): void {
       seen.add(m);
       const std = m as THREE.MeshStandardMaterial;
       setEnvStrength(m, CITY_ENV);
+      if (m.name === "Asphalt") {
+        // The baked puddle mask swings roughness 0.05 <-> 0.5 with hard edges on an 8 m
+        // tile, which reads as dark blotches. One even wet sheen looks like rain-soaked
+        // asphalt and still mirrors the signs and lamps.
+        std.roughnessMap = null;
+        std.roughness = 0.3;
+        std.needsUpdate = true;
+      }
       const g = GLOWS.find((x) => x.re.test(m.name));
       if (!g) continue;
       const seed = Math.random();
