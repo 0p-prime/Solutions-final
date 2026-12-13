@@ -26,10 +26,69 @@ If either side needs a change, update this file in the same commit.
 | File | Nodes (exact names) | Size / origin | Budget | Materials |
 |---|---|---|---|---|
 | `katana.glb` | `Blade`, `Habaki`, `Tsuba`, `Handle`, `Pommel`, `Sheath` | Total ≈ 1.0 m (blade ≈ 0.70). Origin at the tsuba centre; blade points **+Y**; edge faces **+X**. `Sheath` positioned sheathed over the blade | ≤ 10k tris | `KatanaSteel` (dark steel, metallic 1, rough 0.25), `KatanaEdge` (bright temper line strip, slightly emissive), `KatanaGold` (tsuba/habaki/pommel), `KatanaWrap` (red handle wrap), `KatanaLacquer` (black sheath, clearcoat look) |
+| `katana_v2.glb` (realistic, replaces `katana.glb` at integration) | `Blade`, `Habaki`, `Tsuba`, `Handle`, `Pommel`, `Sheath` (flat nodes, origin at the tsuba centre; blade **+Y**, edge **+X**, `Sheath` positioned sheathed; blade ≈ 0.70 m, whole sword ≈ 1.0 m). `Handle` = grip tube + fuchi (two primitives), `Sheath` = lacquer + kurikata + sageo (two primitives) | Built by `scripts/blender/katana_hero.py` (hero, ~268k tris, Cycles) and `scripts/blender/katana_game.py` (game mesh, bakes from the hero) to `assets-src/katana_v2.raw.glb`, then `npx @gltf-transform/cli optimize <raw> public/models/katana_v2.glb --compress meshopt --texture-compress webp --join false --palette false --instance false --flatten false --simplify false` (the `optimize.sh` flags plus `--simplify false`, which keeps the baked ring layout). **17.7k tris, 1.26 MB.** Textures (WebP): `blade_color` and `blade_mr` 2048x256 (hamon baked into colour and roughness, metallic 1); `handle_color`, `handle_mr`, `handle_normal` 1024x2048 (silk wrap, samé, menuki); `tsuba_color`, `tsuba_mr`, `tsuba_normal` 2048x1024 (left half = top face, right half = bottom face). **Clips:** `Draw` and `Sheathe`, 1.2 s each at 30 fps. They animate translation and rotation of `Blade`, `Habaki`, `Tsuba`, `Handle` and `Pommel` along the blade arc (radius ≈ 3.4 m, 0.80 m of travel, so the tip clears the mouth); `Sheath` stays. `Sheathe` is `Draw` reversed | 17.7k tris | `KatanaSteel` (textured: hamon + polish, metallic 1), `KatanaEdge` (edge bevel strip), `KatanaGold` (habaki, fuchi, pommel), `KatanaWrap` (textured red silk, white samé, menuki), `KatanaLacquer` (black sheath, `KHR_materials_clearcoat`), plus two new names: `KatanaIron` (tsuba: dark iron, rust and gold inlay baked in, metallic 1) and `KatanaSageo` (dark red cord). Use a strong environment map so the mirror-polished blade body reads dark with crisp reflections |
 | `card.glb` | `CardLeft`, `CardRight` | 2.5 × 3.5 m, 0.02 m thick, 12 px-equivalent rounded corners (≈ 0.12 m radius). Origin at card centre, front faces **+Z**. Split line: straight diagonal from (−1.25, −0.9) to (1.25, 0.9) in card space (bottom-left → top-right). Each half's origin stays at the card centre so both start aligned | < 1.5k tris | `CardFront`, `CardBack`, `CardEdge`. UVs: front and back each fill 0–1 over the whole card (halves share the mapping so textures line up across the cut) |
 | `airship.glb` | `Envelope`, `Fins`, `Gondola`, `Panel`, `Lights` | ≈ 80 m long along **+X**, origin at envelope centre | ≤ 6k tris | `AirshipSkin` (dark grey-blue), `AirshipTrim` (gold), `AirshipPanel` (emissive, UV 0–1, the site draws the visa countdown into it), `AirshipLights` (red emissive nav lights) |
 | `samurai.glb` | `Samurai` | ≈ 1.8 m tall standing at origin, facing **+Z**, feet at y=0. One calm ready stance (hand on sheathed sword at left hip). Faceless, readable as a silhouette | ≤ 4k tris | `SamuraiCloth` (near-black, rough 0.9) |
 | `city.glb` | `CityFar`, `CityMid`, `CityNear`, `Landmark`, `Neon`, `Road` | Empty Tokyo at night. A large **scramble crossing at the origin** on the XZ plane. Buildings 15–250 m tall spread to about ±800 m, denser and taller toward −Z (the moon side). `Landmark` = one generic red/white lattice broadcast tower (≈ 300 m) at about (−180, 0, −650). `Neon` = all sign meshes (merged). `Road` = the crossing, white stripes and wet-look road | ≤ 120k tris total; **each node one mesh** (merge per layer) so the city is ≤ 12 draw calls | `Concrete` (dark, rough), `Windows` (emissive with a window-grid texture or vertex colours, mostly dark with a few lit), `NeonCyan`, `NeonMagenta`, `NeonRed` (emissive), `RoadWet` (dark, rough 0.3), `RoadPaint`, `TowerRed`, `TowerWhite` |
+
+## Realistic Shibuya city (`public/models/city/`, replaces `city.glb` at integration)
+
+Built by `world/` (OSM footprints + SRTM terrain, see `world/config.yaml`), rebuilt with
+`python world/scripts/run_all.py` then `build_city.py`, `export_web.py` (or `world/run.ps1`).
+`city.glb` stays untouched until the site switches over.
+
+**Files** (`manifest.json` lists them with `bytes`, `tris`, `boundsMin/boundsMax`, `orientation`):
+`inner.glb` (load first, 5.3 MB, 305k tris) and `outer_<i>_<j>.glb` for i,j in 0..3 (400 m tiles of the
+1.6 km box, 0.1-0.2 MB each, 8-27k tris), plus the shared outer atlas `outer_atlas_base.webp` +
+`outer_atlas_emissive.webp`. Total about 8.2 MB (inner 5.3 + 16 tiles 2.3 + atlas 0.5). Tile index: i counts east, j counts north in the
+*unrotated* map frame, so use the `boundsMin/Max` from the manifest (site space) to place or cull tiles.
+
+**Space.** Y up, 1 unit = 1 m, origin = Shibuya Scramble Crossing (the OSM anchor), ground at the
+crossing is y = 0 (terrain runs about -10 to +30 m). The map is rotated by `orientation.rotationDegAboutY`
+(159 deg) so the **tower cluster (Scramble Square, Hikarie, Stream, Sakura Stage, Cerulean) lies toward
+-Z**, 110 m behind the crossing; the real tower bearing was 159 deg (SSE). The camera stands on the
+**+Z side** (NNW of the crossing) and looks along -Z.
+
+**Inner nodes** (each one mesh; primitives = materials): `Ground`, `Roads`, `Crossings` (zebra stripes,
+centre dashes), `Sidewalks`, `Buildings` (`Facade` + `Roof`), `Props` (rooftop AC units, tanks,
+antennas, plant rooms, station lights), `Signs`, `Screen_01`..`Screen_08`, `Rail`, `Structures` (viaduct
+decks, pillars, station canopy), `StreetFurniture` (lamps, signals), `Trees`, `Beacons`, `Water`.
+About 27 draw calls for the whole inner zone (no instancing; trees, lamps merged).
+
+**Inner materials:** `Facade` (base + ORM + normal + emissive atlas, 16x24 cells of one window each,
+emissive strength 1.3 on glass-less facades; lit windows are about 15-25% of cells), `Roof`, `RoofProps`, `Concrete`, `Ground`, `Asphalt` (wet roughness variation),
+`Pavement`, `Paint`, `Sign` (emissive atlas, strength 3, abstract glyphs only), `Screen` (emissive,
+strength 0.9), `Lamp`, `SignalRed`, `SignalGreen`, `Metal`, `RailMetal`, `Ballast`, `Foliage`, `Water`,
+`Beacon` (red aviation lights, strength 8). Vertex colour (COLOR_0) tints facades, roofs, trees, ground.
+
+**`Screen_*`**: flat quads (the blank video panels) with UV 0-1 over the whole face, facing the
+crossing, 15 x 8.4 m (16:9) or 6 x 10.7 m (portrait). The site may replace the `Screen` map/emissiveMap
+with a canvas or video texture per node (clone the material first).
+
+**Outer tiles** are untextured in the GLB (one `OuterFacade` material per tile with UVs into the shared
+atlas): set `material.map = atlasBase`, `material.emissiveMap = atlasEmissive`, `emissive = white`,
+`emissiveIntensity = 1.2` on `OuterFacade` (see `manifest.json` `outerAtlas`). Other outer materials:
+`OuterRoof`, `OuterGround`, `OuterRoad`, `Foliage`, `Beacon`. Nodes: `Ground`, `Roads`, `Buildings`, `Rail`,
+`Trees`, `Beacons`, `Structures`. Ground is 0.4 m below the inner ground so the two overlap safely.
+
+**Detail zones.** Inner = buildings within 300 m plus towers >= 75 m up to 480 m (per-window quads,
+parapets, rooftop clutter, signs). Outer = 4x4 window macro cells (darker, recede in fog).
+
+**Textures** are WebP (no `toktx` on the build machine, so no KTX2). The inner atlas is 2048 x 3072 for
+base and emissive (ORM and normal half size), about 130 MB of GPU memory with mips: fine on desktop,
+too heavy for the low tier (use the Lite plates there).
+
+**Camera points for this layout** (site space, metres): hero (30, 38, 56) looking at (-10, -3, -250),
+20 mm lens (36 mm sensor); high aerial (140, 230, 760) looking at (0, 95, -250); street level at the
+crossing edge (-15, 3.6, 30) looking at (10, 45, -300). Sight lines at y = 3 m are open toward -Z only
+from about x = -30..-15 at z = 30; at y = 35-70 m the crossing is visible from z = 50-110, x = -105..-60
+and x = 15..105. Avoid z > 150 below y = 100 m: the camera is inside buildings there.
+**Moon** (still made in code): at about (15, 1620, -7000), about 14 deg wide, so it sits 13 deg above
+the horizon behind the tower cluster; from the hero camera it appears between the towers.
+
+Attribution (show on screen and in the README): "Map data (c) OpenStreetMap contributors (ODbL).
+Elevation: NASA SRTM." Lamp positions for renders are in `world/data/lamps.json` (not shipped).
 
 The **moon, fog, sky, leaves and slash** are made in code (shaders and sprites), not in Blender.
 
@@ -69,4 +128,4 @@ Budget: all lite files together ≤ 1.5 MB; 16:9 plates at 1920 px wide, 9:16 at
 - `Road` also carries the whole ground plane (`RoadWet`); there is no ground in the layer nodes.
 - `Windows` uses an 8x16-cell window texture (base + emissive, webp). `CardFront`/`CardBack` have no texture in the GLB; the site assigns them.
 - Samurai holds the sword with his left hand (+X side). The airship `Panel` is on the +Z flank, 40 m x ~9 m.
-- Lite plates are rendered by `scripts/blender/render_plates.py` then `plates_to_webp.sh`.
+- Lite plates and key art now come from the realistic city: `make -C world plates` (world/blender/render.py) then `python world/scripts/plates_webp.py` (lossy alpha; total plates+keyart about 1.3 MB). Layers are rendered without haze; the site adds fog.

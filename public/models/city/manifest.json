@@ -1,0 +1,289 @@
+{
+ "tiles": [
+  {
+   "file": "inner.glb",
+   "zone": "inner",
+   "tris": 305319,
+   "boundsMin": [
+    -439.2,
+    -9.4,
+    -522.5
+   ],
+   "boundsMax": [
+    439.2,
+    238.7,
+    439.2
+   ],
+   "bytes": 5273256
+  },
+  {
+   "file": "outer_0_0.glb",
+   "zone": "outer",
+   "tris": 18596,
+   "boundsMin": [
+    516.7,
+    -10.5,
+    -719.3
+   ],
+   "boundsMax": [
+    2309.9,
+    87.4,
+    -80.2
+   ],
+   "bytes": 163716
+  },
+  {
+   "file": "outer_0_1.glb",
+   "zone": "outer",
+   "tris": 15868,
+   "boundsMin": [
+    368.9,
+    -3.5,
+    -230.3
+   ],
+   "boundsMax": [
+    928.6,
+    72.6,
+    313.3
+   ],
+   "bytes": 167028
+  },
+  {
+   "file": "outer_0_2.glb",
+   "zone": "outer",
+   "tris": 13236,
+   "boundsMin": [
+    230.3,
+    -9.2,
+    139.7
+   ],
+   "boundsMax": [
+    845.1,
+    40.1,
+    675.6
+   ],
+   "bytes": 125780
+  },
+  {
+   "file": "outer_0_3.glb",
+   "zone": "outer",
+   "tris": 17631,
+   "boundsMin": [
+    4.6,
+    -10.5,
+    488.0
+   ],
+   "boundsMax": [
+    709.2,
+    35.1,
+    1146.0
+   ],
+   "bytes": 146696
+  },
+  {
+   "file": "outer_1_0.glb",
+   "zone": "outer",
+   "tris": 11994,
+   "boundsMin": [
+    140.7,
+    -5.5,
+    -902.5
+   ],
+   "boundsMax": [
+    667.9,
+    65.0,
+    -229.6
+   ],
+   "bytes": 118656
+  },
+  {
+   "file": "outer_1_1.glb",
+   "zone": "outer",
+   "tris": 8468,
+   "boundsMin": [
+    -0.0,
+    -5.3,
+    -375.6
+   ],
+   "boundsMax": [
+    518.6,
+    127.3,
+    144.7
+   ],
+   "bytes": 88320
+  },
+  {
+   "file": "outer_1_2.glb",
+   "zone": "outer",
+   "tris": 8741,
+   "boundsMin": [
+    -147.9,
+    -7.7,
+    -0.0
+   ],
+   "boundsMax": [
+    374.5,
+    98.8,
+    517.3
+   ],
+   "bytes": 88904
+  },
+  {
+   "file": "outer_1_3.glb",
+   "zone": "outer",
+   "tris": 25015,
+   "boundsMin": [
+    -289.5,
+    -6.9,
+    373.5
+   ],
+   "boundsMax": [
+    232.6,
+    146.2,
+    890.2
+   ],
+   "bytes": 190688
+  },
+  {
+   "file": "outer_2_0.glb",
+   "zone": "outer",
+   "tris": 14450,
+   "boundsMin": [
+    -230.3,
+    -11.9,
+    -998.4
+   ],
+   "boundsMax": [
+    338.3,
+    52.5,
+    -369.1
+   ],
+   "bytes": 140268
+  },
+  {
+   "file": "outer_2_1.glb",
+   "zone": "outer",
+   "tris": 8631,
+   "boundsMin": [
+    -376.9,
+    -10.7,
+    -516.7
+   ],
+   "boundsMax": [
+    143.2,
+    58.1,
+    -0.0
+   ],
+   "bytes": 88956
+  },
+  {
+   "file": "outer_2_2.glb",
+   "zone": "outer",
+   "tris": 8512,
+   "boundsMin": [
+    -516.7,
+    -7.6,
+    -143.2
+   ],
+   "boundsMax": [
+    -0.0,
+    65.2,
+    373.5
+   ],
+   "bytes": 83500
+  },
+  {
+   "file": "outer_2_3.glb",
+   "zone": "outer",
+   "tris": 27243,
+   "boundsMin": [
+    -747.7,
+    -12.4,
+    230.3
+   ],
+   "boundsMax": [
+    -135.8,
+    61.1,
+    1246.5
+   ],
+   "bytes": 222648
+  },
+  {
+   "file": "outer_3_0.glb",
+   "zone": "outer",
+   "tris": 17895,
+   "boundsMin": [
+    -721.0,
+    -17.6,
+    -1479.4
+   ],
+   "boundsMax": [
+    -75.3,
+    54.4,
+    -516.0
+   ],
+   "bytes": 168800
+  },
+  {
+   "file": "outer_3_1.glb",
+   "zone": "outer",
+   "tris": 16702,
+   "boundsMin": [
+    -780.2,
+    -8.7,
+    -662.0
+   ],
+   "boundsMax": [
+    -227.1,
+    130.0,
+    -143.2
+   ],
+   "bytes": 162968
+  },
+  {
+   "file": "outer_3_2.glb",
+   "zone": "outer",
+   "tris": 16744,
+   "boundsMin": [
+    -1012.1,
+    -5.4,
+    -293.3
+   ],
+   "boundsMax": [
+    -373.5,
+    111.7,
+    230.3
+   ],
+   "bytes": 158500
+  },
+  {
+   "file": "outer_3_3.glb",
+   "zone": "outer",
+   "tris": 18755,
+   "boundsMin": [
+    -1164.5,
+    -12.5,
+    60.4
+   ],
+   "boundsMax": [
+    -516.7,
+    30.7,
+    1042.6
+   ],
+   "bytes": 183192
+  }
+ ],
+ "outerAtlas": {
+  "baseColor": "outer_atlas_base.webp",
+  "emissive": "outer_atlas_emissive.webp",
+  "emissiveIntensity": 1.2,
+  "note": "Assign to the material named OuterFacade in every outer_*.glb (map + emissiveMap, emissive colour white). Cells are 4 bays x 4 floors, UVs already in the tiles."
+ },
+ "orientation": {
+  "rotationDegAboutY": 159.03,
+  "towerBearingDeg": 159.0,
+  "groundOffsetM": 32.43
+ },
+ "totalBytes": 8146196,
+ "attribution": "Map data \u00a9 OpenStreetMap contributors (ODbL). Elevation: NASA SRTM."
+}
