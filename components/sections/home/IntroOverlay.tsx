@@ -29,6 +29,14 @@ export function IntroOverlay({
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(7,8,11,0.78)_0%,rgba(7,8,11,0.42)_42%,transparent_74%)]"
       />
 
+      {/* GPU raster warm-up: paints the chapter scrims' gradient kind (near-zero alpha, 8 px)
+          from the first frame, so the browser builds its raster shader behind the loader
+          instead of in a ~200 ms stall when the first chapter nears (Edge, Radeon 780M). */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 size-2 bg-gradient-to-r from-ink-950/[0.02] via-ink-950/[0.01] to-transparent"
+      />
+
       {/* (the HUD brackets and rail were retired with the redesign; the timeline still fades this layer) */}
       <div
         data-i="hud"

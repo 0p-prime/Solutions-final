@@ -55,7 +55,9 @@ export function buildIntroTimeline(
       0.689,
     )
     .to(q("[data-i=flash]"), { autoAlpha: 0, duration: 0.03, ease: "power2.out" }, 0.693)
-    .fromTo(q("[data-i=scrim]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.76)
+    // starts at 1%, not hidden: a hidden layer is first rasterised when it appears, and its
+    // gradient shader build was a ~200 ms stall mid-scroll (Edge, iGPU)
+    .fromTo(q("[data-i=scrim]"), { opacity: 0.01 }, { opacity: 1, duration: 0.06 }, 0.76)
     .fromTo(
       q("[data-i=theme]"),
       { autoAlpha: 0, y: 14 },

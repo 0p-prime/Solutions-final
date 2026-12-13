@@ -7,6 +7,8 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/cn";
 import { showcase } from "@/components/three/ShowcaseCanvas";
+import { useLoadState } from "@/lib/intro/store";
+import { whenScrollQuiet } from "@/lib/scroll-quiet";
 import { SceneBoundary } from "./SceneBoundary";
 import type { HomeData } from "./types";
 
@@ -36,6 +38,9 @@ interface Props {
 export function SamuraiShowcase({ data, mode }: Props) {
   const root = useRef<HTMLElement>(null);
   const [beat, setBeat] = useState(0);
+  // once armed the canvas stays mounted (remounting would re-upload and recompile)
+  const [armed, setArmed] = useState(false);
+  const { ready } = useLoadState();
   const [near, setNear] = useState(false);
   const [visible, setVisible] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -49,13 +54,34 @@ export function SamuraiShowcase({ data, mode }: Props) {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // mount the canvas a screen early, render only while on screen
+  // Arm the canvas soon after the intro is ready (it warms up behind the hero: texture
+  // uploads and shader links there are cheap; mid-scroll they were a ~0.4 s hitch), or
+  // when the section comes within two screens, whichever is first. Render only on screen.
+  useEffect(() => {
+    if (!ready) return;
+    let dead = false;
+    const id = window.setTimeout(() => {
+      // mounting the canvas is ~0.2 s of main-thread work: do it while the visitor is still
+      void whenScrollQuiet(600, () => dead).then(() => setArmed(true));
+    }, 1200);
+    return () => {
+      dead = true;
+      window.clearTimeout(id);
+    };
+  }, [ready]);
+
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const nearObs = new IntersectionObserver(([e]) => setNear(e.isIntersecting), {
-      rootMargin: "100% 0px",
-    });
+    const nearObs = new IntersectionObserver(
+      ([e]) => {
+        setNear(e.isIntersecting);
+        if (e.isIntersecting) setArmed(true);
+      },
+      {
+        rootMargin: "200% 0px",
+      },
+    );
     const visObs = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
     nearObs.observe(el);
     visObs.observe(el);
@@ -113,9 +139,13 @@ export function SamuraiShowcase({ data, mode }: Props) {
   return (
     <section ref={root} aria-label={data.label} className="relative h-[320vh]">
       <div className="sticky top-0 h-dvh overflow-hidden">
-        {use3d && near ? (
+        {use3d && armed ? (
           <SceneBoundary onError={() => setFailed(true)}>
-            <ShowcaseCanvas paused={!visible} onFail={() => setFailed(true)} />
+            <ShowcaseCanvas
+              paused={!visible}
+              near={near}
+              onFail={() => setFailed(true)}
+            />
           </SceneBoundary>
         ) : (
           STILLS.map((src, i) => (

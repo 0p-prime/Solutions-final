@@ -6,6 +6,7 @@ import { Canvas, createPortal, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { canvasDpr } from "@/lib/three-dpr";
+import { whenScrollQuiet } from "@/lib/scroll-quiet";
 import { AssetTierContext, Asset } from "./Asset";
 
 /** Scroll progress of the showcase (0..1), written by the DOM section, read per frame. */
@@ -198,11 +199,69 @@ function Figure() {
 export interface ShowcaseCanvasProps {
   /** Rendering paused (off-screen or tab hidden). */
   paused: boolean;
+  /** The section is within a couple of screens: finish warming up without waiting. */
+  near: boolean;
   onFail: () => void;
 }
 
+/**
+ * The canvas mounts about a screen before the section and stays paused until it is on
+ * screen. Without this, its first frame (texture uploads plus shader links, ~0.5 s on an
+ * iGPU) landed mid-scroll. Here, once the assets are in: one texture upload per frame,
+ * shaders compiled off the main thread (KHR_parallel_shader_compile; no post-processing, so
+ * these are the programs the screen uses), then one real frame. Each step waits until the
+ * page has not scrolled for a moment, so the work never lands mid-scroll.
+ */
+function Warmup({ urgent }: { urgent: boolean }) {
+  const urgentRef = useRef(urgent);
+  useEffect(() => {
+    urgentRef.current = urgent;
+  }, [urgent]);
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const advance = useThree((s) => s.advance);
+  useEffect(() => {
+    let dead = false;
+    const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
+    // once the section is near, stop waiting for quiet: one step per frame beats one big
+    // stall on the first visible frame
+    const quiet = () =>
+      whenScrollQuiet(
+        450,
+        () => dead,
+        () => urgentRef.current,
+      );
+    (async () => {
+      await nextFrame(); // let Figure's effects (LOD hiding, katana attach) run first
+      const textures = new Set<THREE.Texture>();
+      scene.traverseVisible((o) => {
+        const m = (o as THREE.Mesh).material;
+        for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
+          for (const v of Object.values(mat))
+            if (v instanceof THREE.Texture) textures.add(v);
+        }
+      });
+      for (const t of textures) {
+        await quiet();
+        if (dead) return;
+        gl.initTexture(t);
+      }
+      await quiet();
+      if (dead) return;
+      await gl.compileAsync(scene, camera);
+      await quiet();
+      if (!dead) advance(performance.now());
+    })();
+    return () => {
+      dead = true;
+    };
+  }, [gl, scene, camera, advance]);
+  return null;
+}
+
 /** Studio-lit samurai for the home showcase (High and Medium tiers). */
-export default function ShowcaseCanvas({ paused, onFail }: ShowcaseCanvasProps) {
+export default function ShowcaseCanvas({ paused, near, onFail }: ShowcaseCanvasProps) {
   const [dpr] = useState(() => canvasDpr(1.5));
   return (
     <Canvas
@@ -234,6 +293,7 @@ export default function ShowcaseCanvas({ paused, onFail }: ShowcaseCanvasProps) 
           <directionalLight position={[-3, 0.8, 2]} intensity={0.9} color="#a9c1de" />
           <Figure />
           <Floor />
+          <Warmup urgent={near} />
         </AssetTierContext>
       </Suspense>
     </Canvas>
