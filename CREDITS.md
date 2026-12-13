@@ -75,3 +75,17 @@ All armour plates, lacing, helmet, mask, crest, scarf and textures are original 
 (`scripts/blender/samurai_v2_*.py`). No HDRIs or third-party textures are used for the samurai.
 
 Moon surface in the Blender renders (not shipped): NASA/GSFC/Arizona State University LRO LROC colour mosaic via NASA SVS (https://svs.gsfc.nasa.gov/4720), public domain.
+
+## Sound
+
+All sounds are original, synthesised procedurally by `scripts/audio/make_sounds.py`
+(numpy + scipy, fixed seed): no third-party recordings.
+
+| File | Use |
+|---|---|
+| `public/audio/ambient.wav` | Wind and distant city hum loop (12 s) |
+| `public/audio/draw.wav` | Katana draw |
+| `public/audio/slash.wav` | The slash |
+| `public/audio/flip.wav` | Card flip |
+| `public/audio/tick.wav` | UI tick |
+| `public/audio/start.wav` | GAME START sting |

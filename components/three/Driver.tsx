@@ -9,6 +9,7 @@ import { frame } from "@/lib/intro/frame";
 import { introStore } from "@/lib/intro/store";
 import { blade, easeOut3, keyed, lerp, seg, smoothSeg } from "@/lib/intro/timeline";
 import { worldUniforms } from "@/lib/intro/world";
+import { sfx } from "@/lib/sound";
 
 const CAMERA_T: readonly (readonly [number, number])[] = [
   [0, 0],
@@ -19,6 +20,18 @@ const CAMERA_T: readonly (readonly [number, number])[] = [
   [0.7, 1],
   [1, 1],
 ];
+/** Story sounds fired when scroll crosses these progress points going forward (docs/04). */
+const CUES: readonly { at: number; fire: () => void }[] = [
+  { at: 0.605, fire: () => sfx.play("draw") },
+  {
+    at: 0.68,
+    fire: () => {
+      sfx.play("slash");
+      sfx.duck(0.2, 900);
+    },
+  },
+];
+
 const FOG_DENSITY: readonly (readonly [number, number])[] = [
   [0, 0.02],
   [0.07, 0.009],
@@ -43,12 +56,20 @@ export function Driver() {
       );
     return { pos: mk(WORLD.cameraPath), look: mk(WORLD.lookPath) };
   }, []);
-  const st = useRef({ t: 0, x: 0, pos: new THREE.Vector3(), look: new THREE.Vector3() });
+  const st = useRef({
+    t: 0,
+    x: 0,
+    lastP: 0,
+    pos: new THREE.Vector3(),
+    look: new THREE.Vector3(),
+  });
 
   useFrame((state, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05);
     const s = st.current;
     const p = introStore.intro;
+    for (const c of CUES) if (s.lastP < c.at && p >= c.at && p - s.lastP < 0.08) c.fire();
+    s.lastP = p;
     s.x = THREE.MathUtils.damp(s.x, introStore.chapterX, 6, dt);
     const x = s.x < 0.0005 ? 0 : s.x;
     frame.p = p;
