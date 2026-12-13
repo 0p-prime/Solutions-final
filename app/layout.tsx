@@ -17,6 +17,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
 import { NAV_LINKS } from "@/components/layout/nav-links";
 import { getSite } from "@/lib/data";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 // Display / headings
@@ -53,6 +54,7 @@ const notoSerifJp = Noto_Serif_JP({
 const site = getSite();
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
   title: {
     default: `${site.name} ${site.edition} | ${site.theme}`,
     template: `%s | ${site.name} ${site.edition}`,

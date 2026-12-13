@@ -89,3 +89,9 @@ All sounds are original, synthesised procedurally by `scripts/audio/make_sounds.
 | `public/audio/flip.wav` | Card flip |
 | `public/audio/tick.wav` | UI tick |
 | `public/audio/start.wav` | GAME START sting |
+
+## Share images
+
+`assets/fonts/` holds Latin-only subsets of Shippori Mincho B1 Bold and JetBrains Mono
+Medium (both SIL OFL 1.1, from github.com/google/fonts), read at build time by `lib/og.tsx`
+to draw the Open Graph cards. They are never sent to visitors.
