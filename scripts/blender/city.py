@@ -22,9 +22,9 @@ def make_window_textures():
     base[..., :3] = (0.085, 0.09, 0.105)
     base[..., 3] = 1
     emit[..., 3] = 1
-    row_p = nr.choice([0.01, 0.04, 0.10, 0.40], size=ROWS, p=[0.30, 0.30, 0.25, 0.15])
-    palette = np.array([(1.0, 0.76, 0.42), (1.0, 0.90, 0.72), (0.58, 0.82, 1.0)])
-    pal_p = [0.55, 0.15, 0.30]
+    row_p = nr.choice([0.01, 0.04, 0.10, 0.40], size=ROWS, p=[0.36, 0.30, 0.22, 0.12])
+    palette = np.array([(1.0, 0.58, 0.22), (1.0, 0.78, 0.50), (0.55, 0.78, 1.0)])
+    pal_p = [0.72, 0.16, 0.12]
     for r in range(ROWS):
         for c in range(COLS):
             y0, y1 = r * C + 12, r * C + 54
@@ -34,7 +34,7 @@ def make_window_textures():
             grad = np.linspace(1.4, 0.8, y1 - y0)[:, None, None]
             base[y0:y1, x0:x1, :3] = pane[None, None, :] * grad
             if nr.rand() < row_p[r]:
-                col = palette[nr.choice(3, p=pal_p)] * (0.55 + 0.45 * nr.rand())
+                col = palette[nr.choice(3, p=pal_p)] * (0.30 + 0.45 * nr.rand())
                 emit[y0:y1, x0:x1, :3] = col
                 base[y0:y1, x0:x1, :3] = col * 0.25
             elif nr.rand() < 0.10:
@@ -53,7 +53,7 @@ def make_window_textures():
 img_base, img_emit = make_window_textures()
 CONC = material("Concrete", "#23262e", metallic=0.0, rough=0.9)
 CONC.use_backface_culling = True
-WIN = material("Windows", "#ffffff", metallic=0.0, rough=0.45, base_image=img_base, emit_image=img_emit, emit_strength=1.6)
+WIN = material("Windows", "#ffffff", metallic=0.0, rough=0.45, base_image=img_base, emit_image=img_emit, emit_strength=1.4)
 WIN.use_backface_culling = True
 NCY = material("NeonCyan", "#3EE6F0", emit="#3EE6F0", emit_strength=4.0, rough=0.5)
 NMG = material("NeonMagenta", "#FF3D7F", emit="#FF3D7F", emit_strength=4.0, rough=0.5)
@@ -119,8 +119,8 @@ def height_for(cx, cz, layer):
 
 # ============================================================ box helpers
 def tile_uv(w, h, y_off=0.0):
-    ncol = max(1, round(w / 3.4))
-    nrow = max(1, round(h / 3.8))
+    ncol = max(1, round(w / 1.8))
+    nrow = max(1, round(h / 2.0))
     u0 = rng.randrange(8) / 8.0
     v0 = rng.randrange(16) / 16.0
     return u0, u0 + ncol / 8.0, v0, v0 + nrow / 16.0

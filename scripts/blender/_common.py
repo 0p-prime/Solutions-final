@@ -347,7 +347,7 @@ MOON_POS = (0.0, 160.0, -1800.0)
 MOON_R = 399.0
 
 
-def night_world(top="#04050a", mid="#1a0a10", horizon="#4a1410", fog=0.0):
+def night_world(top="#04050a", mid="#240a10", horizon="#6a1612", fog=0.0):
     sc = bpy.context.scene
     if sc.world is None:
         sc.world = bpy.data.worlds.new("World")
@@ -383,10 +383,11 @@ def night_world(top="#04050a", mid="#1a0a10", horizon="#4a1410", fog=0.0):
         nt.links.new(vs.outputs["Volume"], out.inputs["Volume"])
 
 
-def add_moon(strength=2.6, color="#ff4a26"):
+def add_moon(strength=1.0, core="#D8402A", rim="#8B0A1F", pos=None, radius=None):
+    """Blood-red moon: emissive sphere, core colour fading to a darker crimson rim."""
     me = bpy.data.meshes.new("MoonMesh")
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=24, radius=MOON_R)
+    bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=radius or MOON_R)
     bm.to_mesh(me)
     bm.free()
     for p in me.polygons:
@@ -397,12 +398,20 @@ def add_moon(strength=2.6, color="#ff4a26"):
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Color"].default_value = hexcol(color)
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.5
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.35
+    ramp.color_ramp.elements[0].color = hexcol(core)
+    ramp.color_ramp.elements[1].position = 0.95
+    ramp.color_ramp.elements[1].color = hexcol(rim)
+    nt.links.new(lw.outputs["Facing"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], em.inputs["Color"])
     em.inputs["Strength"].default_value = strength
     nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
     me.materials.append(mat)
     ob = bpy.data.objects.new("Moon", me)
-    ob.location = V(*MOON_POS)
+    ob.location = V(*(pos or MOON_POS))
     bpy.context.scene.collection.objects.link(ob)
     ob.visible_shadow = False
     return ob

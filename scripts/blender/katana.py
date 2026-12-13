@@ -136,7 +136,7 @@ def hr_at(y):          # slight belly in the middle
     return 0.0145 * b, 0.0120 * b
 ys = [H0 + (H1 - H0) * i / 12 for i in range(13)]
 rings_h = [ell_ring(0, y, *hr_at(y), n=20) for y in ys]
-mb.loft(rings_h, LAC, smooth=True)
+mb.loft(rings_h, WRAP, smooth=True)
 # two crossing helical ribbons that follow the oval surface
 TURNS = 5.5
 SEG = 28
@@ -157,6 +157,17 @@ for hand in (1, -1):
         sec = [surf(a + da * k / 3.0, y, -0.0008 if abs(k) == 3 else hgt) for k in range(-3, 4)]
         secs.append(sec)
     mb.loft(secs, WRAP, smooth=True)
+# black diamond gaps (hishigami) showing through the red wrap
+for k in range(0, int(2 * TURNS)):
+    u = (k + 0.25) / (2 * TURNS)
+    if not 0.03 < u < 0.97:
+        continue
+    y = H0 + (H1 - H0) * u
+    th = math.pi * (k + 1.25)
+    dth, dy = 0.40, 0.0105
+    c = surf(th, y, 0.0009)
+    pts = [surf(th, y + dy, 0.0006), surf(th + dth, y, 0.0006), surf(th, y - dy, 0.0006), surf(th - dth, y, 0.0006)]
+    mb.add([c] + pts, [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1)], LAC, False)
 handle = mb.build("Handle")
 recalc_normals(handle)
 

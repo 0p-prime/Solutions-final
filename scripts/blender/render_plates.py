@@ -27,6 +27,21 @@ def finish(path):
 
 
 # ------------------------------------------------------------------ city plates + key art
+def load_airship(loc):
+    path = os.path.join(SRC_DIR, "airship.blend")
+    with bpy.data.libraries.load(path) as (src, dst):
+        dst.objects = [n for n in src.objects]
+    out = []
+    for o in dst.objects:
+        if o is None:
+            continue
+        bpy.context.scene.collection.objects.link(o)
+        o.location = V(*loc)
+        o.rotation_euler.z = math.radians(-18)
+        out.append(o)
+    return out
+
+
 def city_jobs():
     open_asset("city")
     clear_extras()
@@ -46,12 +61,15 @@ def city_jobs():
             for n, o in objs.items():
                 o.hide_render = n not in names
             finish("plate-%s-%s.png" % (layer, ar))
-        # key art: everything, opaque, with the moon
+        # key art: everything, opaque, with the moon and the airship above-left of it
         for o in objs.values():
             o.hide_render = False
+        ship = load_airship((-98, 261, -700) if ar == "16x9" else (-98, 318, -700))
         moon.hide_render = False
         setup_render(w, h, 48, transparent=False)
         finish("keyart-%s.png" % ar)
+        for o in ship:
+            bpy.data.objects.remove(o)
 
 
 # ------------------------------------------------------------------ cut-out lighting rig
@@ -138,7 +156,10 @@ def model_jobs():
     open_asset("airship")
     clear_extras()
     setup_render(1600, 640, 48, transparent=True)
-    rim_rig(14.0, (0, -2, 0))
+    night_world(top="#05060a", mid="#240a10", horizon="#6a1612")
+    for loc, col, en, size in (((-60, 70, -140), "#ff4a26", 5200000, 60), ((90, 50, -120), "#c8182a", 2400000, 50),
+                               ((60, -30, 160), "#6a7ca8", 200000, 120)):
+        add_light("AREA", loc, col, en, size, (0, -2, 0))
     add_camera((90, -18, 120), (-2, -3, 0), 50)
     finish("airship.png")
 

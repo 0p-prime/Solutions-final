@@ -5,9 +5,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _common import *
 
 clear_scene()
-SKIN = material("AirshipSkin", "#3a4452", metallic=0.2, rough=0.55)
-TRIM = material("AirshipTrim", "#C9A45C", metallic=1.0, rough=0.35)
-PANEL = material("AirshipPanel", "#1a1208", metallic=0.0, rough=0.6, emit="#e9c98a", emit_strength=0.8)
+SKIN = material("AirshipSkin", "#2A3140", metallic=0.1, rough=0.55)
+TRIM = material("AirshipTrim", "#8c7440", metallic=0.6, rough=0.5)
+PANEL = material("AirshipPanel", "#1a1208", metallic=0.0, rough=0.6, emit="#b8925a", emit_strength=0.35)
 LIGHT = material("AirshipLights", "#ff2030", metallic=0.0, rough=0.4, emit="#ff1020", emit_strength=6.0)
 
 HL, R = 40.0, 10.5          # half length, max radius
@@ -119,7 +119,7 @@ recalc_normals(panel)
 
 # ---- nav lights (tiny low-poly beads)
 mb = MB()
-def bead(c, r=0.7):
+def bead(c, r=0.42):
     rings_ = []
     for (dy, k) in ((-1, 0.0), (-0.5, 0.87), (0.5, 0.87), (1, 0.0)):
         rings_.append(None)
