@@ -2,12 +2,18 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, createPortal, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { canvasDpr } from "@/lib/three-dpr";
 import { whenScrollQuiet } from "@/lib/scroll-quiet";
 import { AssetTierContext, Asset } from "./Asset";
+import {
+  mountKatana,
+  SamuraiKatana,
+  useSamuraiMotion,
+  type KatanaMounts,
+} from "./samurai-katana";
 
 /** Scroll progress of the showcase (0..1), written by the DOM section, read per frame. */
 export const showcase = { p: 0 };
@@ -21,7 +27,8 @@ interface Shot {
 
 /**
  * Camera beats around the samurai (feet at the origin, facing +Z, ~1.85 m tall):
- * full figure, helmet and crest, the hand on the hilt for the draw, then step back.
+ * full figure, helmet and crest, his right side for the draw and the cut, then step back
+ * while he resheathes.
  */
 const SHOTS: Shot[] = [
   { at: 0, cam: [2.5, 1.3, 4.9], look: [0, 0.98, 0], fov: 30 },
@@ -90,70 +97,56 @@ function Floor() {
 interface Rig {
   mixer: THREE.AnimationMixer;
   draw?: THREE.AnimationAction;
+  sheathe?: THREE.AnimationAction;
+}
+
+function scrubbed(mixer: THREE.AnimationMixer, clip?: THREE.AnimationClip) {
+  if (!clip) return undefined;
+  const a = mixer.clipAction(clip);
+  a.setLoop(THREE.LoopOnce, 1);
+  a.clampWhenFinished = true;
+  a.play();
+  a.paused = true;
+  a.setEffectiveWeight(0);
+  return a;
 }
 
 function Figure() {
   const group = useRef<THREE.Group>(null);
   const rig = useRef<Rig | null>(null);
-  const sword = useRef<Rig | null>(null);
-  const [attach, setAttach] = useState<THREE.Object3D | null>(null);
+  const [mounts, setMounts] = useState<KatanaMounts | null>(null);
+  const motion = useSamuraiMotion();
   const cam = useMemo(() => new THREE.Vector3(), []);
   const look = useMemo(() => new THREE.Vector3(), []);
   const pos = useRef(new THREE.Vector3(...SHOTS[0].cam));
   const tgt = useRef(new THREE.Vector3(...SHOTS[0].look));
   const p = useRef(0);
 
-  const onReady = useCallback((root: THREE.Object3D, clips: THREE.AnimationClip[]) => {
-    const mixer = new THREE.AnimationMixer(root);
-    const clip = (n: string) => clips.find((c) => c.name === n);
-    const idle = clip("Standoff") ?? clip("Idle_Wind");
-    if (idle) mixer.clipAction(idle).play();
-    const drawClip = clip("Draw");
-    let draw: THREE.AnimationAction | undefined;
-    if (drawClip) {
-      draw = mixer.clipAction(drawClip);
-      draw.setLoop(THREE.LoopOnce, 1);
-      draw.clampWhenFinished = true;
-      draw.play();
-      draw.paused = true;
-      draw.setEffectiveWeight(0);
-    }
-    // the hero close-ups want the full-detail mesh only
-    ["Samurai_LOD1", "Samurai_LOD2"].forEach((n) => {
-      const o = root.getObjectByName(n);
-      if (o) o.visible = false;
-    });
-    root.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (m.isMesh) m.frustumCulled = false;
-    });
-    rig.current = { mixer, draw };
-    setAttach(root.getObjectByName("KatanaAttach") ?? null);
-  }, []);
-
-  const onSwordReady = useCallback(
-    (root: THREE.Object3D, clips: THREE.AnimationClip[]) => {
-      const tsuba = root.getObjectByName("Tsuba");
-      if (tsuba) {
-        tsuba.updateMatrix();
-        tsuba.matrix
-          .clone()
-          .invert()
-          .decompose(root.position, root.quaternion, root.scale);
-      }
+  const onReady = useCallback(
+    (root: THREE.Object3D) => {
+      // clips and the sword / scabbard bones come from the motion GLB (samurai-katana.tsx)
+      const katana = mountKatana(root, motion.scene);
       const mixer = new THREE.AnimationMixer(root);
-      const c = clips.find((x) => x.name === "Draw");
-      let draw: THREE.AnimationAction | undefined;
-      if (c) {
-        draw = mixer.clipAction(c);
-        draw.setLoop(THREE.LoopOnce, 1);
-        draw.clampWhenFinished = true;
-        draw.play();
-        draw.paused = true;
-      }
-      sword.current = { mixer, draw };
+      const clip = (n: string) => motion.animations.find((c) => c.name === n);
+      const idle = clip("Standoff") ?? clip("Idle_Wind");
+      if (idle) mixer.clipAction(idle).play();
+      // the hero close-ups want the full-detail mesh only
+      ["Samurai_LOD1", "Samurai_LOD2"].forEach((n) => {
+        const o = root.getObjectByName(n);
+        if (o) o.visible = false;
+      });
+      root.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh) m.frustumCulled = false;
+      });
+      rig.current = {
+        mixer,
+        draw: scrubbed(mixer, clip("Draw")),
+        sheathe: scrubbed(mixer, clip("Sheathe")),
+      };
+      setMounts(katana);
     },
-    [],
+    [motion],
   );
 
   useFrame(({ camera, size }, dt) => {
@@ -174,24 +167,28 @@ function Figure() {
 
     const r = rig.current;
     if (r) {
-      const drawT = Math.min(1, Math.max(0, (p.current - 0.62) / 0.3));
+      // hand to the hilt, draw and cut, then chiburi and noto; Sheathe starts on Draw's last
+      // frame and ends on its first, so the switch between them is seamless
+      const q = p.current;
+      const range = (a: number, b: number) => Math.min(1, Math.max(0, (q - a) / (b - a)));
+      const w = smooth(range(0.5, 0.56));
+      const sheathing = q >= 0.79;
       if (r.draw) {
-        r.draw.setEffectiveWeight(Math.min(1, drawT * 4));
-        r.draw.time = drawT * r.draw.getClip().duration;
+        r.draw.setEffectiveWeight(sheathing ? 0 : w);
+        r.draw.time = range(0.55, 0.74) * r.draw.getClip().duration;
+      }
+      if (r.sheathe) {
+        r.sheathe.setEffectiveWeight(sheathing ? w : 0);
+        r.sheathe.time = range(0.79, 0.97) * r.sheathe.getClip().duration;
       }
       r.mixer.update(Math.min(dt, 0.05) * 0.6);
-      const s = sword.current;
-      if (s?.draw) {
-        s.draw.time = drawT * s.draw.getClip().duration;
-        s.mixer.update(0);
-      }
     }
   });
 
   return (
     <group ref={group}>
       <Asset asset="samurai" onReady={onReady} />
-      {attach && createPortal(<Asset asset="katana" onReady={onSwordReady} />, attach)}
+      {mounts && <SamuraiKatana mounts={mounts} />}
     </group>
   );
 }

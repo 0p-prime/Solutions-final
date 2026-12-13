@@ -107,6 +107,55 @@ Built by `scripts/blender/samurai_v2_*.py` (hero, extras, bake, export, poses, r
 tsuba: +Y = blade direction, +X = edge, bound to the pelvis bone; clips `Idle_Wind`, `Standoff`, `Draw`).
 Main pose: right hand on the hilt, left hand on the saya (as in the approved sheet).
 
+### Draw and resheathe (v2.2, December 2026)
+The site no longer uses the clips inside `samurai_v2.glb` or the katana's own `Draw` clip for
+the samurai. In v2.1 the whole katana, scabbard included, sat on `KatanaAttach` while the
+katana's clip slid the blade out and the right hand stayed at a fixed point. Also, the attach
+node's three.js frame put the blade along its -Z while the katana model lies along its +Y, so
+the blade ran across the hips. Together these made the sword look as if it came out of his
+body, and there was no resheathe.
+
+`scripts/blender/samurai_v2_anim.py` now authors the motion and writes
+`public/models/samurai_v2_anim.glb`. That file holds the armature only, with the clips
+`Idle_Wind`, `Standoff`, `Draw` and `Sheathe`, every frame baked. It adds two control bones
+under the pelvis:
+- `SwordCtrl` carries the blade assembly.
+- `SayaCtrl` carries the scabbard.
+
+Both bones rest on the old KatanaAttach, with +Y along the blade and +X the edge, which is the
+katana model's own frame. The hands are solved from the sword's path, not the other way round.
+
+The motion follows standard iaido technique (seitei style):
+
+- **Draw**
+  1. Koiguchi no kirikata: the left thumb frees the guard.
+  2. Nukitsuke: the blade stays on the scabbard axis until the tip clears the mouth. The left
+     hand pulls the scabbard back and turns it edge-outward (saya-biki).
+  3. The tip sweeps across the front into a level cut to the right-front.
+  4. Zanshin.
+- **Sheathe**
+  1. Chiburi: the flick.
+  2. Noto: the back of the blade is laid on the left hand at the mouth and slides across it.
+     The right hand draws out to the right-front until the tip reaches the mouth; this is the
+     draw's release pose, mirrored in time.
+  3. Insertion along the scabbard axis while the scabbard comes forward and turns back edge-up.
+  4. The guard seats.
+
+`Sheathe` starts on `Draw`'s last frame and ends on its first. Every clip keeps the standoff
+legs and hips. `--render DIR` writes check strips (front, left and top) with stand-in blade
+and scabbard boxes. The script reports the worst wrist miss per clip (0 cm for Draw, 2 cm for
+Sheathe).
+
+In three.js, `components/three/samurai-katana.tsx` adds the two bones to the pelvis and puts
+two katana clones on them: the blade parts on SwordCtrl and the scabbard on SayaCtrl. Each
+clone is laid out sheathed from frame 0 of its own Draw clip, because its node rest pose has
+the blade drawn.
+
+Timing:
+- **Intro:** the draw runs over p 0.58 to 0.68 and the resheathe over 0.80 to 0.93 (under the
+  title). It then eases back to the idle sway.
+- **Home showcase:** the draw runs over p 0.55 to 0.74 and the resheathe over 0.79 to 0.97.
+
 ### Realism pass (v2.1)
 - Kozane are now solid, contiguous, tilted lacquer lames (shingled, per-plate tilt); red silk shows only as thin, slightly irregular vertical cords, with crossed hishinui knots on each bottom row.
 - Maedate reduced to ~34 cm above the helmet, mounted on a seat at the brow; crescent tips trimmed. Visor deepened, dark iron face-void liner, sculpted dark-iron half-menpo with red interior lip.

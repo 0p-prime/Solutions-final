@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo } from "
 import { useGLTF } from "@react-three/drei";
 import type { AnimationClip, Object3D } from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
-import { ASSETS, assetUrl, type AssetKey } from "@/lib/intro/assets";
+import { ASSETS, assetUrl, SAMURAI_MOTION_URL, type AssetKey } from "@/lib/intro/assets";
 import { PLACEHOLDERS } from "./placeholders";
 
 interface AssetProps {
@@ -61,4 +61,6 @@ export function preloadRealAssets(tier: "high" | "medium"): void {
     if (ASSETS[k].real && !ASSETS[k].deferred)
       useGLTF.preload(assetUrl(k, tier), false, true);
   });
+  // the samurai's clips and sword bones (components/three/samurai-katana.tsx)
+  if (ASSETS.samurai.real) useGLTF.preload(SAMURAI_MOTION_URL, false, false);
 }

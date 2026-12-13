@@ -25,7 +25,7 @@ export const ASSETS: Record<AssetKey, AssetEntry> = {
   katana: { url: "/models/katana_v2.glb", real: true },
   card: { url: "/models/card.glb", real: true },
   airship: { url: "/models/airship.glb", real: true },
-  /** Realistic samurai: LOD0-2 skinned meshes, clips Idle_Wind / Standoff / Draw, node KatanaAttach. */
+  /** Realistic samurai: LOD0-2 skinned meshes, node KatanaAttach (its own clips are unused: see SAMURAI_MOTION_URL). */
   samurai: {
     url: "/models/samurai_v2.glb",
     urlMedium: "/models/samurai_v2_med.glb",
@@ -36,6 +36,12 @@ export const ASSETS: Record<AssetKey, AssetEntry> = {
   /** Outer-detail skyline in view; streamed after the crossing, textured from the outer atlas. */
   cityFar: { url: "/models/city/crossing_far.glb", real: true, deferred: true },
 };
+
+/**
+ * The samurai's clips (Idle_Wind, Standoff, Draw, Sheathe) and its SwordCtrl / SayaCtrl bones,
+ * armature only (scripts/blender/samurai_v2_anim.py). Loaded with the samurai.
+ */
+export const SAMURAI_MOTION_URL = "/models/samurai_v2_anim.glb";
 
 /** Shared outer atlas for `OuterFacade` in crossing_far.glb (public/models/city/crossing.json). */
 export const OUTER_ATLAS = {

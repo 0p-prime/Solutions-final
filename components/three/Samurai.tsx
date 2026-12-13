@@ -1,13 +1,19 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { createPortal, useFrame } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { WORLD } from "@/lib/intro/assets";
 import { setEnvStrength } from "@/lib/intro/env";
 import { frame } from "@/lib/intro/frame";
 import { seg, smoothSeg } from "@/lib/intro/timeline";
 import { Asset } from "./Asset";
+import {
+  mountKatana,
+  SamuraiKatana,
+  useSamuraiMotion,
+  type KatanaMounts,
+} from "./samurai-katana";
 
 /** Camera distance (m) below which each LOD is used; beyond the last, LOD2. */
 const LOD_DIST = [14, 40];
@@ -17,12 +23,8 @@ interface Rig {
   idle?: THREE.AnimationAction;
   standoff?: THREE.AnimationAction;
   draw?: THREE.AnimationAction;
+  sheathe?: THREE.AnimationAction;
   lods: THREE.Object3D[];
-}
-
-interface SwordRig {
-  mixer: THREE.AnimationMixer;
-  draw?: THREE.AnimationAction;
 }
 
 /** Leg chain (and the hips that carry it). */
@@ -52,8 +54,9 @@ function scrubbed(mixer: THREE.AnimationMixer, clip?: THREE.AnimationClip) {
 
 /**
  * The armoured samurai at the centre of the crossing, facing the camera (+Z), back-lit by the
- * moon. Idle in the wind, settles into the standoff stance, then draws in step with the
- * hero katana (clip time scrubbed by scroll). Carries katana_v2 on `KatanaAttach` (tsuba).
+ * moon. Idle in the wind, settles into the standoff stance, draws in step with the hero
+ * katana and, under the title, resheathes (clip times scrubbed by scroll). The katana rides
+ * the motion's SwordCtrl and SayaCtrl bones (samurai-katana.tsx).
  */
 export function Samurai() {
   const group = useRef<THREE.Group>(null);
@@ -61,79 +64,56 @@ export function Samurai() {
   const rim = useRef<THREE.PointLight>(null);
   const fill = useRef<THREE.PointLight>(null);
   const rig = useRef<Rig | null>(null);
-  const sword = useRef<SwordRig | null>(null);
-  const [attach, setAttach] = useState<THREE.Object3D | null>(null);
+  const [mounts, setMounts] = useState<KatanaMounts | null>(null);
+  const motion = useSamuraiMotion();
   const tmp = useMemo(() => new THREE.Vector3(), []);
   const ray = useMemo(() => new THREE.Raycaster(), []);
   const down = useMemo(() => new THREE.Vector3(0, -1, 0), []);
   const groundY = useRef<number | null>(null);
 
-  const onReady = useCallback((root: THREE.Object3D, clips: THREE.AnimationClip[]) => {
-    const mixer = new THREE.AnimationMixer(root);
-    const clip = (n: string) => clips.find((c) => c.name === n);
-    const loop = (c?: THREE.AnimationClip) => {
-      if (!c) return undefined;
-      const a = mixer.clipAction(c);
-      a.play();
-      return a;
-    };
-    const lods = ["Samurai_LOD0", "Samurai_LOD1", "Samurai_LOD2"]
-      .map((n) => root.getObjectByName(n))
-      .filter((o): o is THREE.Object3D => !!o);
-    root.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
-      // skinned bounds are the bind pose; the figure is small, never worth culling
-      m.frustumCulled = false;
-      const mats = Array.isArray(m.material) ? m.material : [m.material];
-      mats.forEach((mat) =>
-        setEnvStrength(mat, mat.name === "Samurai_Armour" ? 1.0 : 0.5),
-      );
-    });
-    // The three clips plant the feet in different spots and blending them made the feet
-    // skate across the road. Legs and hips now hold the standoff stance throughout; only
-    // the upper body blends idle -> standoff -> draw.
-    const legs = (n: string) => LEG_BONE.test(n);
-    const upper = (n: string) => !LEG_BONE.test(n);
-    loop(onlyBones(clip("Standoff"), legs));
-    rig.current = {
-      mixer,
-      idle: loop(onlyBones(clip("Idle_Wind"), upper)),
-      standoff: loop(onlyBones(clip("Standoff"), upper)),
-      draw: scrubbed(mixer, onlyBones(clip("Draw"), upper)),
-      lods,
-    };
-    setAttach(root.getObjectByName("KatanaAttach") ?? null);
-  }, []);
-
-  /** The katana rests sheathed with its tsuba off the origin: shift it so the tsuba sits on the attach. */
-  const onSwordReady = useCallback(
-    (root: THREE.Object3D, clips: THREE.AnimationClip[]) => {
-      const tsuba = root.getObjectByName("Tsuba");
-      if (tsuba) {
-        tsuba.updateMatrix();
-        tsuba.matrix
-          .clone()
-          .invert()
-          .decompose(root.position, root.quaternion, root.scale);
-      }
+  const onReady = useCallback(
+    (root: THREE.Object3D) => {
+      // the clips come from the motion GLB, which also drives the sword and scabbard bones
+      const clips = motion.animations;
+      const katana = mountKatana(root, motion.scene);
       const mixer = new THREE.AnimationMixer(root);
-      sword.current = {
-        mixer,
-        draw: scrubbed(
-          mixer,
-          clips.find((c) => c.name === "Draw"),
-        ),
+      const clip = (n: string) => clips.find((c) => c.name === n);
+      const loop = (c?: THREE.AnimationClip) => {
+        if (!c) return undefined;
+        const a = mixer.clipAction(c);
+        a.play();
+        return a;
       };
+      const lods = ["Samurai_LOD0", "Samurai_LOD1", "Samurai_LOD2"]
+        .map((n) => root.getObjectByName(n))
+        .filter((o): o is THREE.Object3D => !!o);
       root.traverse((o) => {
         const m = o as THREE.Mesh;
         if (!m.isMesh) return;
+        // skinned bounds are the bind pose; the figure is small, never worth culling
         m.frustumCulled = false;
         const mats = Array.isArray(m.material) ? m.material : [m.material];
-        mats.forEach((mat) => setEnvStrength(mat, 1.2));
+        mats.forEach((mat) =>
+          setEnvStrength(mat, mat.name === "Samurai_Armour" ? 1.0 : 0.5),
+        );
       });
+      // Legs and hips hold the standoff stance throughout (blending stances made the feet
+      // skate); only the upper body, sword and scabbard blend idle -> standoff -> draw ->
+      // sheathe.
+      const legs = (n: string) => LEG_BONE.test(n);
+      const upper = (n: string) => !LEG_BONE.test(n);
+      loop(onlyBones(clip("Standoff"), legs));
+      rig.current = {
+        mixer,
+        idle: loop(onlyBones(clip("Idle_Wind"), upper)),
+        standoff: loop(onlyBones(clip("Standoff"), upper)),
+        draw: scrubbed(mixer, onlyBones(clip("Draw"), upper)),
+        sheathe: scrubbed(mixer, onlyBones(clip("Sheathe"), upper)),
+        lods,
+      };
+      setMounts(katana);
     },
-    [],
+    [motion],
   );
 
   useFrame(({ camera, scene }, dtRaw) => {
@@ -166,23 +146,27 @@ export function Samurai() {
 
     const r = rig.current;
     if (!r) return;
-    // standoff settles in before the draw; the draw follows the hero katana's draw beat
-    const ws = smoothSeg(p, 0.4, 0.48);
-    const wd = smoothSeg(p, 0.56, 0.6);
+    // Standoff settles in; the hand goes to the hilt (draw held on its first frame) and the
+    // draw follows the hero katana's draw beat. Under the title he resheathes: the Sheathe
+    // clip starts on the Draw clip's last frame and ends on its first, so the hand-over is a
+    // plain switch. Then back to the idle sway.
+    const back = smoothSeg(p, 0.93, 0.98);
+    const ws = smoothSeg(p, 0.4, 0.48) * (1 - back);
+    const wd = smoothSeg(p, 0.56, 0.6) * (1 - back);
     const drawT = seg(p, 0.58, 0.68);
+    const sheatheT = seg(p, 0.8, 0.93);
+    const sheathing = p >= 0.8;
     r.idle?.setEffectiveWeight((1 - ws) * (1 - wd));
     r.standoff?.setEffectiveWeight(ws * (1 - wd));
     if (r.draw) {
-      r.draw.setEffectiveWeight(wd);
+      r.draw.setEffectiveWeight(sheathing ? 0 : wd);
       r.draw.time = drawT * r.draw.getClip().duration;
     }
-    r.mixer.update(Math.min(dtRaw, 0.05) * frame.timeScale * (0.6 + 0.4 * frame.wind));
-
-    const sw = sword.current;
-    if (sw?.draw) {
-      sw.draw.time = drawT * sw.draw.getClip().duration;
-      sw.mixer.update(0);
+    if (r.sheathe) {
+      r.sheathe.setEffectiveWeight(sheathing ? wd : 0);
+      r.sheathe.time = sheatheT * r.sheathe.getClip().duration;
     }
+    r.mixer.update(Math.min(dtRaw, 0.05) * frame.timeScale * (0.6 + 0.4 * frame.wind));
 
     // LOD by camera distance
     const d = camera.position.distanceTo(g.getWorldPosition(tmp));
@@ -194,7 +178,7 @@ export function Samurai() {
     <group ref={group} position={WORLD.samurai.position}>
       <group ref={body}>
         <Asset asset="samurai" onReady={onReady} />
-        {attach && createPortal(<Asset asset="katana" onReady={onSwordReady} />, attach)}
+        {mounts && <SamuraiKatana mounts={mounts} env={1.2} />}
       </group>
       {/* moon-colour rim from behind the figure */}
       <pointLight
