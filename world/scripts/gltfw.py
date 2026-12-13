@@ -14,8 +14,10 @@ class Buf:
     """Accumulates geometry for one primitive."""
     def __init__(self):
         self.P, self.N, self.UV, self.C, self.I, self.n = [], [], [], [], [], 0
-    def add(self, P, N, UV, C, I):
+        self.T = []   # per-vertex int64 tag (-1: none); not written, used by the web-chunk occlusion cull
+    def add(self, P, N, UV, C, I, T=None):
         P = np.asarray(P, np.float32); k = len(P)
+        self.T.append(np.full(k, -1, np.int64) if T is None else np.asarray(T, np.int64))
         self.P.append(P); self.N.append(np.asarray(N, np.float32))
         self.UV.append(np.asarray(UV, np.float32) if UV is not None else np.zeros((k, 2), np.float32))
         C = np.asarray(C, np.float32)
@@ -25,6 +27,7 @@ class Buf:
     def tris(self): return sum(len(i) for i in self.I) // 3
     def cat(self):
         return (np.concatenate(self.P), np.concatenate(self.N), np.concatenate(self.UV), np.concatenate(self.C), np.concatenate(self.I))
+    def tags(self): return np.concatenate(self.T)
 
 def write_glb(path, nodes, mats, extras=None):
     """nodes: list of (name, {matname: Buf}); mats: dict name->Mat"""

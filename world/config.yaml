@@ -37,3 +37,9 @@ web_chunk:
   margin_m: 30
   sway_m: 12            # pointer parallax / idle sway on x
   samples_per_segment: 12
+  occlusion:            # occlusion cull (scripts/occlusion.py): drop what no camera position sees
+    t_samples: 97       # positions along the Catmull-Rom path (x 9 pointer / sway / lift offsets each)
+    margin: 1.15        # pointer parallax + idle sway ranges from Driver.tsx, widened by this
+    lift_m: 1.25        # chapter scroll lifts the camera by up to 1.25 m
+    spacing_m: 5.0      # sample points on each triangle at most this far apart
+    near_m: 30          # keep everything this close to a camera sample (grazing slivers right by the lens)

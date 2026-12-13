@@ -227,7 +227,11 @@ STYLES_BY_H = [(70, [0, 0, 0, 5, 6, 1, 7]), (30, [1, 1, 6, 5, 2, 0, 7, 1]), (12,
 TINTS = [(1, 1, 1), (1, .95, .88), (.9, .95, 1), (.95, .85, .8), (.85, .9, .85), (.8, .8, .85)]
 STATE_R = {"dark": (0, 6), "amber": (8, 16), "cool": (16, 22), "white": (22, 26), "curtain": (26, 32)}
 SHOP_W = [8, 8, 9, 9, 10, 11]
-sign_cands = []; BEACONS = []; LAMPS = []
+sign_cands = []; BEACONS = []; LAMPS = []; SOLIDS = []; WALL_ID = [0]
+def wall_tags(nq, nb):
+    """Per-vertex tag of a wall_grid wall (quads floor-major): wall << 20 | floor << 10 | bay (occlusion.grow_walls)."""
+    WALL_ID[0] += 1; q = np.arange(nq); f, b = q // nb, q % nb
+    return np.repeat((WALL_ID[0] << 20) | (np.minimum(f, 1023) << 10) | np.minimum(b, 1023), 4)
 def style_for(h, rng):
     for hh, lst in STYLES_BY_H:
         if h >= hh: return int(rng.choice(lst))
@@ -275,6 +279,9 @@ def add_building(f, inner):
             lit_floor = rng.random(nf) < 0.55; tone = rng.choice(["amber"] * 7 + ["white", "cool", "cool"], nf)
         else:
             nf_m = max(1, int(round(hh / 13.6))); fl = float(np.clip(rng.beta(1.3, 6.0) * (0.8 if h > 40 else 1.1), 0.02, 0.5))
+        if CH:                                                          # solid volume for the occlusion cull
+            sp = [to_site(np.column_stack([r, np.zeros(len(r))]))[:, [0, 2]] for r in rings]
+            SOLIDS.append((Polygon(sp[0], sp[1:]), z0, top))
         for ring in rings:
             for a, b in zip(ring[:-1], ring[1:]):
                 L = float(np.hypot(*(b - a)))
@@ -286,7 +293,7 @@ def add_building(f, inner):
                     nb = max(1, int(round(L / 12.0))); v = np.clip((fl * 31 + rng.integers(-5, 6, (nf_m, nb))).astype(int), 0, 31)
                     P, N, UV, C, I = wall_grid(a, b, z0, top, nb, nf_m, gstyle * 32 + v, 16, 16, 0.5 / 128, tint * 0.5)
                 if CH and not CH.wall_visible(a, b): continue           # back wall: no camera ever sees it
-                fb.add(P, N, UV, C, I)
+                fb.add(P, N, UV, C, I, wall_tags(len(P) // 4, nb))
         poly_flat(rb, poly, top, True, np.array([0.13, 0.13, 0.15]) * rng.uniform(0.8, 1.6))
         if h >= 90:
             for x, y in ext[:-1:max(1, len(ext) // 4)][:4]: BEACONS.append((x, y, top, zone))
@@ -497,6 +504,25 @@ def export():
     json.dump(manifest, open(GLB / "manifest.raw.json", "w"), indent=1)
     L = to_site(np.array(LAMPS)); json.dump([[round(float(a), 1) for a in p] for p in L], open(GLB.parent / "lamps.json", "w"))
 
+def occlusion_cull(out):
+    """Drop triangles no intro camera position can see (occlusion.py). Screen_* panels stay."""
+    import occlusion as OC
+    cfg = CFG["web_chunk"]
+    items = [(name, node, mat, b) for name, nodes in out.items() for node, mats in nodes.items() for mat, b in mats.items()]
+    data = [b.cat() + (b.tags(),) for *_, b in items]
+    vis = OC.visible_triangles([(d[0], d[4]) for d in data], OC.camera_samples(cfg), SOLIDS, cfg)
+    for (name, node, mat, b), (P, N, UV, C, I, Tg), v in zip(items, data, vis):
+        if node.startswith("Screen_"): continue
+        keep = OC.grow_ring(P, I, v)
+        if (Tg >= 0).any(): keep |= OC.grow_walls(Tg, I, v)
+        T = I.reshape(-1, 3)[keep]; before = len(I) // 3
+        print(f"  cull {name}/{node}/{mat}: {len(T)} / {before} tris kept")
+        if not len(T): del out[name][node][mat]; continue
+        used = np.unique(T); remap = np.full(len(P), -1, np.int64); remap[used] = np.arange(len(used))
+        nb = Buf(); nb.add(P[used], N[used], UV[used], C[used], remap[T].ravel(), Tg[used]); out[name][node][mat] = nb
+    for name in out:
+        for node in [n for n, m in out[name].items() if not m]: del out[name][node]
+
 WHOLE = ("Buildings", "Signs", "Beacons", "Screen_")          # already filtered per building
 def export_chunk():
     """crossing.glb (inner detail) + crossing_far.glb (outer detail in view), cropped to the camera area."""
@@ -504,12 +530,13 @@ def export_chunk():
     for (zone, node, mat), buf in sorted(W.bufs.items()):
         if not buf.n: continue
         name = "crossing" if zone == "inner" else "crossing_far"
-        P, N, UV, C, I = buf.cat(); P2 = to_site(P); N2 = to_site_dir(N)
+        P, N, UV, C, I = buf.cat(); P2 = to_site(P); N2 = to_site_dir(N); Tg = buf.tags()
         if not node.startswith(WHOLE):
             used, I = CH.crop_tris(P2, I)
             if used is None: continue
-            P2, N2, UV, C = P2[used], N2[used], UV[used], C[used]
-        out.setdefault(name, {}).setdefault(node, {}).setdefault(mat, Buf()).add(P2, N2, UV, C, I)
+            P2, N2, UV, C, Tg = P2[used], N2[used], UV[used], C[used], Tg[used]
+        out.setdefault(name, {}).setdefault(node, {}).setdefault(mat, Buf()).add(P2, N2, UV, C, I, Tg)
+    if CFG["web_chunk"].get("occlusion"): occlusion_cull(out)
     man = {"tiles": []}
     for name, nodes in sorted(out.items()):
         tris = 0; lo = np.full(3, 1e9); hi = np.full(3, -1e9); out_nodes = []; mats = {}
