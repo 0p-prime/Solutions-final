@@ -1,46 +1,47 @@
 import type { Metadata } from "next";
 import { getFaq, getSite } from "@/lib/data";
 import { PageMain } from "@/components/layout/PageMain";
-import { SectionHeader } from "@/components/ui";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { FaqAccordion } from "@/components/sections/faq/FaqAccordion";
+import { ContactBlock } from "@/components/sections/faq/ContactBlock";
+import { VenueBlock } from "@/components/sections/faq/VenueBlock";
 
 export const metadata: Metadata = {
-  title: "FAQ",
-  description: "Answers, contact details and the venue for Solutions 2K27.",
+  title: "FAQ and contact",
+  description:
+    "Answers to common questions about Solutions 2K27, how to contact the team, and how to reach the venue at AIT Pune.",
 };
 
 export default function FaqPage() {
   const items = getFaq();
-  const { contact } = getSite();
+  const { contact, socials, venue } = getSite();
   return (
     <PageMain>
       <SectionHeader as="h1" label="Questions" title="FAQ" kanji="問">
-        Placeholder layout. Final answers, contact and the venue map are still to come.
+        <p>
+          Answers to the questions participants ask most. If yours is not here, contact
+          the team using the details on this page.
+        </p>
       </SectionHeader>
 
-      <div className="mt-section-sm divide-y divide-ink-700 border-y border-ink-700">
-        {items.map((q) => (
-          <details key={q.id} className="group py-1">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-h3 font-bold marker:hidden [&::-webkit-details-marker]:hidden">
-              {q.question}
-              <span
-                aria-hidden="true"
-                className="text-blood-500 transition-transform group-open:rotate-45 motion-reduce:transition-none"
-              >
-                +
-              </span>
-            </summary>
-            <p className="pb-4 text-ash-400">{q.answer}</p>
-          </details>
-        ))}
+      <div className="mt-14 grid gap-12 md:mt-20 lg:grid-cols-12 lg:gap-10">
+        <section aria-labelledby="questions" className="lg:col-span-8">
+          <h2 id="questions" className="sr-only">
+            Frequently asked questions
+          </h2>
+          <FaqAccordion items={items} />
+        </section>
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-28">
+            <ContactBlock contact={contact} socials={socials} />
+          </div>
+        </div>
       </div>
 
-      {contact.address && (
-        <section aria-labelledby="venue" className="mt-section-sm">
-          <h2 id="venue" className="label text-gold-400">
-            Venue
-          </h2>
-          <p className="mt-3">{contact.address}</p>
-        </section>
+      {venue && (
+        <div className="mt-section-sm md:mt-section-md">
+          <VenueBlock venue={venue} />
+        </div>
       )}
     </PageMain>
   );
