@@ -26,7 +26,12 @@ const CORNERS = [
 ] as const;
 
 /** Corner brackets that draw in when the frame scrolls into view. */
-export function HudFrame({ children, label, className = "", tone = "cyan" }: HudFrameProps) {
+export function HudFrame({
+  children,
+  label,
+  className = "",
+  tone = "cyan",
+}: HudFrameProps) {
   const ref = useInView<HTMLDivElement>(0.25);
   return (
     <div ref={ref} className={`relative p-5 md:p-7 ${className}`}>
@@ -38,9 +43,7 @@ export function HudFrame({ children, label, className = "", tone = "cyan" }: Hud
         />
       ))}
       {label && (
-        <span
-          className={`label absolute -top-2.5 left-6 bg-ink-950 px-2 ${TONE[tone]}`}
-        >
+        <span className={`absolute -top-2.5 left-6 bg-ink-950 px-2 label ${TONE[tone]}`}>
           {label}
         </span>
       )}

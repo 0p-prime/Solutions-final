@@ -263,3 +263,16 @@ export const getSponsors = () => sponsorsFile;
 export const getTeam = () => teamFile;
 export const getGallery = () => galleryFile.items;
 export const getFaq = () => faqFile.items;
+
+/* ---------- helpers ---------- */
+
+/** "15,000" style (Indian digit grouping) prefixed with the rupee sign. */
+export const formatPrizeINR = (amount: number): string =>
+  `₹${new Intl.NumberFormat("en-IN").format(amount)}`;
+
+/** Events sorted by rank within a suit (A high, 2 low), for grouped lists. */
+const RANK_ORDER = rankSchema.options;
+export const getEventsBySuitSorted = (suit: Suit): EventItem[] =>
+  getEventsBySuit(suit)
+    .slice()
+    .sort((a, b) => RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank));

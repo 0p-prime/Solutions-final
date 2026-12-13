@@ -3,7 +3,14 @@ import type { Suit } from "@/lib/data";
 /** Static class lookups: Tailwind needs full class names, so no string building. */
 export const SUIT_META: Record<
   Suit,
-  { glyph: string; label: string; text: string; border: string; borderSoft: string; stance: string }
+  {
+    glyph: string;
+    label: string;
+    text: string;
+    border: string;
+    borderSoft: string;
+    stance: string;
+  }
 > = {
   spades: {
     glyph: "♠",

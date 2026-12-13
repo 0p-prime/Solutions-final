@@ -40,7 +40,9 @@ const SIZES: Record<ButtonSize, string> = {
 };
 
 function isExternal(href: string): boolean {
-  return /^(https?:)?\/\//.test(href) || href.startsWith("mailto:") || href.startsWith("tel:");
+  return (
+    /^(https?:)?\/\//.test(href) || href.startsWith("mailto:") || href.startsWith("tel:")
+  );
 }
 
 /**

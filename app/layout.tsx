@@ -10,6 +10,9 @@ import { QualityProvider } from "@/lib/quality-provider";
 import { SmoothScroll } from "@/lib/smooth-scroll";
 import { SoundProvider } from "@/lib/sound";
 import { QualityOverlay } from "@/components/layout/QualityOverlay";
+import { Footer } from "@/components/layout/Footer";
+import { Nav } from "@/components/layout/Nav";
+import { NAV_LINKS } from "@/components/layout/nav-links";
 import { getSite } from "@/lib/data";
 import "./globals.css";
 
@@ -65,10 +68,32 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       className={`${shippori.variable} ${inter.variable} ${jetbrains.variable} ${notoSerifJp.variable}`}
     >
+      <head>
+        {/* No-JS: scroll-reveal states must never hide content. */}
+        <noscript>
+          <style>{`[data-ink]{-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important}.rise{opacity:1!important;transform:none!important}.kanji-mark{opacity:.06!important}.brush-path{stroke-dashoffset:0!important}.hud-corner::before,.hud-corner::after{transform:none!important}`}</style>
+        </noscript>
+      </head>
       <body className="min-h-dvh">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10000] focus:bg-paper-50 focus:px-4 focus:py-3 focus:text-ink-950"
+        >
+          Skip to content
+        </a>
         <QualityProvider>
           <SoundProvider>
-            <SmoothScroll>{children}</SmoothScroll>
+            <SmoothScroll>
+              <Nav
+                links={NAV_LINKS}
+                registerUrl={site.unstopFestUrl}
+                homeLabel={`${site.name} ${site.edition} home`}
+              />
+              <div id="main-content" tabIndex={-1} className="outline-none">
+                {children}
+              </div>
+              <Footer />
+            </SmoothScroll>
           </SoundProvider>
           <QualityOverlay />
         </QualityProvider>

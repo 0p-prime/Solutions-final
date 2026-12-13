@@ -22,7 +22,7 @@ export function Tag({ kind = "neutral", children, className = "" }: TagProps) {
   const k = KIND[kind];
   return (
     <span
-      className={`label inline-flex min-h-6 items-center gap-1.5 rounded-xs border bg-ink-900 px-2 py-1 whitespace-nowrap ${k.chip} ${className}`}
+      className={`inline-flex min-h-6 items-center gap-1.5 rounded-xs border bg-ink-900 px-2 py-1 label whitespace-nowrap ${k.chip} ${className}`}
     >
       {k.dot && <span aria-hidden="true" className={`size-1.5 rounded-full ${k.dot}`} />}
       {children}

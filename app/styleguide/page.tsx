@@ -1,6 +1,19 @@
 import type { Metadata } from "next";
 import { getSuits } from "@/lib/data";
 import { EaseDemo } from "./EaseDemo";
+import {
+  Button,
+  HudFrame,
+  InkReveal,
+  PlayingCard,
+  Seal,
+  SectionHeader,
+  SoundToggle,
+  SuitIcon,
+  Tag,
+  VisaTimer,
+  SUIT_ORDER,
+} from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Styleguide",
@@ -307,6 +320,150 @@ export default function StyleguidePage() {
 
       <Section id="motion" label="06 · Motion" title="Eases">
         <EaseDemo />
+      </Section>
+
+      <Section id="components" label="07 · Components" title="UI components">
+        <p className="mb-10 max-w-2xl text-ash-400">
+          Hover, press and Tab to see live states. Forced-state rows show focus-visible
+          and disabled. Turn on reduced motion in your OS to check the fallbacks.
+        </p>
+
+        <div className="space-y-14">
+          <div>
+            <p className="mb-4 label text-ash-400">Button · primary, secondary, ghost</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Button arrow>Enter the game</Button>
+              <Button variant="secondary">See the games</Button>
+              <Button variant="ghost">Skip intro</Button>
+              <Button size="lg" arrow>
+                Enter the game
+              </Button>
+              <Button href="/events" variant="secondary">
+                Internal link (anchor)
+              </Button>
+              <Button href="https://unstop.com" variant="ghost">
+                External (new tab)
+              </Button>
+            </div>
+            <p className="mt-8 mb-4 label text-ash-400">
+              Forced focus-visible · disabled
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Button className="force-focus">Primary focus</Button>
+              <Button variant="secondary" className="force-focus">
+                Secondary focus
+              </Button>
+              <Button variant="ghost" className="force-focus">
+                Ghost focus
+              </Button>
+              <Button disabled>Primary disabled</Button>
+              <Button variant="secondary" disabled>
+                Secondary disabled
+              </Button>
+              <Button variant="ghost" disabled>
+                Ghost disabled
+              </Button>
+            </div>
+          </div>
+
+          <div>
+            <p className="mb-4 label text-ash-400">SuitIcon · seal · sound toggle</p>
+            <div className="flex flex-wrap items-center gap-8">
+              {SUIT_ORDER.map((suit) => (
+                <span key={suit} className="flex items-end gap-3">
+                  <SuitIcon suit={suit} size="2rem" title={suit} />
+                  <SuitIcon suit={suit} size="4rem" title={suit} />
+                </span>
+              ))}
+              <Seal size="4rem" title="Solutions seal" />
+              <SoundToggle />
+              <SoundToggle className="force-focus" />
+            </div>
+          </div>
+
+          <div>
+            <p className="mb-4 label text-ash-400">
+              PlayingCard · hover to tilt, click or Enter to flip (last one starts
+              face-down)
+            </p>
+            <ul className="grid grid-cols-2 gap-5 md:grid-cols-5">
+              <li>
+                <PlayingCard rank="K" suit="spades" name="Robo Sumo" />
+              </li>
+              <li>
+                <PlayingCard rank="Q" suit="hearts" name="Esports Arena" />
+              </li>
+              <li>
+                <PlayingCard rank="A" suit="diamonds" name="Code Duel" />
+              </li>
+              <li>
+                <PlayingCard rank="10" suit="clubs" name="Startup Pitch" />
+              </li>
+              <li>
+                <PlayingCard rank="K" suit="spades" name="Robo Sumo" defaultFlipped />
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p className="mb-4 label text-ash-400">
+              VisaTimer · with a target, then dates not set
+            </p>
+            <div className="flex flex-wrap items-start gap-10">
+              <VisaTimer target="2027-04-01T09:00:00+05:30" />
+              <VisaTimer target={null} />
+            </div>
+          </div>
+
+          <div>
+            <p className="mb-4 label text-ash-400">Tag</p>
+            <div className="flex flex-wrap gap-3">
+              <Tag kind="online">Online</Tag>
+              <Tag kind="offline">Offline</Tag>
+              <Tag kind="hybrid">Hybrid</Tag>
+              <Tag kind="team">Team: 2-4</Tag>
+              <Tag kind="prize">₹15,000</Tag>
+              <Tag>Neutral</Tag>
+            </div>
+          </div>
+
+          <div>
+            <p className="mb-4 label text-ash-400">
+              HudFrame · brackets draw in on reveal
+            </p>
+            <div className="grid gap-6 md:grid-cols-3">
+              <HudFrame label="Sector 07 · Shibuya">
+                <p className="text-ash-400">Cyan HUD brackets with a mono label.</p>
+              </HudFrame>
+              <HudFrame tone="paper">
+                <p className="text-ash-400">Paper tone for busy backgrounds.</p>
+              </HudFrame>
+              <HudFrame tone="blood">
+                <p className="text-ash-400">Blood tone for warnings.</p>
+              </HudFrame>
+            </div>
+          </div>
+
+          <div>
+            <p className="mb-4 label text-ash-400">
+              InkReveal · ink-mask wipe (reduced motion: fade)
+            </p>
+            <InkReveal className="border border-ink-700 bg-ink-900 p-8">
+              <p className="font-display text-h2 font-bold">Stillness, then strike.</p>
+              <p className="mt-2 text-ash-400">
+                This block wipes in from the left with a soft diagonal ink edge.
+              </p>
+            </InkReveal>
+          </div>
+
+          <div>
+            <p className="mb-4 label text-ash-400">SectionHeader</p>
+            <SectionHeader label="01 · The games" title="Choose your game." kanji="札">
+              Kanji watermark, mono label, display title and a brush underline that draws
+              in.
+            </SectionHeader>
+          </div>
+        </div>
       </Section>
     </main>
   );

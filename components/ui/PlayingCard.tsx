@@ -145,7 +145,7 @@ export function PlayingCard({
         onPointerLeave={onLeave}
         aria-pressed={flipped}
         aria-label={`${name}, ${rank} of ${meta.label}. ${flipped ? "Showing the back" : "Showing the front"}. Press to flip.`}
-        className="relative block size-full cursor-pointer rounded-card transform-3d transition-transform duration-150 ease-out active:scale-[0.98] motion-reduce:transition-none"
+        className="relative block size-full cursor-pointer rounded-card transition-transform duration-150 ease-out transform-3d active:scale-[0.98] motion-reduce:transition-none"
         style={
           {
             transform: "rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))",
@@ -153,7 +153,7 @@ export function PlayingCard({
         }
       >
         <span
-          className="absolute inset-0 block transform-3d transition-transform duration-[650ms] ease-(--ease-settle) motion-reduce:transition-none"
+          className="absolute inset-0 block transition-transform duration-[650ms] ease-(--ease-settle) transform-3d motion-reduce:transition-none"
           style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
         >
           {/* Front */}
@@ -168,7 +168,9 @@ export function PlayingCard({
             <Corner rank={rank} suit={suit} flip />
             <span className="absolute inset-x-[16%] top-[27%] flex flex-col items-center text-center">
               <SuitIcon suit={suit} size="34cqw" />
-              <span className="label mt-[6cqw] text-[3.4cqw] text-neon-cyan">{label}</span>
+              <span className="mt-[6cqw] label text-[3.4cqw] text-neon-cyan">
+                {label}
+              </span>
               <span className="mt-[2cqw] font-display text-[8.4cqw] leading-[1.1] font-bold text-paper-100">
                 {name}
               </span>

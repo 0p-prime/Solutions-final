@@ -28,14 +28,14 @@ function Unit({ value, name }: { value: number | null; name: string }) {
     <div className="flex flex-col items-center">
       <span
         aria-hidden="true"
-        className="inline-flex min-w-[2ch] justify-center font-mono text-[clamp(1.75rem,1rem+3.5vw,3.5rem)] leading-none font-medium tabular-nums text-paper-100"
+        className="inline-flex min-w-[2ch] justify-center font-mono text-[clamp(1.75rem,1rem+3.5vw,3.5rem)] leading-none font-medium text-paper-100 tabular-nums"
       >
         {/* key change remounts the span, replaying the flip */}
         <span key={text} className="digit-flip">
           {text}
         </span>
       </span>
-      <span aria-hidden="true" className="label mt-2 text-ash-400">
+      <span aria-hidden="true" className="mt-2 label text-ash-400">
         {name}
       </span>
     </div>
