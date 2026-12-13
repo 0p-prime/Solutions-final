@@ -76,3 +76,11 @@ katana and samurai. It overrides the stylised low-poly decision above.
 | Pace | The human asked for **Stages 2 through 6 back to back**, without stopping for review between stages. Each stage still passes its quality gate before the next starts; one review at the end. Stage 7 (launch) is not included | 07 |
 | Missing club content | Built on the marked placeholders in `data/` (dev-only `PlaceholderBadge`); nothing invented as fact | 09 |
 | Schema additions | Event `faq`; site `venue`; sponsors `becomeSponsor`; team `domain`, `suit`, `rank` and group `head`; gallery `width`, `height`, `caption` (all optional, defaults in `lib/data.ts`) | 06 |
+| Card → event transition | Built with the **clone path** from `docs/reference/video-3` (fixed clone of the card face flies onto `[data-event-hero]` over an ink backdrop), not the View Transitions API: works in every browser and does not fight the GAME START entrance. Only from `/events`; other routes use the slash cut | 04 |
+| Route transition | Global capture-phase link handler (`components/layout/SlashTransition.tsx`): blade line, ink halves close (300 ms), route swaps, halves split (350 ms); skipped for reduced motion, external/new-tab/hash links | 04 |
+| Seal | Redesigned: a spade sliced by one blade stroke, upper half slipping along the cut (the old circle-and-bar read as a "prohibited" sign). Same drawing for the favicon set | 02 |
+| Sound | All sounds original, synthesised by `scripts/audio/make_sounds.py`. Howler loads only after the visitor turns sound on; one delegated UI tick for links/buttons | 04 |
+| About copy | `site.json` `about` added with **placeholder** copy about the Technical Board (club to confirm) | 03, 09 |
+| Display font | Shippori Mincho B1 is **not preloaded**: next/font preloaded all 124 unicode-range slices (~6 MB per page); now only the Latin slices in use are fetched | 05 |
+| Medium tier samurai | `samurai_v2_med.glb` (2048² textures) for Medium; variant chosen from the tier the canvas started on | 05 |
+| Site URL | No domain yet (Q10): `NEXT_PUBLIC_SITE_URL`, else Vercel's production URL, else localhost, for metadataBase / sitemap / robots / OG | 06 |
