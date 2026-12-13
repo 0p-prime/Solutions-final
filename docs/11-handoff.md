@@ -9,7 +9,7 @@ Start here in a new session. Read `CLAUDE.md`, then this file, then `docs/10-dec
 | Stage 0: foundations | Done. Next.js 16 (App Router, static export), Tailwind v4 tokens, fonts, `lib/gsap.ts`, `lib/motion.ts`, Lenis, quality tiers + dev overlay, zod data loaders, `/styleguide` |
 | Stage 1: design system + shell | Done. `components/ui/*`, Nav (transparent over hero, mobile slash menu), Footer, all routes incl. 23 event pages, GAME OVER 404, `/credits` |
 | Home scroll landing (pulled forward) | Built in `app/page.tsx`, `components/sections/home/*`, `components/three/*`, `lib/intro/*`. Loader → fog → crane down over the crossing (moon, airship) → card → standoff → draw → slash → title → 4 suit chapters → visa strip/CTA. Lite (2.5D plates) and Static tiers. City = realistic web chunk; katana, samurai, card, airship still the first, stylised models |
-| Realistic models | City **wired in as a small web chunk** (session 2, see below); katana_v2 and samurai_v2 built, not yet wired in |
+| Realistic models | City (web chunk), `katana_v2` and `samurai_v2` **wired in** (session 2, see below); card and airship still stylised |
 | Stages 2–7 | Not started (Stage 2 content pages are only placeholders) |
 
 Checks at hand-off: `npm run lint`, `npm run typecheck`, `npm run build` pass.
@@ -25,14 +25,16 @@ Checks at hand-off: `npm run lint`, `npm run typecheck`, `npm run build` pass.
 
 **Session 2:** the site now loads the city **web chunk** `public/models/city/crossing.glb` (3.28 MB, 154k tris) + streamed `crossing_far.glb` (0.45 MB) + outer atlas: 4.3 MB in all, cut to what the new close-in camera path sees (`build_city.py --chunk`, `export_web.py --chunk`; rules in `docs/reference/asset-contract.md`). The full city stays in the repo, unused by the site. Checked at 1440×900 and 390×844 on the laptop GPU (Radeon 780M): about 55–60 fps once loaded, no visible chunk edges.
 
-Old stylised files still loaded: `katana.glb`, `samurai.glb`, `airship.glb`, `card.glb`. `city.glb` is no longer loaded (kept).
+Also session 2: the hero katana is `katana_v2`; its `Draw` clip is scrubbed by scroll (rest pose is sheathed), then the empty sheath drops away; it sits a little further from the camera (`INTRO_DEPTH` −4.2, was −3.4) to fix the oversized draw. The samurai is `samurai_v2`: LOD by camera distance (< 14 m LOD0, < 40 m LOD1, else LOD2), `Idle_Wind` → `Standoff` → `Draw` blended by scroll, and its own `katana_v2` on `KatanaAttach` (shifted so the sheathed tsuba sits on the attach, `Draw` scrubbed in step). `lib/intro/env.ts` gives materials their own env strength (three.js ignores `envMapIntensity` under `scene.environment`): katana steel 1.6, samurai armour 1.0, city 0.3. `Asset` clones with SkeletonUtils and passes the clips.
+
+Old stylised files still loaded: `airship.glb`, `card.glb`. `city.glb`, `katana.glb`, `samurai.glb` are no longer loaded (kept).
 `airship.glb` and `card.glb` have no realistic versions yet.
 
 Latest review renders (scratchpad, may be cleared): `city_real/sheet_v2.png`, `samurai_real_v2/sheet.png`, `katana_hero_v2/sheet.png`, `katana_v2/compare_drawn.png`.
 
 ## Next steps (suggested order)
 
-1. **Integrate the realistic models into the landing** (`lib/intro/assets.ts` manifest): ~~city tiles with streaming~~ (done as the web chunk; the camera path was re-tuned with it), `katana_v2` with its `Draw` clip, `samurai_v2` with LODs + clips and the katana on `KatanaAttach`; add an environment map; re-tune camera path for the real layout (camera NNW of the crossing looking SSE), lights, fog and post. Keep ≤ 15 MB high tier, 60 fps.
+1. **Integrate the realistic models into the landing** (`lib/intro/assets.ts` manifest): ~~city tiles with streaming~~ (done as the web chunk; the camera path was re-tuned with it), ~~`katana_v2` with its `Draw` clip, `samurai_v2` with LODs + clips and the katana on `KatanaAttach`; add an environment map~~ (done; samurai armour textures are 4096² and heavy for GPU memory, consider 2048² for the medium tier); re-tune camera path for the real layout (camera NNW of the crossing looking SSE), lights, fog and post. Keep ≤ 15 MB high tier, 60 fps.
 2. Landing fixes found in review: the drawn katana is oversized at the draw beat; the card looks square instead of 2.5:3.5 (`card.glb` has no UVs, projected in code); Lite tier GSAP "target not found" warnings; first-load JS 262 KB vs 250 KB budget.
 3. Realistic airship and card (Blender), or restyle them to match.
 4. Seal/logo: the current mark reads like a "prohibited" sign; design a proper hanko seal (Stage 6 favicon/seal set).

@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { ASSETS, OUTER_ATLAS } from "@/lib/intro/assets";
+import { setEnvStrength } from "@/lib/intro/env";
 import { worldUniforms } from "@/lib/intro/world";
 import { Asset } from "./Asset";
 
@@ -41,7 +42,7 @@ function collect(root: THREE.Object3D, into: Glow[]): void {
       if (seen.has(m)) continue;
       seen.add(m);
       const std = m as THREE.MeshStandardMaterial;
-      if ("envMapIntensity" in std) std.envMapIntensity = CITY_ENV;
+      setEnvStrength(m, CITY_ENV);
       const g = GLOWS.find((x) => x.re.test(m.name));
       if (!g) continue;
       const seed = Math.random();

@@ -4,6 +4,7 @@
 import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { setEnvTexture } from "@/lib/intro/env";
 
 /** Tiny studio-style environment (red, gold and cyan soft boxes) for steel and lacquer reflections. */
 export function Env({ intensity = 0.8 }: { intensity?: number }) {
@@ -40,8 +41,10 @@ export function Env({ intensity = 0.8 }: { intensity?: number }) {
     const rt = pmrem.fromScene(env, 0.03);
     scene.environment = rt.texture;
     scene.environmentIntensity = intensity;
+    setEnvTexture(rt.texture);
     return () => {
       scene.environment = null;
+      setEnvTexture(null);
       rt.dispose();
       pmrem.dispose();
       env.traverse((o) => {

@@ -15,10 +15,12 @@ export interface AssetEntry {
 }
 
 export const ASSETS: Record<AssetKey, AssetEntry> = {
-  katana: { url: "/models/katana.glb", real: true },
+  /** Realistic katana: rest pose is sheathed, clip `Draw` pulls the blade (tsuba ends at the origin). */
+  katana: { url: "/models/katana_v2.glb", real: true },
   card: { url: "/models/card.glb", real: true },
   airship: { url: "/models/airship.glb", real: true },
-  samurai: { url: "/models/samurai.glb", real: true },
+  /** Realistic samurai: LOD0-2 skinned meshes, clips Idle_Wind / Standoff / Draw, node KatanaAttach. */
+  samurai: { url: "/models/samurai_v2.glb", real: true },
   /** Web chunk of the real Shibuya: only what the intro camera sees (world/scripts/chunk.py). */
   city: { url: "/models/city/crossing.glb", real: true },
   /** Outer-detail skyline in view; streamed after the crossing, textured from the outer atlas. */

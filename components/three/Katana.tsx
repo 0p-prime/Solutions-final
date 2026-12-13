@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { setEnvStrength } from "@/lib/intro/env";
 import { frame } from "@/lib/intro/frame";
 import {
   CUT_ANGLE,
@@ -39,6 +40,18 @@ const CHAPTER_POSES: Pose[] = [
   { x: 0.5, y: 0.0, z: -1.0, a: 94, roll: 0.9, scale: 1 },
   { x: -0.52, y: -0.05, z: -1.45, a: -80, roll: 0.2, scale: 1 },
 ];
+
+/** Reflection strength per katana material: the mirror blade needs the studio env map. */
+const KATANA_ENV: Record<string, number> = {
+  KatanaSteel: 1.6,
+  KatanaEdge: 1.4,
+  KatanaGold: 1.2,
+  KatanaIron: 0.8,
+  KatanaLacquer: 1.1,
+};
+
+/** Intro: the camera-space katana sits this far in front of the camera (smaller = bigger on screen). */
+const INTRO_DEPTH = -4.2;
 
 const gleamUniforms = { uGleam: { value: -1 }, uGleamAmt: { value: 0 } };
 
@@ -96,29 +109,51 @@ function makeFlareTexture(): THREE.CanvasTexture {
 /**
  * The hero katana. It lives in camera space (a rig that copies the camera each frame), so it
  * stays on screen through the intro and all four suit chapters, changing pose per chapter.
- * Intro: slides in sheathed, sheath slides off, gold gleam runs the blade, one strike.
+ * Intro: slides in sheathed, the `Draw` clip (scrubbed by scroll) pulls the blade, the sheath
+ * drops away, gold gleam runs the blade, one strike. Group origin = tsuba of the drawn sword.
  */
 export function Katana() {
   const rig = useRef<THREE.Group>(null);
   const sword = useRef<THREE.Group>(null);
   const sheath = useRef<THREE.Object3D | null>(null);
+  const sheathRest = useMemo(() => new THREE.Vector3(), []);
   const bladeNode = useRef<THREE.Object3D | null>(null);
+  const draw = useRef<{ mixer: THREE.AnimationMixer; action: THREE.AnimationAction } | null>(
+    null,
+  );
   const flare = useRef<THREE.Sprite>(null);
   const flareTex = useMemo(() => makeFlareTexture(), []);
   const tmp = useMemo(() => new THREE.Vector3(), []);
 
-  const onReady = useCallback((root: THREE.Object3D) => {
-    sheath.current = root.getObjectByName("Sheath") ?? null;
-    bladeNode.current = root.getObjectByName("Blade") ?? null;
-    root.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
-      (Array.isArray(m.material) ? m.material : [m.material]).forEach((mat) => {
-        if (mat.name === "KatanaSteel" || mat.name === "KatanaEdge")
-          addGleam(mat as THREE.MeshStandardMaterial);
+  const onReady = useCallback(
+    (root: THREE.Object3D, clips: THREE.AnimationClip[]) => {
+      sheath.current = root.getObjectByName("Sheath") ?? null;
+      if (sheath.current) sheathRest.copy(sheath.current.position);
+      bladeNode.current = root.getObjectByName("Blade") ?? null;
+      const clip = clips.find((c) => c.name === "Draw");
+      if (clip) {
+        const mixer = new THREE.AnimationMixer(root);
+        const action = mixer.clipAction(clip);
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = true;
+        action.play();
+        action.paused = true;
+        draw.current = { mixer, action };
+      }
+      root.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        m.frustumCulled = false;
+        (Array.isArray(m.material) ? m.material : [m.material]).forEach((mat) => {
+          if (mat.name === "KatanaSteel" || mat.name === "KatanaEdge")
+            addGleam(mat as THREE.MeshStandardMaterial);
+          const k = KATANA_ENV[mat.name];
+          if (k !== undefined) setEnvStrength(mat, k);
+        });
       });
-    });
-  }, []);
+    },
+    [sheathRest],
+  );
 
   useFrame(({ camera, pointer }) => {
     const r = rig.current;
@@ -145,13 +180,14 @@ export function Katana() {
     let roll = 0;
     let scale = 1;
     let sheathOff = 0;
+    let drawT = 1;
     let gleam = -1;
     let gleamAmt = 0;
 
     if (p < 0.78 && x <= 0) {
       // ---- intro ----
       const d = new THREE.Vector2(Math.cos(CUT_ANGLE), Math.sin(CUT_ANGLE));
-      pz = -3.4;
+      pz = INTRO_DEPTH;
       const halfH = -pz * tanH;
       let tip = TIP_START;
       const enter = easeInOut(seg(p, 0.55, 0.605));
@@ -161,9 +197,8 @@ export function Katana() {
       tip -= 0.09 * smoothSeg(p, 0.655, 0.678) * (1 - seg(p, 0.678, 0.68));
       const strike = blade(seg(p, 0.68, 0.715));
       if (p >= 0.68) tip = lerp(TIP_START - 0.09, TIP_END, strike);
-      sheathOff =
-        BLADE_LEN * 1.35 * easeInOut(seg(p, 0.605, 0.665)) +
-        2.2 * smoothSeg(p, 0.665, 0.69);
+      drawT = easeInOut(seg(p, 0.605, 0.665));
+      sheathOff = 2.2 * smoothSeg(p, 0.665, 0.69);
       gleam = seg(p, 0.6, 0.675);
       gleamAmt = smoothSeg(p, 0.6, 0.615) * (1 - smoothSeg(p, 0.68, 0.7));
       const tsuba = tip - BLADE_LEN / halfH;
@@ -221,8 +256,14 @@ export function Katana() {
     s.position.set(px - tmp.x, py - tmp.y + idle, pz);
     s.scale.setScalar(scale);
 
+    const d = draw.current;
+    if (d) {
+      d.action.time = drawT * d.action.getClip().duration;
+      d.mixer.update(0);
+    }
     if (sheath.current) {
-      sheath.current.position.y = 0.03 + sheathOff;
+      // once drawn, the empty sheath drops away down the blade line
+      sheath.current.position.set(sheathRest.x, sheathRest.y - sheathOff, sheathRest.z);
       sheath.current.visible = sheathOff < 3.5;
     }
     gleamUniforms.uGleam.value = gleam;
