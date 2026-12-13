@@ -325,7 +325,7 @@ def render_to(path):
     print("RENDERED", path)
 
 
-def review_sheet(name, loc, target, lens=50, objs=None, w=1280, h=720, floor=False, key_energy=800):
+def review_sheet(name, loc, target, lens=50, objs=None, w=1280, h=720, floor=False, key_energy=800, light_scale=1.0):
     """3/4 beauty shot on a dark background into the scratchpad folder."""
     sc = setup_render(w, h, 48)
     set_world("#1b2233", strength=1.0)
@@ -334,7 +334,9 @@ def review_sheet(name, loc, target, lens=50, objs=None, w=1280, h=720, floor=Fal
             bpy.data.objects.remove(o)
     add_camera(loc, target, lens)
     t = Vector(target)
-    add_light("AREA", (t.x + 3, t.y + 4, t.z + 5), "#fff4e8", key_energy, 4, target)
-    add_light("AREA", (t.x - 5, t.y + 2, t.z - 3), "#ff3a2a", key_energy * 0.8, 3, target)
-    add_light("AREA", (t.x - 4, t.y + 1, t.z + 4), "#6a8cff", key_energy * 0.35, 4, target)
+    k = light_scale
+    e = key_energy * k * k
+    add_light("AREA", (t.x + 3 * k, t.y + 4 * k, t.z + 5 * k), "#fff4e8", e, 4 * k, target)
+    add_light("AREA", (t.x - 5 * k, t.y + 2 * k, t.z - 3 * k), "#ff3a2a", e * 0.8, 3 * k, target)
+    add_light("AREA", (t.x - 4 * k, t.y + 1 * k, t.z + 4 * k), "#6a8cff", e * 0.35, 4 * k, target)
     render_to(os.path.join(SCRATCH, name + ".png"))
