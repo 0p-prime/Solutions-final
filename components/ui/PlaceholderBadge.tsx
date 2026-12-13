@@ -6,10 +6,10 @@ export function PlaceholderBadge({ className = "" }: { className?: string }) {
   if (process.env.NODE_ENV === "production") return null;
   return (
     <span
-      className={`inline-flex items-center border border-dashed border-gold-400/60 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.12em] text-gold-400 uppercase ${className}`}
+      className={`inline-flex items-center rounded-full bg-gold-400/12 px-2 py-0.5 text-[11px] font-medium text-gold-400 ${className}`}
       title="Placeholder: not confirmed by the club (docs/09)"
     >
-      placeholder
+      Placeholder
     </span>
   );
 }
