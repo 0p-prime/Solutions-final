@@ -1,6 +1,7 @@
 """Stage 8: optimise data/glb/*.glb with gltf-transform into public/models/city/, write manifest.json. Run after build_city.py.
---chunk: optimise only the web chunk (crossing.glb + crossing_far.glb from build_city.py --chunk) and write crossing.json;
-the full city files and manifest.json are left as they are."""
+--chunk: pack only the web chunk (crossing.glb + crossing_far.glb from build_city.py --chunk) and write crossing.json;
+the full city files and manifest.json are left as they are. The chunk is packed by scripts/models/pack_glb.mjs (meshopt +
+quantization, the WebP maps are already chosen per texture by webtex.py), so it needs no gltf-transform download."""
 import json, subprocess, shutil, os, sys
 from PIL import Image
 from common import *
@@ -13,9 +14,11 @@ def opt(src, dst):
     subprocess.check_call([npx, "--yes", "@gltf-transform/cli", "optimize", str(src), str(dst), "--compress", "meshopt", "--texture-compress", "webp",
                            "--texture-size", "4096", "--join", "false", "--palette", "false", "--instance", "false", "--flatten", "false", "--simplify", "false"],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def pack(src, dst):
+    subprocess.check_call(["node", str(ROOT.parent / "scripts" / "models" / "pack_glb.mjs"), str(src), str(dst)], cwd=str(ROOT.parent))
 if CHUNK:
     for t in raw["tiles"]:
-        dst = OUT / t["file"]; opt(GLB / t["file"], dst); t["bytes"] = dst.stat().st_size; total += t["bytes"]
+        dst = OUT / t["file"]; pack(GLB / t["file"], dst); t["bytes"] = dst.stat().st_size; total += t["bytes"]
         print(t["file"], round(t["bytes"] / 1e6, 2), "MB", t["tris"], "tris")
     raw["outerAtlas"] = {"baseColor": "outer_atlas_base.webp", "emissive": "outer_atlas_emissive.webp", "emissiveIntensity": 1.2,
                          "note": "Assign to OuterFacade in crossing_far.glb (map + emissiveMap, emissive white)."}
