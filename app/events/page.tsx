@@ -45,8 +45,8 @@ export default function EventsPage() {
   return (
     <PageMain>
       <SectionHeader as="h1" title="Choose your game.">
-        {total} games in {groups.length} suits. Pick a card for the details and the link
-        to register.
+        {total} games in {groups.length} suits. The suit says what a game tests and the
+        card says how hard it is: the higher the card, the harder the game.
       </SectionHeader>
 
       {/* useSearchParams needs a Suspense boundary for static export; the server-rendered

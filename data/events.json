@@ -18,22 +18,22 @@
     "spades": {
       "meaning": "Physical: robotics, hardware, circuits",
       "kanji": "力",
-      "stance": "Stone"
+      "rule": "Games of the body: strength, speed and stamina"
     },
     "hearts": {
       "meaning": "Psychological: esports, creative, mind games",
       "kanji": "心",
-      "stance": "Moon"
+      "rule": "Games of the mind: nerve, trust and betrayal"
     },
     "diamonds": {
       "meaning": "Intelligence: coding, data, aptitude",
       "kanji": "智",
-      "stance": "Water"
+      "rule": "Games of wits: logic, calculation and insight"
     },
     "clubs": {
       "meaning": "Teamwork: projects, business, design",
       "kanji": "和",
-      "stance": "Wind"
+      "rule": "Games of balance: win together or not at all"
     }
   },
   "events": [

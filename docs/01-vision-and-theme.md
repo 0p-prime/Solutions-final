@@ -31,11 +31,11 @@ precise movement. That rhythm (stillness, then a strike) is the core of every an
 ## How the theme maps onto the fest
 
 - **Suits = event categories** (proposed in `data/events.json`):
-  - ♠ **Spades, Physical** (力): robotics, hardware, circuits. Stance: *Stone*.
-  - ♥ **Hearts, Psychological** (心): esports, creative, mind games. Stance: *Moon*.
-  - ♦ **Diamonds, Intelligence** (智): coding, data, aptitude. Stance: *Water*.
-  - ♣ **Clubs, Teamwork** (和): projects, business, design. Stance: *Wind*.
-- **Card rank = flagship level** within its suit (K = biggest event of that suit).
+  - ♠ **Spades, Physical** (力): robotics, hardware, circuits. Rule: games of the body.
+  - ♥ **Hearts, Psychological** (心): esports, creative, mind games. Rule: games of the mind (nerve, trust, betrayal).
+  - ♦ **Diamonds, Intelligence** (智): coding, data, aptitude. Rule: games of wits.
+  - ♣ **Clubs, Teamwork** (和): projects, business, design. Rule: games of balance (win together).
+- **Card rank = difficulty**, as in Borderland: the higher the card, the harder the game (K = the suit's toughest, biggest event). The suit rules are worded in our own words (`suits[].rule` in `data/events.json`).
 - **Visa = countdown** to the registration deadline / fest start.
 - **GAME START** = opening an event; **GAME CLEAR** = a successful action (e.g. copied
   link); **GAME OVER** = the 404 page.

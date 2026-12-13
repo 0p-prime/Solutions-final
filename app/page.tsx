@@ -24,7 +24,7 @@ function buildHomeData(): HomeData {
     const [meaning, ...rest] = info.meaning.split(":");
     return {
       suit,
-      stance: info.stance,
+      rule: info.rule,
       kanji: info.kanji,
       meaning: meaning.trim(),
       detail: rest.join(":").trim(),
@@ -59,6 +59,7 @@ function buildHomeData(): HomeData {
           rank: king.rank,
           prize: king.prizeINR === null ? null : formatPrizeINR(king.prizeINR),
           mode: king.mode,
+          kind: suits[suit].meaning.split(":")[0].trim(),
         },
       ];
     }),

@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { forwardRef, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { Button, SuitIcon } from "@/components/ui";
+import { Button, SUIT_META, SuitIcon } from "@/components/ui";
 import { KatanaSvg } from "./NightScene";
 import type { ChapterData } from "./types";
 
@@ -52,19 +52,19 @@ function Chapter({
         <div data-ch="text" className={`w-full md:w-[44%] ${right ? "md:ml-auto" : ""}`}>
           <p className="flex items-center gap-2 text-body text-paper-100/80">
             <SuitIcon suit={chapter.suit} size="1rem" />
-            {chapter.meaning}
+            {SUIT_META[chapter.suit].label}
           </p>
 
           <h2
             id={`chapter-${chapter.suit}`}
             data-ch="title"
-            className="mt-3 font-display text-[clamp(3.25rem,9vw,6.5rem)] leading-[0.95] font-bold tracking-[-0.02em] text-paper-100"
+            className="mt-3 font-display text-[clamp(2.75rem,1.4rem+3.6vw,4.5rem)] leading-[0.95] font-bold tracking-[-0.02em] text-paper-100"
           >
-            {chapter.stance}
+            {chapter.meaning}
           </h2>
 
           <p data-ch="body" className="mt-5 max-w-[30rem] text-lead text-ash-400">
-            <span className="capitalize">{chapter.detail}</span>.
+            {chapter.rule}. Our games: {chapter.detail}.
           </p>
 
           <ul data-ch="events" className="mt-8 max-w-[30rem]">
@@ -86,7 +86,7 @@ function Chapter({
 
           <div data-ch="cta" className="mt-6">
             <Button href={`/events?suit=${chapter.suit}`} variant="ghost">
-              See the {chapter.stance} games
+              See all {SUIT_META[chapter.suit].label} games
             </Button>
           </div>
         </div>

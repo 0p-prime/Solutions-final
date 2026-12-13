@@ -9,7 +9,6 @@ export const SUIT_META: Record<
     text: string;
     border: string;
     borderSoft: string;
-    stance: string;
   }
 > = {
   spades: {
@@ -18,7 +17,6 @@ export const SUIT_META: Record<
     text: "text-suit-spades",
     border: "border-suit-spades",
     borderSoft: "border-suit-spades/50",
-    stance: "Stone",
   },
   hearts: {
     glyph: "♥",
@@ -26,7 +24,6 @@ export const SUIT_META: Record<
     text: "text-suit-hearts",
     border: "border-suit-hearts",
     borderSoft: "border-suit-hearts/50",
-    stance: "Moon",
   },
   diamonds: {
     glyph: "♦",
@@ -34,7 +31,6 @@ export const SUIT_META: Record<
     text: "text-suit-diamonds",
     border: "border-suit-diamonds",
     borderSoft: "border-suit-diamonds/50",
-    stance: "Water",
   },
   clubs: {
     glyph: "♣",
@@ -42,7 +38,6 @@ export const SUIT_META: Record<
     text: "text-suit-clubs",
     border: "border-suit-clubs",
     borderSoft: "border-suit-clubs/50",
-    stance: "Wind",
   },
 };
 

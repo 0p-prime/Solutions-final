@@ -85,11 +85,14 @@ export const eventSchema = z.object({
 });
 export type EventItem = z.infer<typeof eventSchema>;
 
-/** `stance` is the in-world name of the suit chapter (Stone, Moon, Water, Wind). */
+/**
+ * The Borderland suit rules: `meaning` is "<kind of game>: <our events>", `rule` says what
+ * that kind of game tests (in our words). The card's rank is its difficulty.
+ */
 const suitInfoSchema = z.object({
   meaning: z.string(),
   kanji: z.string().min(1),
-  stance: z.string().min(1),
+  rule: z.string().min(1),
 });
 
 export const eventsFileSchema = z

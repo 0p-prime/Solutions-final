@@ -2,8 +2,8 @@ import type { Rank, SiteData, Sponsor, Suit } from "@/lib/data";
 
 export interface ChapterData {
   suit: Suit;
-  /** Stone / Moon / Water / Wind (data/events.json suits[].stance). */
-  stance: string;
+  /** What this kind of game tests (data/events.json suits[].rule). */
+  rule: string;
   kanji: string;
   /** "Physical", "Psychological", ... (first part of the suit meaning). */
   meaning: string;
@@ -27,6 +27,8 @@ export interface FeaturedGame {
   /** Formatted prize ("₹15,000") or null. */
   prize: string | null;
   mode: "online" | "offline" | "hybrid";
+  /** The suit's kind of game: "Physical", "Psychological", ... */
+  kind: string;
 }
 
 export interface HomeData {

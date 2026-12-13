@@ -32,9 +32,10 @@ Sections, in order:
    Solutions title cut open by a slash. A "Skip intro" button is always visible.
 2. **Visa / key facts strip**: `VisaTimer` to the fest start, plus 3 big numbers
    (games, prize pool, previous registrations). Values from `data/`.
-3. **The four stances** (decided, doc 10): four scroll chapters carried by the intro's
-   katana, one per suit (Stone ♠, Moon ♥, Water ♦, Wind ♣). Each chapter changes the
-   blade's pose, alternates the text side, shows a ghost numeral, explains the category
+3. **The four suits** (decided, doc 10): four scroll chapters carried by the intro's
+   katana, one per suit, titled with its Borderland category (Physical ♠, Psychological ♥,
+   Intelligence ♦, Teamwork ♣) and its rule. Each chapter changes the
+   blade's pose, alternates the text side, explains the category
    with example events, and links to `/events?suit=x`. Technique: reference video 2.
    Lite/static tiers show the same chapters with a still katana image.
 4. **Featured games**: the K (flagship) of each suit as large `PlayingCard`s that

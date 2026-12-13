@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap";
-import { PlayingCard, SectionHeader, SUIT_META } from "@/components/ui";
+import { PlayingCard, SectionHeader } from "@/components/ui";
 import type { FeaturedGame } from "./types";
 
 /** Resting arc of the fanned hand (desktop). Index 0..3, left to right. */
@@ -91,10 +91,11 @@ export function FeaturedGames({ games }: { games: FeaturedGame[] }) {
     >
       <div className="mx-auto max-w-content px-5 md:px-10">
         <div id="featured-heading">
-          <SectionHeader title="Four kings. Four stances.">
+          <SectionHeader title="Four suits. Four kinds of game.">
             <p>
-              The King is the biggest game in each suit: the hardest problem, the largest
-              prize. Pick your stance.
+              Spades test the body, hearts the mind, diamonds your wits and clubs your
+              team. The higher the card, the harder the game, so each King is its
+              suit&rsquo;s toughest problem and largest prize.
             </p>
           </SectionHeader>
         </div>
@@ -125,9 +126,7 @@ export function FeaturedGames({ games }: { games: FeaturedGame[] }) {
                 prize={g.prize}
                 mode={g.mode}
               />
-              <p className="mt-4 text-center text-small text-ash-400">
-                King of {SUIT_META[g.suit].stance}
-              </p>
+              <p className="mt-4 text-center text-small text-ash-400">{g.kind}</p>
             </li>
           ))}
         </ul>
