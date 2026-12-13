@@ -69,9 +69,24 @@ export function Footer() {
 
       <div className="border-t border-ink-700">
         <div className="mx-auto flex w-full max-w-content items-center justify-between gap-4 px-5 py-3 md:px-10">
-          <p className="label text-ash-400">
-            © {site.name} {site.edition} · {site.theme}
-          </p>
+          <div className="flex flex-col gap-1">
+            <p className="label text-ash-400">
+              © {site.name} {site.edition} · {site.theme}
+            </p>
+            {/* ODbL attribution for the intro's city (built from OpenStreetMap data) */}
+            <p className="text-[0.6875rem] text-ash-400">
+              City map data ©{" "}
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-ash-400/50 underline-offset-2 hover:text-paper-100"
+              >
+                OpenStreetMap contributors
+              </a>{" "}
+              (ODbL) · Elevation: NASA SRTM
+            </p>
+          </div>
           <SoundToggle />
         </div>
       </div>

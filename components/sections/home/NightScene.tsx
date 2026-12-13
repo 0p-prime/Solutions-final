@@ -10,8 +10,8 @@ import styles from "./Lite25D.module.css";
  * 2.5D night scene for the Lite tier (phones) and the Static tier's key art: gradient sky,
  * a CSS red moon with glow, three parallax skyline layers, the airship, the card in two
  * halves, the samurai, the katana and an SVG slash. Everything is a stand-in made in code
- * until the Blender plates exist (public/images/intro/, see lib/intro/assets.ts LITE_PLATES).
- * TODO: when LITE_PLATES is true, swap the skyline SVGs for the WebP plates and cut-outs.
+ * until the Blender plates exist; with LITE_PLATES on (lib/intro/assets.ts) the skyline uses the
+ * WebP plates in public/images/intro/ instead.
  */
 
 interface NightSceneProps {

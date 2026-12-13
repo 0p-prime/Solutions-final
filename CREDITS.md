@@ -18,7 +18,7 @@ Add a row the moment an asset enters the repo (CLAUDE.md rule 6).
 |---|---|
 | Next.js, React | MIT |
 | Tailwind CSS | MIT |
-| GSAP (ScrollTrigger, SplitText, CustomEase, Flip) and @gsap/react | GSAP Standard License (free, including commercial use) |
+| GSAP (ScrollTrigger, SplitText, CustomEase) and @gsap/react | GSAP Standard License (free, including commercial use) |
 | Lenis | MIT |
 | Howler.js | MIT |
 | Zod | MIT |
@@ -45,18 +45,12 @@ Any sourced model must be listed here with title, author, URL and licence (CC0 /
 
 | Asset | Author | Source URL | Licence |
 |---|---|---|---|
-| Building footprints, roads, rail, water, parks, trees of Shibuya (in `public/models/city/*.glb`, rebuilt by `world/`) | OpenStreetMap contributors | https://www.openstreetmap.org/copyright (via the Overpass API) | ODbL 1.0. On screen and in the README: "Map data © OpenStreetMap contributors (ODbL)." |
+| Building footprints, roads, rail, water, parks, trees of Shibuya (in `public/models/city/*.glb`, rebuilt by `world/`) | OpenStreetMap contributors | https://www.openstreetmap.org/copyright (via the Overpass API) | ODbL 1.0. On screen (site footer) and in the README: "Map data © OpenStreetMap contributors (ODbL)." |
 | Ground elevation of Shibuya (terrain in `public/models/city/*.glb`) | NASA SRTM 30 m, served by OpenTopoData | https://www.opentopodata.org (dataset `srtm30m`) | Public domain data. Credit: "Elevation: NASA SRTM." |
 
 Facade, window, sign and road textures of the realistic city are generated procedurally by
 `world/scripts/textures.py` (original work, no third-party texture files). The glowing signs use
 abstract glyph shapes, no real brands or logos.
-
-## Sounds
-
-| Sound | Author | Source URL | Licence |
-|---|---|---|---|
-| (none yet) | | | |
 
 ## Images and textures
 
