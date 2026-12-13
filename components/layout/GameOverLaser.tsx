@@ -6,8 +6,8 @@ import { gsap } from "@/lib/gsap";
 import { duration, ease, stagger } from "@/lib/motion";
 
 /**
- * Wraps the 404 content: a thin red laser line drops from the top of the screen to the
- * heading, then the items appear. Items marked data-go="item". Reduced motion: all static.
+ * Wraps the 404 content: one thin red cut drops from the top of the screen to the heading
+ * and fades, then the items appear (the page's one moment). Items marked data-go="item". Reduced motion: all static.
  */
 export function GameOverLaser({ children }: { children: ReactNode }) {
   const scope = useRef<HTMLDivElement>(null);
@@ -51,7 +51,7 @@ export function GameOverLaser({ children }: { children: ReactNode }) {
       <span
         data-go="laser"
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-1/2 h-[45dvh] w-px -translate-x-1/2 bg-blood-500 shadow-[0_0_12px_2px_var(--color-blood-500)] motion-reduce:hidden"
+        className="pointer-events-none fixed top-0 left-1/2 h-[40dvh] w-px -translate-x-1/2 bg-blood-500 motion-reduce:hidden"
       />
       {children}
     </div>
