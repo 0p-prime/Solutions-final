@@ -59,6 +59,16 @@ MATS = {
  "OuterFacade": Mat("OuterFacade", color=(1, 1, 1, 1), rough=0.55), "OuterRoof": Mat("OuterRoof", color=(0.16, 0.16, 0.18, 1), rough=0.9),
  "OuterGround": Mat("OuterGround", color=(0.17, 0.17, 0.18, 1), rough=0.85), "OuterRoad": Mat("OuterRoad", color=(0.07, 0.07, 0.08, 1), rough=0.4),
 }
+if CH:   # web chunk: WebP chosen per map, dead maps dropped (webtex.py); names and looks as above
+    from webtex import web_tex as wt
+    MATS.update({
+     "Facade": Mat("Facade", base=wt("facade_base"), orm=wt("facade_orm"), normal=wt("facade_normal"), emis=wt("facade_emissive"), emissive=(1, 1, 1), estrength=1.2),
+     "Ground": Mat("Ground", base=wt("ground_base"), orm=wt("ground_rough"), ao=False),
+     "Asphalt": Mat("Asphalt", base=wt("asphalt_base"), rough=0.3),        # the site's even wet sheen (City.tsx)
+     "Pavement": Mat("Pavement", base=wt("pavement_base"), orm=wt("pavement_rough"), ao=False),
+     "Sign": Mat("Sign", base=wt("sign_base"), emis=wt("sign_emissive"), emissive=(1, 1, 1), estrength=3.0, rough=0.5),
+     "Screen": Mat("Screen", base=wt("screen_base"), emis=wt("screen_emissive"), emissive=(1, 1, 1), estrength=0.9, rough=0.3),
+    })
 
 # ---------------------------------------------------------------- terrain
 park_u = unary_union([shape(f["geometry"]) for f in parks if f["geometry"]["type"] in ("Polygon", "MultiPolygon")])

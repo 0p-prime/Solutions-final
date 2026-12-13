@@ -1,10 +1,11 @@
-"""Minimal GLB writer: named nodes, one primitive per material, PBR textures embedded as PNG."""
+"""Minimal GLB writer: named nodes, one primitive per material, PBR textures embedded as PNG or WebP (by extension)."""
 import json, struct, io, numpy as np
 
 class Mat:
     def __init__(self, name, color=(1, 1, 1, 1), metal=0.0, rough=0.8, emissive=(0, 0, 0), estrength=1.0,
-                 base=None, orm=None, normal=None, emis=None, double=False, blend=False):
+                 base=None, orm=None, normal=None, emis=None, double=False, blend=False, ao=True):
         self.name, self.color, self.metal, self.rough = name, color, metal, rough
+        self.ao = ao   # False: the ORM map is used for roughness (G) only; metal stays a factor, no occlusion map
         self.emissive, self.estrength = emissive, estrength
         self.base, self.orm, self.normal, self.emis = base, orm, normal, emis   # PNG paths
         self.double, self.blend = double, blend
@@ -45,7 +46,7 @@ def write_glb(path, nodes, mats, extras=None):
         if pathp not in imgcache:
             data = open(pathp, "rb").read()
             vi = add_view(data); mime = "image/png" if pathp.endswith("png") else "image/webp"
-            images.append({"bufferView": vi, "mimeType": mime, "name": pathp.replace("\\", "/").split("/")[-1].rsplit(".", 1)[0]})
+            images.append({"bufferView": vi, "mimeType": mime, "name": pathp.replace("\\", "/").split("/")[-1].split(".")[0]})
             textures.append({"source": len(images) - 1, "sampler": 0}); imgcache[pathp] = len(textures) - 1
         return imgcache[pathp]
     matidx, ext_used = {}, set()
@@ -57,8 +58,8 @@ def write_glb(path, nodes, mats, extras=None):
         t = tex(m.orm)
         if t is not None:
             d["pbrMetallicRoughness"]["metallicRoughnessTexture"] = {"index": t}
-            d["pbrMetallicRoughness"]["metallicFactor"] = 1.0; d["pbrMetallicRoughness"]["roughnessFactor"] = 1.0
-            d["occlusionTexture"] = {"index": t}
+            d["pbrMetallicRoughness"]["roughnessFactor"] = 1.0
+            if m.ao: d["pbrMetallicRoughness"]["metallicFactor"] = 1.0; d["occlusionTexture"] = {"index": t}
         t = tex(m.normal)
         if t is not None: d["normalTexture"] = {"index": t}
         if any(m.emissive) or m.emis:
