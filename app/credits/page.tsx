@@ -65,7 +65,7 @@ function inline(text: string): ReactNode[] {
   return text.split(/(`[^`]+`|\*\*[^*]+\*\*|https?:\/\/[^\s),]+)/g).map((part, i) => {
     if (part.startsWith("`"))
       return (
-        <code key={i} className="font-mono text-[0.85em] text-paper-100/90">
+        <code key={i} className="font-mono text-[0.875em] text-paper-100">
           {part.slice(1, -1)}
         </code>
       );
@@ -82,7 +82,7 @@ function inline(text: string): ReactNode[] {
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          className="break-all text-neon-cyan underline decoration-neon-cyan/40 underline-offset-2 hover:decoration-neon-cyan"
+          className="break-all text-paper-100 underline decoration-ash-600 underline-offset-4 transition-colors duration-200 hover:decoration-paper-100 motion-reduce:transition-none"
         >
           {part.replace(/^https?:\/\//, "")}
         </a>
@@ -95,27 +95,27 @@ export default function CreditsPage() {
   const blocks = parse(readFileSync(join(process.cwd(), "CREDITS.md"), "utf8"));
   return (
     <PageMain>
-      <SectionHeader as="h1" label="Thanks" title="Credits" kanji="謝">
+      <SectionHeader as="h1" title="Credits">
         <p>
           Everything the site is built with, and who made it. All artwork, models and
           sounds are original unless a row below says otherwise.
         </p>
       </SectionHeader>
 
-      <div className="mt-section-sm max-w-4xl space-y-6 text-body text-paper-100/80">
+      <div className="mt-14 max-w-4xl space-y-6 md:mt-20">
         {blocks.map((b, i) => {
           if (b.kind === "h2")
             return (
               <h2
                 key={i}
-                className="!mt-14 border-t border-ink-700 pt-6 font-display text-h3 font-bold text-paper-100"
+                className="!mt-16 headline text-h3 text-paper-100 first:!mt-0 md:!mt-20"
               >
                 {inline(b.text)}
               </h2>
             );
           if (b.kind === "p")
             return (
-              <p key={i} className="max-w-prose text-ash-400">
+              <p key={i} className="max-w-[38rem] text-pretty text-ash-400">
                 {inline(b.text)}
               </p>
             );
@@ -128,7 +128,7 @@ export default function CreditsPage() {
                       <th
                         key={h}
                         scope="col"
-                        className="py-2 pr-6 label font-normal text-ash-400"
+                        className="py-3 pr-6 font-medium text-ash-400"
                       >
                         {h}
                       </th>
@@ -137,7 +137,7 @@ export default function CreditsPage() {
                 </thead>
                 <tbody>
                   {b.rows.map((r, ri) => (
-                    <tr key={ri} className="border-b border-ink-700/60 align-top">
+                    <tr key={ri} className="border-b border-ink-700 align-top">
                       {r.map((c, ci) => (
                         <td
                           key={ci}
