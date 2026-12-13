@@ -1,0 +1,28 @@
+# Shibuya world pipeline config. Every script reads this file.
+anchor:
+  name: Shibuya Scramble Crossing
+  lat: 35.6595
+  lon: 139.7005
+box_m: 1600            # square side, metres
+crs: EPSG:32654        # UTM 54N; local coords = metres from anchor (x east, y north, z up)
+detail_radius_m: 300   # inner detail zone
+tile_size_m: 400
+seed: 2027
+overpass:
+  url: https://overpass-api.de/api/interpreter
+  fallback_url: https://overpass.kumi.systems/api/interpreter
+  timeout_s: 180
+  user_agent: solutions-site-city-builder/1.0
+elevation:
+  url: https://api.opentopodata.org/v1/srtm30m
+  grid_m: 30
+  batch: 100
+  delay_s: 1.1
+  filter_window_cells: 3     # low-percentile window (cells)
+  filter_percentile: 20
+heights:
+  level_m: 3.2
+  small_area_m2: 70
+  small_height_range: [6, 9]
+  neighbour_radius_m: 600
+  neighbour_min_count: 30

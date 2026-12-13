@@ -17,3 +17,8 @@ refs/**/*.jpg
 refs/**/*.jpeg
 refs/**/*.png
 refs/**/*.webp
+
+# world pipeline
+world/data/
+world/.venv*/
+__pycache__/
