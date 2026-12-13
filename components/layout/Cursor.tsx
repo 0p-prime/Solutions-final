@@ -49,6 +49,7 @@ export function Cursor() {
     let shown = false;
     let active = false;
     let raf = 0;
+    let inked = false;
     const trail: { x: number; y: number; t: number }[] = [];
 
     const resize = () => {
@@ -105,10 +106,14 @@ export function Cursor() {
       d.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       r.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
       if (!ctx) return;
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       const now = performance.now();
       while (trail.length && now - trail[0].t > TRAIL_LIFE) trail.shift();
-      if (trail.length > 1) {
+      // touch the canvas only while there is ink on it: clearing a full-screen canvas every
+      // frame makes the compositor re-upload it (a 2560x1600 texture on a 175% laptop)
+      if (trail.length < 2 && !inked) return;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      inked = trail.length > 1;
+      if (inked) {
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         for (let i = 1; i < trail.length; i++) {

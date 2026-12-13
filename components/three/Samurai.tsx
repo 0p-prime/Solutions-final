@@ -42,6 +42,9 @@ function scrubbed(mixer: THREE.AnimationMixer, clip?: THREE.AnimationClip) {
  */
 export function Samurai() {
   const group = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
+  const rim = useRef<THREE.PointLight>(null);
+  const fill = useRef<THREE.PointLight>(null);
   const rig = useRef<Rig | null>(null);
   const sword = useRef<SwordRig | null>(null);
   const [attach, setAttach] = useState<THREE.Object3D | null>(null);
@@ -65,7 +68,9 @@ export function Samurai() {
       // skinned bounds are the bind pose; the figure is small, never worth culling
       m.frustumCulled = false;
       const mats = Array.isArray(m.material) ? m.material : [m.material];
-      mats.forEach((mat) => setEnvStrength(mat, mat.name === "Samurai_Armour" ? 1.0 : 0.5));
+      mats.forEach((mat) =>
+        setEnvStrength(mat, mat.name === "Samurai_Armour" ? 1.0 : 0.5),
+      );
     });
     rig.current = {
       mixer,
@@ -78,30 +83,48 @@ export function Samurai() {
   }, []);
 
   /** The katana rests sheathed with its tsuba off the origin: shift it so the tsuba sits on the attach. */
-  const onSwordReady = useCallback((root: THREE.Object3D, clips: THREE.AnimationClip[]) => {
-    const tsuba = root.getObjectByName("Tsuba");
-    if (tsuba) {
-      tsuba.updateMatrix();
-      tsuba.matrix.clone().invert().decompose(root.position, root.quaternion, root.scale);
-    }
-    const mixer = new THREE.AnimationMixer(root);
-    sword.current = { mixer, draw: scrubbed(mixer, clips.find((c) => c.name === "Draw")) };
-    root.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
-      m.frustumCulled = false;
-      const mats = Array.isArray(m.material) ? m.material : [m.material];
-      mats.forEach((mat) => setEnvStrength(mat, 1.2));
-    });
-  }, []);
+  const onSwordReady = useCallback(
+    (root: THREE.Object3D, clips: THREE.AnimationClip[]) => {
+      const tsuba = root.getObjectByName("Tsuba");
+      if (tsuba) {
+        tsuba.updateMatrix();
+        tsuba.matrix
+          .clone()
+          .invert()
+          .decompose(root.position, root.quaternion, root.scale);
+      }
+      const mixer = new THREE.AnimationMixer(root);
+      sword.current = {
+        mixer,
+        draw: scrubbed(
+          mixer,
+          clips.find((c) => c.name === "Draw"),
+        ),
+      };
+      root.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        m.frustumCulled = false;
+        const mats = Array.isArray(m.material) ? m.material : [m.material];
+        mats.forEach((mat) => setEnvStrength(mat, 1.2));
+      });
+    },
+    [],
+  );
 
   useFrame(({ camera }, dtRaw) => {
     const g = group.current;
-    if (!g) return;
+    const b = body.current;
+    if (!g || !b) return;
     const p = frame.p;
-    // visible once the camera nears street level
-    g.visible = p > 0.25;
-    if (!g.visible) return;
+    // visible once the camera nears street level. Only the body is hidden: the rim lights
+    // stay in the scene at zero intensity, since a light appearing changes the light count
+    // and recompiles every material mid-scroll.
+    b.visible = p > 0.25;
+    const lit = b.visible ? 1 : 0;
+    if (rim.current) rim.current.intensity = 7 * lit;
+    if (fill.current) fill.current.intensity = 3 * lit;
+    if (!b.visible) return;
 
     const r = rig.current;
     if (!r) return;
@@ -131,10 +154,13 @@ export function Samurai() {
 
   return (
     <group ref={group} position={WORLD.samurai.position}>
-      <Asset asset="samurai" onReady={onReady} />
-      {attach && createPortal(<Asset asset="katana" onReady={onSwordReady} />, attach)}
+      <group ref={body}>
+        <Asset asset="samurai" onReady={onReady} />
+        {attach && createPortal(<Asset asset="katana" onReady={onSwordReady} />, attach)}
+      </group>
       {/* moon-colour rim from behind the figure */}
       <pointLight
+        ref={rim}
         position={[0, 1.3, -3.2]}
         color="#ff5a2a"
         intensity={7}
@@ -142,6 +168,7 @@ export function Samurai() {
         decay={2}
       />
       <pointLight
+        ref={fill}
         position={[-2.6, 2.2, -1.5]}
         color="#c8102e"
         intensity={3}

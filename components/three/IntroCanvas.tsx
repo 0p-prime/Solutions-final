@@ -36,36 +36,61 @@ export interface IntroCanvasProps {
   onDegrade?: () => void;
 }
 
-/** Real asset load progress (drei useProgress) plus a few warm-up frames for shader compile. */
+/**
+ * Real asset load progress (drei useProgress), then a warm-up render behind the loader.
+ *
+ * Shaders compile and textures upload the first time an object is drawn. Models that only
+ * come into view mid-scroll (samurai, card, katana) used to compile ~30 programs and upload
+ * 4096² textures right then: 4 s freezes on Windows/ANGLE. So once everything has loaded,
+ * one frame is drawn through the real pipeline (post included, so the program keys match)
+ * with every object visible and unculled, then the flags are put back. Meshes that stream
+ * in later (the far skyline) get the same one-frame warm-up when they arrive.
+ */
 function LoadReporter() {
   const { progress, active, total } = useProgress();
-  const { gl, scene, camera } = useThree();
+  const { scene } = useThree();
   const frames = useRef(0);
-  const done = useRef(false);
+  const ready = useRef(false);
+  const warming = useRef(false);
+  const meshes = useRef(0);
   useEffect(() => {
     const p = total === 0 ? 0.55 : Math.min(progress / 100, 0.95);
     setLoad({ progress: 0.4 + 0.5 * p });
   }, [progress, total]);
   useFrame(() => {
-    if (done.current) return;
     frames.current++;
-    if (frames.current === 2) {
-      // Precompile every material now (including hidden card / katana) so no shader stalls
-      // happen mid-scroll; this runs behind the loader.
-      const hidden: THREE.Object3D[] = [];
-      scene.traverse((o) => {
-        if (!o.visible) {
-          hidden.push(o);
-          o.visible = true;
-        }
-      });
-      gl.compile(scene, camera);
-      hidden.forEach((o) => (o.visible = false));
+    if (warming.current || active || frames.current < 3) return;
+    // only look for new meshes now and then once running (scene traversal is not free)
+    if (ready.current && frames.current % 30 !== 0) return;
+    let n = 0;
+    scene.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) n++;
+    });
+    if (n === meshes.current) {
+      if (!ready.current) {
+        ready.current = true;
+        setLoad({ progress: 1, ready: true });
+      }
+      return;
     }
-    if (frames.current > 4 && !active) {
-      done.current = true;
-      setLoad({ progress: 1, ready: true });
-    }
+    meshes.current = n;
+    const saved: [THREE.Object3D, boolean, boolean][] = [];
+    scene.traverse((o) => {
+      saved.push([o, o.visible, o.frustumCulled]);
+      o.visible = true;
+      o.frustumCulled = false;
+    });
+    warming.current = true;
+    const prev = scene.onAfterRender;
+    scene.onAfterRender = (...args) => {
+      scene.onAfterRender = prev;
+      for (const [o, v, c] of saved) {
+        o.visible = v;
+        o.frustumCulled = c;
+      }
+      warming.current = false;
+      prev.apply(scene, args);
+    };
   });
   return null;
 }

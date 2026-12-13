@@ -175,27 +175,39 @@ export function Card() {
   });
 
   return (
-    <group ref={group} visible={false}>
-      <Asset asset="card" onReady={onReady} />
-      <mesh
-        material={glowMat}
-        position={[0, 0, -0.08]}
-        frustumCulled={false}
-        renderOrder={4}
-      >
-        <planeGeometry args={[9, 9]} />
-      </mesh>
-      <GapLight />
-    </group>
+    <>
+      <group ref={group} visible={false}>
+        <Asset asset="card" onReady={onReady} />
+        <mesh
+          material={glowMat}
+          position={[0, 0, -0.08]}
+          frustumCulled={false}
+          renderOrder={4}
+        >
+          <planeGeometry args={[9, 9]} />
+        </mesh>
+      </group>
+      <GapLight card={group} />
+    </>
   );
 }
 
-/** Red light in the gap, pulses with the split. */
-function GapLight() {
+/**
+ * Red light in the gap, pulses with the split. Kept outside the card group (which is hidden
+ * until the card arrives) and follows it: a light that turns visible changes the scene's
+ * light count, which recompiles every material mid-scroll.
+ */
+function GapLight({ card }: { card: React.RefObject<THREE.Group | null> }) {
   const ref = useRef<THREE.PointLight>(null);
   useFrame(() => {
-    if (ref.current)
-      ref.current.intensity = frame.split * 260 * (0.8 + 0.2 * Math.sin(frame.time * 8));
+    const l = ref.current;
+    const g = card.current;
+    if (!l || !g) return;
+    l.position.set(0, 0, 0.8);
+    g.localToWorld(l.position);
+    l.intensity = g.visible
+      ? frame.split * 260 * (0.8 + 0.2 * Math.sin(frame.time * 8))
+      : 0;
   });
   return (
     <pointLight
