@@ -63,10 +63,10 @@ def simulate(obj, frames, name_pin="pin"):
 
 # ============================================================ hakama
 def hakama():
-    cloth_mat = mat_cloth("S_hakama", "#171922", 0.9, 1.1, "#252836")
+    cloth_mat = mat_cloth("S_hakama", "#10131c", 0.9, 1.1, "#1d2234")
     me = bpy.data.meshes.new("Hakama")
     bm = bmesh.new()
-    NZ, NA = 46, 30
+    NZ, NA = 46, 56
     pin = []
     for sx, s in ((1, "l"), (-1, "r")):
         W = Vector((sx * 0.105, -0.02, 1.03))
@@ -80,7 +80,8 @@ def hakama():
             row = []
             for j in range(NA):
                 th = 2 * pi * j / NA
-                pl = 1 + 0.035 * sin(9 * th + 0.4) * (0.3 + t)
+                sp = sin(14 * th + 0.4)
+                pl = 1 + 0.075 * math.copysign(abs(sp) ** 0.55, sp) * (0.25 + t) + 0.02 * sin(5 * th + 2 * t)
                 x = c.x + r * pl * cos(th) * (1.05 if True else 1)
                 y = c.y + r * pl * sin(th)
                 row.append(bm.verts.new((x, y, c.z)))
@@ -129,17 +130,17 @@ def hakama():
 def scarf():
     mat = mat_scarf()
     made = []
-    specs = [("ScarfA", Vector((-0.02, 0.075, 1.50)), 2.05, 0.16, 0.0, Vector((0.75, 1.0, 0.18)), 0.10),
-             ("ScarfB", Vector((0.03, 0.08, 1.47)), 1.45, 0.115, 1.9, Vector((0.50, 1.0, 0.04)), -0.06)]
+    specs = [("ScarfA", Vector((-0.02, 0.075, 1.50)), 2.05, 0.16, 0.0, Vector((0.55, 1.0, 0.14)), 0.16),
+             ("ScarfB", Vector((0.03, 0.08, 1.47)), 1.45, 0.115, 1.9, Vector((0.42, 1.0, 0.10)), 0.08)]
     for name, start, length, width, phase, wind, lift in specs:
-        NU, NV = 12, 70
+        NU, NV = 18, 80
         wind = wind.normalized()
         pts, dirs = [], []
         for i in range(NV + 1):
             t = i / NV
             p = start + wind * (length * t * 0.97)
-            p.z += lift * t + 0.10 * sin(t * 8.5 + phase) * t + 0.14 * t * t
-            p.x += 0.09 * sin(t * 6.5 + phase * 1.3) * t
+            p.z += lift * t + 0.07 * sin(t * 7.0 + phase) * t + 0.06 * t * t
+            p.x += 0.10 * sin(t * 5.0 + phase * 1.3) * t
             pts.append(p)
         bm = bmesh.new()
         grid = []
@@ -156,7 +157,10 @@ def scarf():
             row = []
             for j in range(NU + 1):
                 f = j / NU - 0.5
-                vert = bm.verts.new(p + v * (f * w))
+                nrm = tdir.cross(v).normalized()
+                fold = (0.010 + 0.028 * t) * sin(2 * pi * (f * 1.6) + t * 11 + phase) * (1 - 0.6 * abs(f))
+                fold += 0.012 * t * sin(t * 24 + phase + f * 4)
+                vert = bm.verts.new(p + v * (f * w) + nrm * fold)
                 vert[gl] = t
                 row.append(vert)
             grid.append(row)
@@ -337,10 +341,97 @@ def katana_stand_in():
     return o, emp
 
 
+
+# ============================================================ kimono / hitatare under-layer
+def tube_mesh(name, rings, mat, smooth=True):
+    """rings = list of lists of Vector; closed in each ring."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    vr = [[bm.verts.new(p) for p in ring] for ring in rings]
+    for i in range(len(vr) - 1):
+        n = len(vr[i])
+        for j in range(n):
+            bm.faces.new((vr[i][j], vr[i][(j + 1) % n], vr[i + 1][(j + 1) % n], vr[i + 1][j]))
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(o)
+    o.data.materials.append(mat)
+    for p in o.data.polygons:
+        p.use_smooth = smooth
+    return o
+
+
+def kimono():
+    out = []
+    sleeve_mat = mat_cloth("S_kimono", "#252b3d", 0.92, 1.2, "#394159")
+    collar_mat = mat_cloth("S_collar", "#c9c2b0", 0.9, 1.0, "#a9a290")
+    skirt_mat = mat_cloth("S_skirt", "#1c2030", 0.92, 1.2, "#2c3348")
+    NA = 20
+    # sleeves: shoulder -> elbow -> wrist(+cuff)
+    for sx, s in ((1, "l"), (-1, "r")):
+        sh, el, wr = HD["upperarm_" + s], HD["lowerarm_" + s], HD["hand_" + s]
+        ext = wr + (wr - el).normalized() * 0.045
+        path = [sh + (sh - el).normalized() * 0.0, sh.lerp(el, 0.5), el, el.lerp(wr, 0.5), wr, ext]
+        radii = [0.066, 0.070, 0.066, 0.058, 0.054, 0.064]
+        # sample a smooth polyline
+        pts, rad = [], []
+        for k in range(len(path) - 1):
+            for q in range(6):
+                f = q / 6
+                pts.append(path[k].lerp(path[k + 1], f))
+                rad.append(radii[k] * (1 - f) + radii[k + 1] * f)
+        pts.append(path[-1]); rad.append(radii[-1])
+        rings = []
+        for i, (c, r) in enumerate(zip(pts, rad)):
+            d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+            e1 = (Vector((0, -1, 0)) - d * d.dot(Vector((0, -1, 0)))).normalized()
+            e2 = d.cross(e1)
+            ring = []
+            for j in range(NA):
+                th = 2 * pi * j / NA
+                w = 1 + 0.06 * sin(7 * th + i * 0.5)
+                ring.append(c + (e1 * cos(th) + e2 * sin(th)) * r * w)
+            rings.append(ring)
+        o = tube_mesh("KimonoSleeve_" + s.upper(), rings, sleeve_mat)
+        bind_weights_from_body(o)
+        out.append(o)
+    # collar (juban + kimono, layered V)
+    rings = []
+    for i in range(7):
+        t = i / 6
+        z = 1.425 + 0.085 * t
+        r = 0.082 - 0.016 * t
+        ring = []
+        for j in range(NA * 2):
+            th = 2 * pi * j / (NA * 2)
+            ring.append(Vector((r * 1.05 * cos(th), -0.03 + r * sin(th) * 0.95, z + 0.004 * sin(6 * th))))
+        rings.append(ring)
+    o = tube_mesh("KimonoCollar", rings, collar_mat)
+    bind_weights_from_body(o)
+    out.append(o)
+    # skirt panel under the kusazuri (hip wrap), indigo
+    rings = []
+    for i in range(9):
+        t = i / 8
+        z = 1.06 - 0.38 * t
+        r = 0.185 + 0.050 * t
+        ring = []
+        for j in range(NA * 3):
+            th = 2 * pi * j / (NA * 3)
+            pl = 1 + 0.035 * sin(12 * th) * (0.3 + t)
+            ring.append(Vector((r * 1.04 * cos(th) * pl, -0.05 + r * 0.78 * sin(th) * pl, z)))
+        rings.append(ring)
+    o = tube_mesh("KimonoSkirt", rings, skirt_mat)
+    bind_weights_from_body(o)
+    out.append(o)
+    return out
+
 hk = hakama()
+km = kimono()
 made = scarf()
 scarf_bones(made)
-relax_scarves(made)
+# scarf is art-directed (no droopy relax sim)
 ks, emp = katana_stand_in()
 print("EMPTY world", emp.matrix_world.translation)
 bpy.ops.wm.save_as_mainfile(filepath=BLEND)

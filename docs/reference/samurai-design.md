@@ -106,3 +106,9 @@ Built by `scripts/blender/samurai_v2_*.py` (hero, extras, bake, export, poses, r
 `public/models/samurai_v2.glb` (nodes `Samurai_LOD0/1/2` skinned to one armature, `KatanaAttach` empty at the
 tsuba: +Y = blade direction, +X = edge, bound to the pelvis bone; clips `Idle_Wind`, `Standoff`, `Draw`).
 Main pose: right hand on the hilt, left hand on the saya (as in the approved sheet).
+
+### Realism pass (v2.1)
+- Kozane are now solid, contiguous, tilted lacquer lames (shingled, per-plate tilt); red silk shows only as thin, slightly irregular vertical cords, with crossed hishinui knots on each bottom row.
+- Maedate reduced to ~34 cm above the helmet, mounted on a seat at the brow; crescent tips trimmed. Visor deepened, dark iron face-void liner, sculpted dark-iron half-menpo with red interior lip.
+- Under-layers added (KimonoSleeve_L/R, KimonoCollar, KimonoSkirt) plus a sharply pleated hakama. O-sode smaller and angled; scarf hand-directed (no droopy relax sim).
+- Web note: the baked gold/iron flat tiles use metallic 0.55 (gold #dcb66a) so the crest does not go black without an environment map; add an env map (e.g. RoomEnvironment / the night HDR) in three.js for full metal sheen.

@@ -117,12 +117,12 @@ def mat_lacquer():
     lac = _mix(nt, lin("#0c0d10"), lin("#1c1b1d"), r)
     col = _mix(nt, lac, lin("#4a4a50"), wmc.outputs["Result"])
     nt.links.new(col, bsdf.inputs["Base Color"])
-    rough = _mix(nt, 0.22, 0.5, wmc.outputs["Result"], "FLOAT")
+    rough = _mix(nt, 0.30, 0.5, wmc.outputs["Result"], "FLOAT")
     nt.links.new(rough, bsdf.inputs["Roughness"])
     met = _mix(nt, 0.0, 0.85, wmc.outputs["Result"], "FLOAT")
     nt.links.new(met, bsdf.inputs["Metallic"])
     bsdf.inputs["Coat Weight"].default_value = 0.7
-    bsdf.inputs["Coat Roughness"].default_value = 0.12
+    bsdf.inputs["Coat Roughness"].default_value = 0.20
     bump = _n(nt, "ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.12
     bump.inputs["Distance"].default_value = 0.002
@@ -374,7 +374,7 @@ class PartBuilder:
     def rows(self, S, nrows, ncols, v0=0.0, v1=1.0, u0=0.0, u1=1.0, lap=0.25, thick=0.0032,
              off=0.0, row_off=0.0016, band=0.10, band_pos=0.0, cords=True, gap=0.035,
              jitter=0.03, band_mat=MAT_SILK, plate_mat=MAT_LACQUER, gold_hem=False, band_h=None,
-             cord_w=0.0068, backing=True):
+             cord_w=0.0042, backing=True, knots=False):
         self.specs.append(dict(S=S, u0=u0, u1=u1, v0=v0, v1=v1, off=off + (nrows - 1) * row_off * 0.5 + thick * 0.6,
                                nu=max(ncols, 3), nv=max(nrows, 2), disp=None))
         if backing:
@@ -395,18 +395,30 @@ class PartBuilder:
                 uu = [ua + ra, ub + rb, ub + rb, ua + ra]
                 vv = [va + rv, va + rv, vb + rv * 0.5, vb + rv * 0.5]
                 top, bot = [], []
+                tilt = self.rng.uniform(-0.0010, 0.0016)
                 for k in range(4):
                     uk, vk = min(max(uu[k], 0), 1), min(max(vv[k], 0), 1)
                     p, n = S.p(uk, vk), S.n(uk, vk)
-                    top.append(p + n * (ro + rn + thick))
-                    bot.append(p + n * (ro + rn))
+                    tk = tilt if k >= 2 else 0.0
+                    top.append(p + n * (ro + rn + thick + tk))
+                    bot.append(p + n * (ro + rn + tk))
                 add_slab(self.bm, top, bot, plate_mat, self.rnd(), self.layer)
-                # vertical lacing cord pair on the plate
+                # vertical lacing cords: thin, slightly irregular (sag / tension), solid lames stay black
                 if cords:
                     for cu in (0.27, 0.73):
-                        uc = ua + (ub - ua) * cu
-                        self.strip(S, uc, uc, va + dv * 0.05, vb - dv * 0.0, ro + thick + 0.0010,
-                                   0.0006, band_mat, w_u=cord_w, w_v=0.0, nseg=1)
+                        uc = ua + (ub - ua) * cu + self.rng.uniform(-0.05, 0.05) * du
+                        sag = self.rng.uniform(-0.12, 0.12) * du
+                        wv = cord_w * self.rng.uniform(0.65, 1.0)
+                        self.strip(S, uc, uc + sag, va + dv * self.rng.uniform(0.0, 0.05), min(v1, va + dv * 1.04), ro + thick + 0.0007,
+                                   0.0005, band_mat, w_u=wv, w_v=0.0, nseg=1)
+                if knots and r == nrows - 1:
+                    uc = (ua + ub) / 2
+                    h = dv * 0.50
+                    for sgn in (-1, 1):
+                        self.strip(S, uc - sgn * du * 0.17, uc + sgn * du * 0.17, vb - dv * 0.55 - lap * dv, vb - dv * 0.08 - lap * dv,
+                                   ro + thick + 0.0014, 0.0006, band_mat, w_u=cord_w * 1.1, w_v=0.0, nseg=1)
+                    self.rivet(S.p(uc, vb - dv * 0.31 - lap * dv) + S.n(uc, vb - dv * 0.31 - lap * dv) * (ro + thick + 0.0018),
+                               S.n(uc, vb - dv * 0.31 - lap * dv), r=0.0034, mat=band_mat)
             # horizontal lacing band along the bottom edge of the row visible portion
             if band > 0:
                 bh = band_h or 0.012

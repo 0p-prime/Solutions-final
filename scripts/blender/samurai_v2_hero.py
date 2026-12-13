@@ -122,7 +122,7 @@ def build_do():
     rx = [0.205, 0.192, 0.200, 0.214, 0.205]
     ry = [0.150, 0.140, 0.140, 0.148, 0.135]
     S = poly_ring_surf(zs, rx, ry, cx=0.0, cy=-0.05, rot=pi / 2)
-    P.rows(S, nrows=11, ncols=38, v0=0.0, v1=1.0, lap=0.30, thick=0.0034, row_off=0.0013, band=1,
+    P.rows(S, nrows=11, ncols=38, v0=0.0, v1=1.0, lap=0.30, thick=0.0034, row_off=0.0013, band=0, knots=True,
            band_pos=0.15, band_h=0.0115)
     # gold hem along the bottom + top edge
     P.hband(S, 0, 1, 0.995, 0.010, 0.0035 + 11 * 0.0013 + 0.001, MAT_GOLD, 76)
@@ -174,7 +174,7 @@ def build_kusazuri():
         key = "pelvis"
         if sin(phi) < -0.5:
             key = "thigh_l" if cos(phi) > 0.3 else ("thigh_r" if cos(phi) < -0.3 else "pelvis")
-        outs[key].rows(S, nrows=6, ncols=6, lap=0.32, thick=0.0034, row_off=0.0021, band=1, band_pos=0.15, band_h=0.0115,
+        outs[key].rows(S, nrows=6, ncols=6, lap=0.32, thick=0.0034, row_off=0.0021, band=0, knots=True, band_pos=0.15, band_h=0.0115,
                        gold_hem=(k % 2 == 0))
     for bn, P in outs.items():
         finish(P, "Kusazuri_" + bn, bn)
@@ -184,13 +184,13 @@ def build_sode():
     for sx, bn in ((1, "clavicle_l"), (-1, "clavicle_r")):
         P = PartBuilder(31 if sx > 0 else 32)
         def Pf(u, v, sx=sx):
-            x = sx * (0.00 + 0.20 * v - 0.055 * (2 * u - 1) ** 2)
-            y = (u - 0.5) * (0.30 + 0.06 * v)
-            z = 1.435 - 0.40 * v
+            x = sx * (0.00 + 0.17 * v - 0.045 * (2 * u - 1) ** 2)
+            y = (u - 0.5) * (0.235 + 0.045 * v)
+            z = 1.43 - 0.31 * v
             q = Matrix.Rotation(sx * radians(-38), 3, "Z") @ Vector((x, y, 0.0))
-            return Vector((sx * 0.285 + q.x, -0.02 + q.y, z))
+            return Vector((sx * 0.262 + q.x, -0.02 + q.y, z))
         S = Surf(Pf, ref=(sx * 0.1, -0.015, 1.2))
-        P.rows(S, nrows=7, ncols=10, lap=0.30, thick=0.0036, row_off=0.0022, band=1, band_pos=0.15, band_h=0.012, gold_hem=True)
+        P.rows(S, nrows=6, ncols=8, lap=0.30, thick=0.0036, row_off=0.0022, band=0, knots=True, band_pos=0.15, band_h=0.012, gold_hem=True)
         P.hband(S, 0, 1, 0.01, 0.014, 0.0045, MAT_GOLD, 20)
         # gold rosette + cord loop
         for (u, v) in ((0.5, 0.12),):
@@ -275,10 +275,15 @@ def build_kabuto():
     top = Surf(lambda u, v: HEADC + Vector((0.020 * v * cos(2 * pi * u), 0.020 * v * sin(2 * pi * u), 0.1215 - 0.002 * v)), ref=HEADC)
     P.smooth_shell(top, 16, 2, mat=MAT_GOLD, off=0.002, thick=0.004)
     # visor (mabizashi) - curved front plate
-    vis = Surf(lambda u, v: Vector(((u - 0.5) * 0.25, -0.182 - 0.06 * v + 0.016 * (2 * u - 1) ** 2, 1.595 + 0.03 * v - 0.012 * v * v - 0.01 * (2 * u - 1) ** 2)), ref=(0, 0, 1.6))
-    P.smooth_shell(vis, 16, 4, mat=MAT_LACQUER, off=0.0, thick=0.0045)
+    vis = Surf(lambda u, v: Vector(((u - 0.5) * 0.27, -0.178 - 0.105 * v + 0.030 * (2 * u - 1) ** 2, 1.628 - 0.058 * v * v - 0.010 * (2 * u - 1) ** 2 + 0.015 * (1 - v))), ref=(0, 0, 1.64))
+    P.smooth_shell(vis, 18, 6, mat=MAT_LACQUER, off=0.0, thick=0.0048)
+    # dark face-void liner so the eyes sit in deep shadow under the brim (hachigane lining)
+    def liner(u, v):
+        az = radians(270 + (u - 0.5) * 2 * 84)
+        return Vector((0.118 * cos(az), -0.045 + 0.150 * sin(az), 1.566 + 0.060 * v))
+    LN = Surf(liner, ref=HEADC)
+    P.smooth_shell(LN, 16, 3, mat=MAT_IRON, off=0.0, thick=0.004)
     P.hband(vis, 0, 1, 0.99, 0.010, 0.0045, MAT_GOLD, 16)
-    P.hband(vis, 0, 1, 0.5, 0.008, 0.0045, MAT_SILK, 16)
     for u in (0.1, 0.3, 0.5, 0.7, 0.9):
         p, n = vis.p(u, 0.9), vis.n(u, 0.9)
         P.rivet(p + n * 0.0048, n, 0.0040)
@@ -292,7 +297,7 @@ def build_kabuto():
         ryv = 0.165 + 0.075 * v ** 1.15
         return Vector((rxv * cos(psi), -0.045 + ryv * sin(psi) * (1.0), 1.585 - 0.26 * v + 0.012 * sin(pi * v)))
     SS = Surf(shik, ref=(0, -0.045, 1.6))
-    P.rows(SS, nrows=5, ncols=28, lap=0.35, thick=0.0034, row_off=0.0024, band=1, band_pos=0.12, band_h=0.012, gold_hem=True)
+    P.rows(SS, nrows=5, ncols=28, lap=0.35, thick=0.0034, row_off=0.0024, band=0, knots=True, band_pos=0.12, band_h=0.012, gold_hem=True)
     # fukigaeshi wings (turned-back top rows) at both front corners
     for sx in (-1, 1):
         base = Vector((sx * 0.135, -0.150, 1.585))
@@ -321,16 +326,18 @@ def build_menpo():
     S = Surf(face, ref=C)
     def disp(u, v):
         d = 0.0
-        d += 0.016 * exp(-(((u - 0.5) / 0.055) ** 2) - (((v - 0.70) / 0.17) ** 2))               # nose
-        d += 0.007 * exp(-(((abs(u - 0.5) - 0.20) / 0.07) ** 2) - (((v - 0.55) / 0.2) ** 2))     # cheek
-        d -= 0.005 * exp(-(((v - 0.38) / 0.035) ** 2)) * (1 - (2 * u - 1) ** 4)                   # mouth line
-        d += 0.004 * exp(-(((v - 0.30) / 0.05) ** 2) - (((u - 0.5) / 0.25) ** 2))                # lip
-        d += 0.006 * exp(-(((v - 0.16) / 0.08) ** 2) - (((u - 0.5) / 0.17) ** 2))                # chin
+        d += 0.030 * exp(-(((u - 0.5) / 0.055) ** 2) - (((v - 0.70) / 0.17) ** 2))               # nose
+        d += 0.016 * exp(-(((abs(u - 0.5) - 0.20) / 0.07) ** 2) - (((v - 0.55) / 0.2) ** 2))     # cheek
+        d -= 0.009 * exp(-(((v - 0.38) / 0.035) ** 2)) * (1 - (2 * u - 1) ** 4)                   # mouth line
+        d += 0.008 * exp(-(((v - 0.30) / 0.05) ** 2) - (((u - 0.5) / 0.25) ** 2))                # lip
+        d += 0.012 * exp(-(((v - 0.16) / 0.08) ** 2) - (((u - 0.5) / 0.17) ** 2))                # chin
         # moustache ridges
         for s in (-1, 1):
             d += 0.004 * exp(-(((u - 0.5 - s * 0.14 * (1 + (v - 0.45) * 1.5)) / 0.025) ** 2) - (((v - 0.45) / 0.12) ** 2))
         return d
-    P.smooth_shell(S, 40, 24, mat=MAT_LACQUER, off=0.0, thick=0.003, disp=disp)
+    P.smooth_shell(S, 48, 28, mat=MAT_IRON, off=0.0, thick=0.003, disp=disp)
+    P.hband(S, 0, 1, 0.985, 0.010, -0.0010, MAT_SILK, 40)
+    P.hband(S, 0, 0.0 + 1, 0.012, 0.008, -0.0010, MAT_SILK, 40)
     # gold ridge on the nose, red cord at the cheek, gold trim all round
     for k in range(8):
         v = 0.55 + 0.04 * k
@@ -343,26 +350,26 @@ def build_menpo():
 
 def build_crest():
     P = PartBuilder(81)
-    R_, r_, d_ = 0.20, 0.165, 0.065
+    R_, r_, d_ = 0.088, 0.071, 0.028
     zi = (R_ ** 2 - r_ ** 2 + d_ ** 2) / (2 * d_)
     xi = sqrt(R_ ** 2 - zi ** 2)
-    al = atan2(zi, xi)
-    be = atan2(zi - d_, xi)
+    al = atan2(zi, xi) - 0.10
+    be = atan2(zi - d_, xi) + 0.16
     N = 40
     outer = [(R_ * cos(a), R_ * sin(a)) for a in [al + (-pi - al - al) * i / N for i in range(N + 1)]]
     inner = [(r_ * cos(a), d_ + r_ * sin(a)) for a in [(2 * pi + be) + ((pi - be) - (2 * pi + be)) * i / N for i in range(N + 1)]]
-    C = Vector((0.0, -0.215, 1.97))
-    th = 0.016
+    C = Vector((0.0, -0.215, 1.855))
+    th = 0.009
     for i in range(N):
         t = [Vector((C.x + x, C.y - th / 2, C.z + z)) for x, z in (outer[i], outer[i + 1], inner[i + 1], inner[i])]
         b = [Vector((C.x + x, C.y + th / 2, C.z + z)) for x, z in (outer[i], outer[i + 1], inner[i + 1], inner[i])]
         add_slab(P.bm, t, b, MAT_GOLD, 0.5, P.layer)
     # blade (hexagonal section, tapering, kissaki tip)
     prof = [(0.0, 0.0), (0.012, 0.0), (0.0075, 0.0045), (0.0, 0.0075), (-0.0075, 0.0045), (-0.012, 0.0)]
-    levels = [(1.85, 1.0), (2.06, 1.0), (2.28, 0.55), (2.36, 0.0)]
+    levels = [(1.77, 1.0), (1.90, 1.0), (2.03, 0.6), (2.095, 0.0)]
     rings = []
     for z, s in levels:
-        rings.append([P.bm.verts.new(Vector((C.x + px * s, -0.215 + py * (1 if False else 1) * s - 0.0, z))) for px, py in
+        rings.append([P.bm.verts.new(Vector((C.x + px * s * 1.25, -0.215 + py * s * 1.25, z))) for px, py in
                       [(-0.011, -0.003), (0.0, -0.007), (0.011, -0.003), (0.011, 0.003), (0.0, 0.007), (-0.011, 0.003)]])
     fs = []
     for i in range(len(rings) - 1):
@@ -373,13 +380,13 @@ def build_crest():
     for f in fs:
         f.material_index = MAT_GOLD
     # stem + seat
-    P.box((0, -0.19, 1.80), (0.032, 0.03, 0.17), mat=MAT_GOLD)
-    P.box((0, -0.185, 1.715), (0.070, 0.050, 0.030), mat=MAT_GOLD)
+    P.box((0, -0.205, 1.745), (0.024, 0.022, 0.075), mat=MAT_GOLD)
+    P.box((0, -0.200, 1.700), (0.055, 0.040, 0.020), mat=MAT_GOLD)
     for dx in (-0.022, 0.022):
-        P.rivet(Vector((dx, -0.212, 1.715)), Vector((0, -1, 0)), 0.006)
+        P.rivet(Vector((dx * 0.6, -0.221, 1.700)), Vector((0, -1, 0)), 0.0045)
     o = finish(P, "Maedate_crest", "head", bevel=True)
-    o.modifiers["bevel"].width = 0.0022
-    o.modifiers["bevel"].segments = 3
+    o.modifiers["bevel"].width = 0.0009
+    o.modifiers["bevel"].segments = 2
 
 def build_nodowa():
     P = PartBuilder(91)

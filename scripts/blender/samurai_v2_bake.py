@@ -175,7 +175,7 @@ def hexl(h):
     h = h.lstrip("#")
     return [(int(h[i:i + 2], 16) / 255.0) ** 2.2 for i in (0, 2, 4)]
 
-TILES = {"gold": ("#c9a45c", 0.32, 1.0), "iron": ("#26272c", 0.45, 0.85), "silk": ("#a80d28", 0.55, 0.0), "lacq": ("#0e0f12", 0.25, 0.0),
+TILES = {"gold": ("#dcb66a", 0.42, 0.55), "iron": ("#2a2b31", 0.5, 0.55), "silk": ("#a80d28", 0.55, 0.0), "lacq": ("#0e0f12", 0.25, 0.0),
          "cloth": ("#d0c9b5", 0.9, 0.0)}
 TILE_UV = {}
 for k, (name, (hexc, r, m)) in enumerate(TILES.items()):
@@ -218,9 +218,9 @@ def add_arm(o):
     o.parent = rig
     o.matrix_parent_inverse = rig.matrix_world.inverted()
 
-cloth_src = [bpy.data.objects[n] for n in ("Body", "Hakama", "ScarfA", "ScarfB")]
+cloth_src = [bpy.data.objects[n] for n in ("Body", "Hakama", "KimonoSleeve_L", "KimonoSleeve_R", "KimonoCollar", "KimonoSkirt", "ScarfA", "ScarfB")]
 pieces = []
-for src, ratio in zip(cloth_src, (0.20, 0.62, 1.0, 1.0)):
+for src, ratio in zip(cloth_src, (0.20, 0.55, 0.5, 0.5, 0.7, 0.45, 1.0, 1.0)):
     o = copy_obj(src, "WebC_" + src.name)
     if ratio < 1.0:
         decimate(o, ratio)
