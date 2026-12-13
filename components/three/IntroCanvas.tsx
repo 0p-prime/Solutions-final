@@ -1,0 +1,172 @@
+/* eslint-disable react-hooks/immutability -- R3F: three.js objects and uniforms are mutated per frame in useFrame, by design */
+"use client";
+
+import { Suspense, useEffect, useRef } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { PerformanceMonitor, useProgress } from "@react-three/drei";
+import * as THREE from "three";
+import { setLoad } from "@/lib/intro/store";
+import { WORLD } from "@/lib/intro/assets";
+import { frame } from "@/lib/intro/frame";
+import { worldUniforms } from "@/lib/intro/world";
+import type { Tier } from "@/lib/quality";
+import { Airship, type VisaPanelData } from "./Airship";
+import { preloadRealAssets } from "./Asset";
+import { Card } from "./Card";
+import { City } from "./City";
+import { Driver } from "./Driver";
+import { Env } from "./Env";
+import { FogPlanes } from "./FogPlanes";
+import { Katana } from "./Katana";
+import { Leaves } from "./Leaves";
+import { Moon } from "./Moon";
+import { Post } from "./Post";
+import { Samurai } from "./Samurai";
+import { Sky } from "./Sky";
+import { Slash } from "./Slash";
+
+export interface IntroCanvasProps {
+  tier: Extract<Tier, "high" | "medium">;
+  visa: VisaPanelData;
+  /** Rendering paused (off-screen or tab hidden). */
+  paused: boolean;
+  /** Called if the WebGL context is lost or the scene throws while rendering. */
+  onFail: () => void;
+  /** Called when sustained FPS is low; the page steps down a tier. Undefined while loading. */
+  onDegrade?: () => void;
+}
+
+preloadRealAssets();
+
+/** Real asset load progress (drei useProgress) plus a few warm-up frames for shader compile. */
+function LoadReporter() {
+  const { progress, active, total } = useProgress();
+  const { gl, scene, camera } = useThree();
+  const frames = useRef(0);
+  const done = useRef(false);
+  useEffect(() => {
+    const p = total === 0 ? 0.55 : Math.min(progress / 100, 0.95);
+    setLoad({ progress: 0.4 + 0.5 * p });
+  }, [progress, total]);
+  useFrame(() => {
+    if (done.current) return;
+    frames.current++;
+    if (frames.current === 2) {
+      // Precompile every material now (including hidden card / katana) so no shader stalls
+      // happen mid-scroll; this runs behind the loader.
+      const hidden: THREE.Object3D[] = [];
+      scene.traverse((o) => {
+        if (!o.visible) {
+          hidden.push(o);
+          o.visible = true;
+        }
+      });
+      gl.compile(scene, camera);
+      hidden.forEach((o) => (o.visible = false));
+    }
+    if (frames.current > 4 && !active) {
+      done.current = true;
+      setLoad({ progress: 1, ready: true });
+    }
+  });
+  return null;
+}
+
+function Lights({ high }: { high: boolean }) {
+  const moon = useRef<THREE.DirectionalLight>(null);
+  useFrame(() => {
+    if (moon.current) moon.current.intensity = 0.8 + frame.hit * 1.0;
+  });
+  return (
+    <>
+      <hemisphereLight args={["#4a6a8a", "#3a0d10", high ? 0.28 : 0.4]} />
+      <directionalLight
+        ref={moon}
+        position={WORLD.moon.position}
+        color="#ff5a2a"
+        intensity={0.8}
+      />
+      <directionalLight position={[40, 60, 300]} color="#7fa6c4" intensity={0.5} />
+    </>
+  );
+}
+
+function Scene({ tier, visa }: { tier: "high" | "medium"; visa: VisaPanelData }) {
+  const { scene } = useThree();
+  const high = tier === "high";
+  useEffect(() => {
+    scene.fog = new THREE.FogExp2("#4a1a14", 0.001);
+  }, [scene]);
+  useFrame(() => {
+    const f = scene.fog as THREE.FogExp2 | null;
+    if (f) {
+      f.density = worldUniforms.uFogDensity.value as number;
+      f.color
+        .copy(worldUniforms.uFogColor.value as THREE.Color)
+        .multiplyScalar(worldUniforms.uReveal.value as number);
+    }
+  });
+  return (
+    <>
+      <Driver />
+      <Env intensity={0.6} />
+      <Lights high={high} />
+      <Sky />
+      <Moon highIntensity={high} />
+      <City />
+      <FogPlanes layers={high ? 3 : 2} />
+      <Samurai />
+      <Airship visa={visa} />
+      <Card />
+      <Leaves count={high ? 3000 : 800} />
+      <Katana />
+      <Slash />
+      {high && <Post />}
+      <LoadReporter />
+    </>
+  );
+}
+
+/** Default export so next/dynamic can load the whole 3D chunk lazily. */
+export default function IntroCanvas({
+  tier,
+  visa,
+  paused,
+  onFail,
+  onDegrade,
+}: IntroCanvasProps) {
+  const high = tier === "high";
+  return (
+    <Canvas
+      frameloop={paused ? "never" : "always"}
+      dpr={high ? [1, 1.5] : [1, 1.25]}
+      camera={{ fov: 42, near: 0.1, far: 7000, position: [0, 220, 900] }}
+      gl={{
+        antialias: !high,
+        powerPreference: "high-performance",
+        alpha: false,
+        stencil: false,
+        toneMapping: high ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.05,
+      }}
+      onCreated={({ gl }) => {
+        gl.setClearColor("#000000");
+        gl.domElement.addEventListener("webglcontextlost", (e) => {
+          e.preventDefault();
+          onFail();
+        });
+      }}
+      style={{ position: "absolute", inset: 0 }}
+    >
+      <Suspense fallback={null}>
+        <PerformanceMonitor
+          bounds={() => [26, 60]}
+          iterations={12}
+          flipflops={2}
+          onFallback={onDegrade}
+        />
+        <Scene tier={tier} visa={visa} />
+      </Suspense>
+    </Canvas>
+  );
+}
