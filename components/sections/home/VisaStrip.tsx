@@ -6,7 +6,7 @@ import type { HomeData, StatData } from "./types";
 function Stat({ stat }: { stat: StatData }) {
   return (
     <div>
-      <p className="headline text-[clamp(2rem,1.4rem+2.2vw,3.5rem)] leading-none whitespace-nowrap text-paper-100 tabular-nums">
+      <p className="headline text-[clamp(2rem,1.4rem+2.2vw,3.5rem)] leading-none text-paper-100 tabular-nums md:whitespace-nowrap">
         <CountUp value={stat.value} />
       </p>
       <p className="mt-3 text-body text-ash-400">{stat.label}</p>
