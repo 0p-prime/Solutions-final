@@ -26,6 +26,11 @@ export function registerGsap(): void {
   CustomEase.create("breath", "M0,0 C0.455,0.03 0.515,0.955 1,1");
   // settle: expo.out feel, for UI entering.
   CustomEase.create("settle", "M0,0 C0.16,1 0.3,1 1,1");
+
+  // Dev only: lets Playwright tests slow motion down (gsap.globalTimeline.timeScale).
+  if (process.env.NODE_ENV !== "production") {
+    (window as unknown as { __gsap?: typeof gsap }).__gsap = gsap;
+  }
 }
 
 registerGsap();
