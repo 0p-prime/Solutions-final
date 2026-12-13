@@ -7,7 +7,8 @@ Add a row the moment an asset enters the repo (CLAUDE.md rule 6).
 
 | Font | Use | Licence |
 |---|---|---|
-| Shippori Mincho B1 | Display / headings | OFL 1.1 |
+| Shippori Mincho B1 | Playing-card faces, team ranks, duel easter egg | OFL 1.1 |
+| Anton (Vernon Adams) | Rust-and-blood display titles (`display-rust`): hero, suit chapters, 404 | OFL 1.1 |
 | Inter | UI / body | OFL 1.1 |
 | JetBrains Mono | Share images only (numbers on the Open Graph cards) | OFL 1.1 |
 
@@ -58,7 +59,7 @@ abstract glyph shapes, no real brands or logos.
 
 | Asset | Author | Source URL | Licence |
 |---|---|---|---|
-| (none yet) | | | |
+| public/images/type/rust-blood.webp, rust-iron.webp (rust-and-blood lettering textures) | Solutions 2K27 Technical Board | scripts/type/make_rust_texture.py | Original, created for Solutions 2K27 (procedural noise, no photos or third-party textures) |
 
 ## Samurai v2 (armoured samurai, `public/models/samurai_v2.glb`)
 

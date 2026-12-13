@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Inter, Shippori_Mincho_B1 } from "next/font/google";
+import { Anton, Inter, Shippori_Mincho_B1 } from "next/font/google";
 import { QualityProvider } from "@/lib/quality-provider";
 import { SmoothScroll } from "@/lib/smooth-scroll";
 import { SoundProvider } from "@/lib/sound";
@@ -28,6 +28,15 @@ const shippori = Shippori_Mincho_B1({
   preload: false,
 });
 
+// Title face for the rust-and-blood display lettering (`display-rust`, docs/02): heavy,
+// condensed caps. One static weight, Latin only (~12 KB woff2).
+const anton = Anton({
+  variable: "--font-anton",
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
+
 // UI / body
 const inter = Inter({
   variable: "--font-inter",
@@ -53,7 +62,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${shippori.variable} ${inter.variable}`}>
+    <html
+      lang="en"
+      className={`${shippori.variable} ${anton.variable} ${inter.variable}`}
+    >
       <body className="min-h-dvh">
         <a
           href="#main-content"
