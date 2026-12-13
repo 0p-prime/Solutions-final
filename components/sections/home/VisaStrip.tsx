@@ -40,7 +40,7 @@ export function FinalCta({ data }: { data: HomeData }) {
       <div className="mx-auto flex max-w-content flex-col items-center px-5 text-center md:px-10">
         <h2
           id="final-heading"
-          className="max-w-[14ch] headline text-[clamp(2.75rem,1.5rem+5.5vw,6rem)] leading-[1.02] text-paper-100"
+          className="max-w-[14ch] headline text-[clamp(2.75rem,1.5rem+5.5vw,6rem)] leading-[1.02] text-balance text-paper-100"
         >
           Your visa is running out.
         </h2>
@@ -55,7 +55,9 @@ export function FinalCta({ data }: { data: HomeData }) {
             See all games
           </Button>
         </div>
-        <p className="mt-6 text-small text-ash-400">{data.datesLabel}</p>
+        {data.visaTarget && (
+          <p className="mt-6 text-small text-ash-400">{data.datesLabel}</p>
+        )}
       </div>
     </section>
   );

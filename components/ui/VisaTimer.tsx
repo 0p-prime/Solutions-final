@@ -5,9 +5,6 @@ import { useSyncExternalStore } from "react";
 interface VisaTimerProps {
   /** Target date (ISO string or Date). `null` shows the "dates to be announced" state. */
   target: string | Date | null;
-  /** Optional start of the countdown window; the cyan line fills from `since` to `target`.
-   *  Without it the line sweeps once per minute like a HUD scan line. */
-  since?: string | Date;
   label?: string;
   className?: string;
 }
@@ -25,38 +22,26 @@ const pad = (n: number) => String(n).padStart(2, "0");
 function Unit({ value, name }: { value: number | null; name: string }) {
   const text = value === null ? "--" : pad(value);
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex min-w-[2.4ch] flex-col items-center">
       <span
         aria-hidden="true"
-        className="inline-flex min-w-[2ch] justify-center font-mono text-[clamp(1.75rem,1rem+3.5vw,3.5rem)] leading-none font-medium text-paper-100 tabular-nums"
+        className="headline text-[clamp(2.5rem,1.6rem+3.6vw,4.5rem)] leading-none text-paper-100 tabular-nums"
       >
         {/* key change remounts the span, replaying the flip */}
-        <span key={text} className="digit-flip">
+        <span key={text} className="digit-flip inline-block">
           {text}
         </span>
       </span>
-      <span aria-hidden="true" className="mt-2 label text-ash-400">
+      <span aria-hidden="true" className="mt-2 text-small text-ash-400">
         {name}
       </span>
     </div>
   );
 }
 
-function Sep() {
-  return (
-    <span
-      aria-hidden="true"
-      className="pb-5 font-mono text-[clamp(1.5rem,0.8rem+3vw,3rem)] leading-none text-neon-cyan/60"
-    >
-      :
-    </span>
-  );
-}
-
-/** Mono DD : HH : MM : SS countdown with departure-board flip and a thin cyan line. */
+/** Days / hours / minutes / seconds to `target`, in the headline face with tabular figures. */
 export function VisaTimer({
   target,
-  since,
   label = "Visa expires in",
   className = "",
 }: VisaTimerProps) {
@@ -64,14 +49,9 @@ export function VisaTimer({
 
   if (target === null) {
     return (
-      <div
-        className={`inline-flex min-h-24 flex-col justify-center gap-2 border border-dashed border-ink-700 px-6 py-4 ${className}`}
-      >
-        <span className="label text-neon-cyan">{label}</span>
-        <span className="font-mono text-h3 tracking-[0.12em] text-paper-100 uppercase">
-          Dates to be announced
-        </span>
-      </div>
+      <p className={`text-lead text-ash-400 ${className}`}>
+        Dates are still to be announced.
+      </p>
     );
   }
 
@@ -83,16 +63,6 @@ export function VisaTimer({
   const mins = Math.floor((left % 3600) / 60);
   const secs = left % 60;
 
-  let progress = 0;
-  if (ready) {
-    if (since) {
-      const start = Math.floor(new Date(since).getTime() / 1000);
-      progress = Math.min(1, Math.max(0, (now - start) / Math.max(1, end - start)));
-    } else {
-      progress = ((now % 60) + 1) / 60;
-    }
-  }
-
   const finished = ready && left === 0;
   const srText = finished
     ? "The countdown has finished."
@@ -102,25 +72,16 @@ export function VisaTimer({
     <div
       role="timer"
       aria-label={`${label}: ${ready ? srText : "loading"}`}
-      className={`inline-flex min-h-24 flex-col gap-3 ${className}`}
+      className={`inline-flex flex-col items-center gap-4 ${className}`}
     >
-      <span aria-hidden="true" className="label text-neon-cyan">
-        {finished ? "The game has begun" : label}
+      <span aria-hidden="true" className="text-body text-ash-400">
+        {finished ? "The game has begun." : label}
       </span>
-      <div className="flex items-start gap-2 sm:gap-4">
+      <div className="flex items-start gap-5 sm:gap-8">
         <Unit value={ready ? days : null} name="Days" />
-        <Sep />
-        <Unit value={ready ? hours : null} name="Hrs" />
-        <Sep />
-        <Unit value={ready ? mins : null} name="Min" />
-        <Sep />
-        <Unit value={ready ? secs : null} name="Sec" />
-      </div>
-      <div aria-hidden="true" className="h-px w-full bg-ink-700">
-        <div
-          className="h-px origin-left bg-neon-cyan transition-transform duration-1000 ease-linear motion-reduce:transition-none"
-          style={{ transform: `scaleX(${progress})` }}
-        />
+        <Unit value={ready ? hours : null} name="Hours" />
+        <Unit value={ready ? mins : null} name="Minutes" />
+        <Unit value={ready ? secs : null} name="Seconds" />
       </div>
     </div>
   );

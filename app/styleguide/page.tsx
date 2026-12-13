@@ -407,7 +407,7 @@ export default function StyleguidePage() {
 
           <div>
             <p className="mb-4 label text-ash-400">
-              VisaTimer · with a target, then dates not set
+              VisaTimer: with a target, then with no dates yet
             </p>
             <div className="flex flex-wrap items-start gap-10">
               <VisaTimer target="2027-04-01T09:00:00+05:30" />
