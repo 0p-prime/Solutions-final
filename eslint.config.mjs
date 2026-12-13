@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     ".claude/**",
     "docs/**",
     "scripts/**",
+    // Python world pipeline (its venv ships third-party JS)
+    "world/**",
   ]),
 ]);
 
