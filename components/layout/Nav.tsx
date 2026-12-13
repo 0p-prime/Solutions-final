@@ -167,6 +167,7 @@ export function Nav({ links, registerUrl, homeLabel }: NavProps) {
         <Link
           href="/"
           aria-label={homeLabel}
+          data-duel-seal
           onClick={() => setOpen(false)}
           className="relative z-10 inline-flex size-11 items-center justify-center"
         >

@@ -12,6 +12,7 @@ import { SoundProvider } from "@/lib/sound";
 import { QualityOverlay } from "@/components/layout/QualityOverlay";
 import { Cursor } from "@/components/layout/Cursor";
 import { SlashTransition } from "@/components/layout/SlashTransition";
+import { DuelTrigger } from "@/components/easter-egg/DuelTrigger";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
 import { NAV_LINKS } from "@/components/layout/nav-links";
@@ -100,6 +101,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </SoundProvider>
           <QualityOverlay />
           <Cursor />
+          <DuelTrigger />
         </QualityProvider>
         <div className="paper-grain" aria-hidden="true" />
       </body>

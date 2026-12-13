@@ -458,3 +458,44 @@ html.has-cursor [contenteditable="true"] {
   box-shadow: 0 0 10px color-mix(in srgb, var(--color-blood-500) 70%, transparent);
   transform-origin: 0% 50%;
 }
+
+/* ---------- Hidden Duel (components/easter-egg/Duel.tsx) ---------- */
+.duel .duel-spade {
+  opacity: 0.12;
+  transition:
+    opacity 0.08s,
+    transform 0.08s;
+}
+.duel[data-phase="strike"] .duel-spade,
+.duel[data-phase="clear"] .duel-spade {
+  opacity: 1;
+}
+.duel[data-phase="strike"] {
+  background: color-mix(in srgb, var(--color-blood-700) 35%, var(--color-ink-950));
+}
+.duel[data-phase="strike"] .duel-spade {
+  transform: scale(1.12);
+}
+.duel[data-phase="still"] .duel-ring {
+  animation: duel-breathe 2.4s ease-in-out infinite;
+}
+.duel[data-phase="early"] .duel-spade,
+.duel[data-phase="late"] .duel-spade {
+  opacity: 0.35;
+  color: var(--color-paper-100);
+}
+@keyframes duel-breathe {
+  50% {
+    transform: scale(1.06);
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .duel .duel-ring {
+    animation: none !important;
+  }
+  .duel .duel-spade {
+    transition: none;
+    transform: none !important;
+  }
+}
