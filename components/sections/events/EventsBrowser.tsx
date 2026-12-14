@@ -120,7 +120,15 @@ export function EventsBrowser({
               mark(batch);
               gsap.fromTo(
                 batch,
-                { opacity: 0, y: 28, rotation: -3, scale: 0.96 },
+                // own layer while dealing: the printed card art is rasterised once,
+                // not repainted every frame of the tween
+                {
+                  opacity: 0,
+                  y: 28,
+                  rotation: -3,
+                  scale: 0.96,
+                  willChange: "transform,opacity",
+                },
                 {
                   opacity: 1,
                   y: 0,
@@ -129,7 +137,7 @@ export function EventsBrowser({
                   duration: duration.revealFast,
                   ease: ease.settle,
                   stagger: stagger.items,
-                  clearProps: "opacity,transform",
+                  clearProps: "opacity,transform,willChange",
                 },
               );
             },

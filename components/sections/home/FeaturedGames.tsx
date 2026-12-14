@@ -108,7 +108,9 @@ export function FeaturedGames({ games }: { games: FeaturedGame[] }) {
             <li
               key={g.slug}
               data-fan
-              className="md:[transform:rotate(var(--r))_translateY(var(--y))]"
+              // own layer on desktop: the fan is scrubbed every scroll frame, so the
+              // printed card is composited instead of repainted
+              className="md:[transform:rotate(var(--r))_translateY(var(--y))] md:will-change-transform"
               style={
                 {
                   "--r": `${ARC[i]?.rotation ?? 0}deg`,

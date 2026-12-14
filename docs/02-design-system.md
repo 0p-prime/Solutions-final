@@ -24,7 +24,7 @@
 >   `A · B · C` meta strings, **no** `→` characters (links get a lucide `ChevronRight`).
 >   `label` = small sentence-case Inter 500.
 > - **Shape:** tiles `rounded-tile` (28px) for big media/feature tiles, `rounded-tile-sm`
->   (18px) for small ones, playing cards keep `rounded-card` (12px), buttons are pills.
+>   (18px) for small ones, playing cards keep a real card's corner (`5.5cqw`, about 12px), buttons are pills.
 > - **Layout:** Apple product-page rhythm: big statement, generous space (`py-section-lg`
 >   between sections), text column ≤ 38rem, content max `max-w-content`. Left-aligned by
 >   default; centre only short statements.
@@ -101,7 +101,7 @@ they never overflow a 390px screen.
 
 - 4px base unit; section padding 96–160px desktop, 64–96px mobile.
 - 12-column grid desktop, 4-column mobile, max content width 1280px.
-- Corners: sharp (0–2px) for most UI; playing cards use 12px radius.
+- Corners: sharp (0–2px) for most UI; playing cards use a real card's corner (5.5% of the width).
 - Thin 1px hairline borders in `ink-700`; "cut" corners (a 45° clip) on HUD panels.
 
 ## Texture and graphic language
@@ -117,7 +117,7 @@ they never overflow a 390px screen.
 |---|---|
 | `Button` | Primary (blood red, text "Enter the game →"), secondary (outline), ghost. Hover: a quick blade-shine sweep. Min tap size 44px |
 | `SuitIcon` | ♠♥♦♣ as crisp SVGs in suit colour |
-| `PlayingCard` | 2.5:3.5 ratio. Front: rank + suit + event name + mono "GAME" label. Back: Solutions seal pattern. 3D tilt on hover, flip on click (CSS 3D, not WebGL) |
+| `PlayingCard` | A real printed card from a physical deck, 5:7 (see "Playing cards" below). Front: corner indices, pips / court panel / ace, the event name as a caption. Back: oxblood lacquer with the cut-spade motif. 3D tilt, edge, flip (CSS 3D, not WebGL) |
 | `VisaTimer` | Mono countdown `DD : HH : MM : SS` with a thin cyan progress line |
 | `SectionHeader` | Kanji watermark + mono label + display title + brush underline |
 | `SlashTransition` | Full-screen diagonal red slash used between routes |
@@ -127,3 +127,39 @@ they never overflow a 390px screen.
 
 Every component must have hover, focus-visible (clear red/white outline), active and
 disabled states, and must work with reduced motion.
+
+## Playing cards (December 2026)
+
+The human found the dark UI-tile cards "very AI" and asked for **real deck cards, a little
+rusty, with thickness**. `components/ui/PlayingCard.tsx` + `card-art.tsx`, utilities
+`pc-*` in `app/globals.css`.
+
+- **Stock and print.** Ivory card stock (`#ebe2ce` + `public/images/cards/stock.webp`).
+  A **four-colour deck** so suits keep their identity as ink: spades `#1f1b17`, hearts
+  `#9a1428`, diamonds `#184c80`, clubs `#175a3b`; captions in warm black, prize in
+  `#654813`. Every ink is at least 4.5:1 on the darkest stained stock where print sits
+  (the generator prints the check). The UI suit colours stay for icons on black.
+- **Layout (in `cqw`, so it scales with the card).** Rank over pip in two corners
+  (Shippori Mincho B1 700, "10" condensed); a printed rule-and-hairline frame between
+  them; inside it the pips in classic positions for 2-10 (lower half printed upside
+  down), a framed pip with rings for the ace, and for K/Q/J a double-ended court panel
+  (original emblem over pip, mirrored below a ruled divider: K a crown, Q a coronet,
+  J a katana) on a faint hatched suit tint; below a rule, the **event name as a caption**
+  (size steps down for long names, max 3 lines), with prize and mode in small print.
+  Radius `5.5cqw` (a real card's corner).
+- **Age.** A transparent wear layer over the ink (`wear-1..3.webp`, ~21 KB each; chosen
+  per card from a hash, mirrored / rotated for 12 looks): faint rust tide-line stains near
+  edges and corners, foxing, a few tiny dried blood specks, edge grime, rubbed corners,
+  specks where the ink has lifted. "A little rusty", never a prop.
+- **Back.** Like a real deck: an ivory margin around a printed oxblood field with a fine
+  lattice and a brass double rule (`back.webp`, 33 KB), the cut-spade motif as inline SVG
+  (crisp when the morph fills the screen), the same wear on top.
+- **Thickness.** Flat link cards: a three-step stacked edge under the face (box-shadow in
+  stock greys) that slides toward the side turning away as the card tilts (`--ex/--ey`).
+  3D cards (`[data-3d]`: flip cards and the morph clone): four side walls, a core filling
+  the rounded corners, face and back at plus/minus half the thickness.
+- **Textures** are original and procedural: `scripts/cards/make_card_textures.py`
+  (numpy + scipy + Pillow, fixed seeds), static WebP, no CSS filters or blend modes.
+- **Performance.** The fan's `<li>`s are their own layers (`will-change: transform`,
+  they are scrubbed every scroll frame); /events deal-in promotes cards only while
+  dealing; card textures are decoded at idle by `CardMorph`.

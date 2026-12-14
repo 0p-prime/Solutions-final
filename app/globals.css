@@ -344,12 +344,168 @@ html.lenis body {
   opacity: 0;
   pointer-events: none;
 }
-.card-morph-clone {
+/* fixed size container for the clone (cqw units); never transformed itself */
+.card-morph-box {
   position: fixed;
-  top: 0;
-  left: 0;
   z-index: 9981;
   pointer-events: none;
-  will-change: transform;
-  filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.55));
+}
+/* the clone is a 3D card (real edge and back): no filter or containment here, they would
+   flatten the 3D */
+.card-morph-clone {
+  position: absolute;
+  inset: 0;
+  will-change: transform; /* not opacity: that would flatten the 3D as well */
+  transform-style: preserve-3d;
+}
+/* the suit colour washing over the screen as the card is passed through (flat, no blend) */
+.card-morph-flood {
+  position: fixed;
+  inset: 0;
+  z-index: 9982;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- real playing card (components/ui/PlayingCard.tsx, docs/02 Cards) ---------- */
+/*
+ * A printed card from a physical deck: ivory stock (static WebP, no filters), ink art on
+ * top, then a transparent wear layer (rust tide-lines, foxing, edge grime, rubbed corners)
+ * over the ink. Textures: scripts/cards/make_card_textures.py (original, procedural).
+ * Thickness: flat link cards fake the edge with a stacked shadow that slides with the
+ * tilt (--ex/--ey, set by the pointer); 3D cards ([data-3d]: flip cards, the morph clone)
+ * get real side walls, a core for the rounded corners and a back face.
+ */
+.pc-body {
+  --pc-t: max(2px, 1cqw); /* card thickness */
+  --pc-r: 5.5cqw; /* corner radius, like a real 63 mm card */
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: var(--pc-r);
+}
+.pc-body[data-3d] {
+  transform-style: preserve-3d;
+}
+.pc-face,
+.pc-back {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--pc-r);
+  backface-visibility: hidden;
+}
+.pc-face {
+  color: #1f1b17;
+  background: #ebe2ce url("/images/cards/stock.webp") 0 0 / 100% 100% no-repeat;
+  /* the card's edge, stacked stock seen from just above; slides out as the card tilts */
+  box-shadow:
+    calc(var(--ex, 0px) * 0.34) calc(var(--ey, 0px) * 0.34 + 0.8px) 0 0 #d4c9b1,
+    calc(var(--ex, 0px) * 0.67) calc(var(--ey, 0px) * 0.67 + 1.6px) 0 0 #b4a88f,
+    var(--ex, 0px) calc(var(--ey, 0px) + 2.4px) 0 0 #847a66;
+  transition: box-shadow 0.15s ease-out;
+}
+.pc-back {
+  background: #3a0a10 url("/images/cards/back.webp") 0 0 / 100% 100% no-repeat;
+}
+.pc-body:not([data-3d]) > :is(.pc-back, .pc-core, .pc-side) {
+  display: none;
+}
+.pc-body[data-3d] > .pc-face {
+  transform: translateZ(calc(var(--pc-t) / 2));
+  box-shadow: none;
+}
+.pc-body[data-3d] > .pc-back {
+  transform: rotateY(180deg) translateZ(calc(var(--pc-t) / 2));
+}
+.pc-core {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: var(--pc-r);
+  background: #a3967c;
+}
+.pc-side {
+  position: absolute;
+  display: block;
+  background: #b9ac91;
+}
+.pc-side-l,
+.pc-side-r {
+  top: var(--pc-r);
+  bottom: var(--pc-r);
+  width: var(--pc-t);
+  transform: rotateY(90deg);
+}
+.pc-side-l {
+  left: calc(var(--pc-t) / -2);
+}
+.pc-side-r {
+  right: calc(var(--pc-t) / -2);
+  background: #9a8d76;
+}
+.pc-side-t,
+.pc-side-b {
+  left: var(--pc-r);
+  right: var(--pc-r);
+  height: var(--pc-t);
+  transform: rotateX(90deg);
+}
+.pc-side-t {
+  top: calc(var(--pc-t) / -2);
+  background: #c6baa0;
+}
+.pc-side-b {
+  bottom: calc(var(--pc-t) / -2);
+  background: #8f836d;
+}
+.pc-wear {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  background: url("/images/cards/wear-1.webp") 0 0 / 100% 100% no-repeat;
+}
+.pc-wear[data-wear="2"] {
+  background-image: url("/images/cards/wear-2.webp");
+}
+.pc-wear[data-wear="3"] {
+  background-image: url("/images/cards/wear-3.webp");
+}
+.pc-wear[data-turn="1"] {
+  transform: scaleX(-1);
+}
+.pc-wear[data-turn="2"] {
+  transform: rotate(180deg);
+}
+.pc-wear[data-turn="3"] {
+  transform: scaleY(-1);
+}
+/* printed frame: a rule with a hairline inside, between the corner indices */
+.pc-frame {
+  position: absolute;
+  inset: 5.5cqw 16cqw;
+  display: block;
+  border: max(1px, 0.45cqw) solid currentColor;
+  border-radius: 1cqw;
+}
+.pc-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0.9cqw;
+  border: max(0.5px, 0.2cqw) solid color-mix(in srgb, currentColor 55%, transparent);
+  border-radius: 0.6cqw;
+  pointer-events: none;
+}
+/* caption plate: the game's name, ruled off under the pips like a tarot title */
+.pc-plate {
+  position: absolute;
+  inset: 97.5cqw 1.8cqw 1.8cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.4cqw 1.6cqw 0.8cqw;
+  border-top: max(1px, 0.3cqw) solid currentColor;
+  text-align: center;
 }

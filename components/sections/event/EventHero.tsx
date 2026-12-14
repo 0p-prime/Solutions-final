@@ -3,8 +3,9 @@ import { PlaceholderBadge, PlayingCard, SUIT_META } from "@/components/ui";
 import { buildFacts, RANK_NAME } from "./event-utils";
 
 /**
- * The event's card, large. It carries data-event-hero={slug} so the /events card can
- * morph into it (components/layout/CardMorph), and data-gs="card" for the entrance.
+ * The event's card, large (a flip card: click to see its back). It carries
+ * data-event-hero={slug}, which CardMorph waits for before it opens onto the page, and
+ * data-gs="card" for the entrance.
  */
 export function EventHeroCard({ event }: { event: EventItem }) {
   return (

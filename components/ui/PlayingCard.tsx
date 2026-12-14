@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type CSSProperties, type PointerEvent } from "react";
+import { useState, type CSSProperties, type PointerEvent } from "react";
 import type { Rank, Suit } from "@/lib/data";
-import { SuitIcon } from "./SuitIcon";
+import { BackMotif, CardCentre, PipIcon, SUIT_INK } from "./card-art";
 import { SUIT_META } from "./suits";
 
 type CardMode = "online" | "offline" | "hybrid";
@@ -11,32 +11,31 @@ type CardMode = "online" | "offline" | "hybrid";
 interface PlayingCardProps {
   rank: Rank;
   suit: Suit;
-  /** Event name shown on the front. */
+  /** Event name, printed as the card's caption. */
   name: string;
   /** Optional small line above the name (none by default). */
   label?: string;
-  /** Start face-down (shows the seal). Ignored when `href` is set. */
+  /** Start face-down (shows the back). Ignored when `href` is set. */
   defaultFlipped?: boolean;
   className?: string;
   /**
    * Makes the card a link (e.g. to `/events/[slug]`) instead of a flip button. Tilt
-   * stays; there is no flip, so the front face is the only face rendered.
+   * stays; there is no flip on the page (the card morph turns it over on the way out).
    */
   href?: string;
-  /** Event slug, set as `data-event-slug` on the link (hook for the card-to-detail morph). */
+  /** Event slug, set as `data-event-slug` on the link (hook for the card-to-event morph). */
   slug?: string;
-  /** Pre-formatted prize (e.g. "₹15,000"). Shown on the front when set; null/undefined hides it. */
+  /** Pre-formatted prize (e.g. "₹15,000"). Printed at the foot when set. */
   prize?: string | null;
-  /** Event mode, shown on the front when set. */
+  /** Event mode, printed at the foot when set. */
   mode?: CardMode | null;
-  /**
-   * Style for the front face element (`[data-card-face]`), e.g. a `viewTransitionName`
-   * for the shared-element morph.
-   */
+  /** Style for the front face element (`[data-card-face]`). */
   faceStyle?: CSSProperties;
 }
 
 const MAX_TILT = 8; // degrees (docs/04)
+/** How far (px) the stacked card edge slides out from under the face at full tilt. */
+const EDGE_TRAVEL = 18;
 
 const RANK_NAME: Partial<Record<Rank, string>> = {
   A: "Ace",
@@ -45,92 +44,57 @@ const RANK_NAME: Partial<Record<Rank, string>> = {
   J: "Jack",
 };
 
+/** Full wording for screen readers; the printed card uses the short form. */
 const MODE_TEXT: Record<CardMode, string> = {
   online: "Online",
   offline: "Offline",
   hybrid: "Online + offline",
 };
+const MODE_PRINT: Record<CardMode, string> = {
+  online: "Online",
+  offline: "Offline",
+  hybrid: "Hybrid",
+};
 
-/** Shippo (seven treasures) rings tile seamlessly; blood-700 on ink-900 reads as a seal field. */
-function CardBack() {
-  const id = useId();
-  const pid = `shippo-${id.replace(/:/g, "")}`;
-  return (
-    <svg
-      viewBox="0 0 250 350"
-      className="absolute inset-0 size-full"
-      aria-hidden="true"
-      focusable="false"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      <defs>
-        <pattern id={pid} width="28" height="28" patternUnits="userSpaceOnUse">
-          <g fill="none" className="stroke-blood-700" strokeWidth="1">
-            <circle cx="0" cy="0" r="14" />
-            <circle cx="28" cy="0" r="14" />
-            <circle cx="0" cy="28" r="14" />
-            <circle cx="28" cy="28" r="14" />
-            <circle cx="14" cy="14" r="14" />
-          </g>
-        </pattern>
-      </defs>
-      <rect width="250" height="350" className="fill-ink-900" />
-      <rect width="250" height="350" fill={`url(#${pid})`} opacity="0.7" />
-      <rect
-        x="14"
-        y="14"
-        width="222"
-        height="322"
-        rx="6"
-        fill="none"
-        strokeWidth="1.5"
-        className="stroke-gold-400/70"
-      />
-      <rect x="62" y="112" width="126" height="126" rx="8" className="fill-ink-900" />
-      <svg x="70" y="120" width="110" height="110" viewBox="0 0 64 64">
-        <rect x="2" y="2" width="60" height="60" rx="5" className="fill-blood-500" />
-        <rect
-          x="7"
-          y="7"
-          width="50"
-          height="50"
-          rx="2"
-          fill="none"
-          strokeWidth="1.5"
-          className="stroke-paper-50/80"
-        />
-        <circle
-          cx="32"
-          cy="32"
-          r="13"
-          fill="none"
-          strokeWidth="3"
-          className="stroke-paper-50"
-        />
-        <path d="M13 51L51 13" strokeWidth="4.5" className="stroke-blood-500" />
-        <path d="M15 49L49 15" strokeWidth="2" className="stroke-ink-950" />
-      </svg>
-    </svg>
-  );
+/** Stable small hash so each card gets its own wear (3 textures x 4 orientations). */
+function wearOf(key: string) {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  h >>>= 0;
+  return { wear: (h % 3) + 1, turn: (h >>> 3) % 4 };
 }
 
-function Corner({ rank, suit, flip }: { rank: Rank; suit: Suit; flip?: boolean }) {
+/** Caption size steps down for long names so they stay on at most three lines. */
+function captionSize(name: string) {
+  const n = name.length;
+  if (n <= 12) return "text-[7.2cqw]";
+  if (n <= 20) return "text-[6.4cqw]";
+  if (n <= 30) return "text-[5.6cqw]";
+  return "text-[5cqw]";
+}
+
+function Index({ rank, suit, flip }: { rank: Rank; suit: Suit; flip?: boolean }) {
   return (
     <span
       aria-hidden="true"
       className={`absolute flex w-[12cqw] flex-col items-center leading-none ${
-        flip ? "right-[6%] bottom-[4.5%] rotate-180" : "top-[4.5%] left-[6%]"
+        flip ? "right-[2.2cqw] bottom-[4cqw] rotate-180" : "top-[4cqw] left-[2.2cqw]"
       }`}
+      style={{ color: SUIT_INK[suit] }}
     >
-      <span className="font-display text-[12cqw] font-bold tracking-[-0.04em] text-paper-100">
+      <span
+        className={`font-display text-[12.5cqw] leading-[0.95] font-bold ${
+          rank === "10" ? "scale-x-[0.8] -tracking-[0.06em]" : ""
+        }`}
+      >
         {rank}
       </span>
-      <SuitIcon suit={suit} size="7.5cqw" className="mt-[1.5cqw]" />
+      <PipIcon suit={suit} className="mt-[1cqw] size-[7cqw]" />
     </span>
   );
 }
 
-interface FrontProps {
+interface FaceProps {
   rank: Rank;
   suit: Suit;
   name: string;
@@ -138,63 +102,86 @@ interface FrontProps {
   prize?: string | null;
   mode?: CardMode | null;
   style?: CSSProperties;
+  wear: number;
+  turn: number;
 }
 
 /**
- * The front face: one element ([data-card-face]) so the card morph can clone it. A real
- * card: rank and pip in the corners, one large pip, the game's name set in the display
- * face. Prize and mode sit quietly at the foot when given.
+ * The front: one element ([data-card-face]) so the card morph can clone it. Ivory stock,
+ * indices in two corners, a ruled frame holding the pips (or court panel) and a caption
+ * plate with the game's name, like a printed card. The wear layer sits over the ink.
  */
-function Front({ rank, suit, name, label, prize, mode, style }: FrontProps) {
+function Face({ rank, suit, name, label, prize, mode, style, wear, turn }: FaceProps) {
   const hasMeta = Boolean(prize) || Boolean(mode);
   return (
-    <span
-      data-card-face=""
-      className="absolute inset-0 overflow-hidden rounded-card border border-paper-100/12 bg-ink-900 transition-[border-color] duration-200 backface-hidden group-hover:border-paper-100/30 motion-reduce:transition-none"
-      style={style}
-    >
-      <Corner rank={rank} suit={suit} />
-      <Corner rank={rank} suit={suit} flip />
-      <span
-        className={`absolute inset-x-[16%] flex flex-col items-center justify-center text-center ${
-          hasMeta ? "top-[14%] bottom-[28%]" : "top-[16%] bottom-[16%]"
-        }`}
-      >
-        <SuitIcon suit={suit} size={hasMeta ? "26cqw" : "32cqw"} />
-        {label && (
-          <span className="mt-[5cqw] text-[max(0.625rem,3.6cqw)] font-medium text-ash-400">
-            {label}
+    <span data-card-face="" className="pc-face" style={style}>
+      <Index rank={rank} suit={suit} />
+      <Index rank={rank} suit={suit} flip />
+      {/* printed frame: a rule and a hairline */}
+      <span aria-hidden="true" className="pc-frame">
+        <span className="absolute inset-x-[3cqw] top-[2.6cqw] aspect-[100/150]">
+          <CardCentre rank={rank} suit={suit} />
+        </span>
+        <span className="pc-plate">
+          {label && (
+            <span className="mb-[1cqw] text-[max(0.5625rem,3.8cqw)] font-medium opacity-75">
+              {label}
+            </span>
+          )}
+          <span
+            className={`my-auto line-clamp-3 font-display leading-[1.08] font-bold text-balance ${captionSize(name)}`}
+          >
+            {name}
           </span>
-        )}
-        <span
-          className={`${label ? "mt-[1.5cqw]" : "mt-[6cqw]"} line-clamp-4 font-display text-[max(1rem,8.4cqw)] leading-[1.1] font-bold text-balance text-paper-100`}
-        >
-          {name}
+          {hasMeta && (
+            <span className="flex w-full items-baseline justify-between gap-[2cqw] pt-[1.2cqw] font-display text-[max(0.5625rem,4.4cqw)] leading-none font-medium">
+              <span className="text-[#654813] tabular-nums">{prize}</span>
+              {mode && <span className="opacity-80">{MODE_PRINT[mode]}</span>}
+            </span>
+          )}
         </span>
       </span>
-      {hasMeta && (
-        <span className="absolute bottom-[6%] left-[7%] flex max-w-[64%] flex-col items-start gap-[1.8cqw] leading-none">
-          {prize && (
-            <span className="text-[max(0.8125rem,5.6cqw)] font-semibold tracking-[-0.01em] text-gold-400 tabular-nums">
-              {prize}
-            </span>
-          )}
-          {mode && (
-            <span className="text-[max(0.6875rem,3.8cqw)] font-medium text-ash-400">
-              {MODE_TEXT[mode]}
-            </span>
-          )}
-        </span>
-      )}
+      <span aria-hidden="true" className="pc-wear" data-wear={wear} data-turn={turn} />
+    </span>
+  );
+}
+
+/** The back: ivory margin, printed oxblood field, the cut-spade motif; same wear on top. */
+function Back({ wear, turn }: { wear: number; turn: number }) {
+  return (
+    <span data-card-back="" aria-hidden="true" className="pc-back">
+      <span className="absolute top-1/2 left-1/2 size-[34cqw] -translate-1/2">
+        <BackMotif />
+      </span>
+      <span className="pc-wear" data-wear={wear} data-turn={(turn + 2) % 4} />
     </span>
   );
 }
 
 /**
- * Playing card, 2.5:3.5, 12px radius. CSS-3D tilt toward the pointer (max 8 degrees).
- * Without `href` it flips on click / Enter / Space; with `href` it is a link
- * (no flip) carrying `data-event-slug`. Tilt is skipped for touch pointers and reduced
- * motion; flip then becomes an instant swap. Width comes from the parent.
+ * The card's thickness for 3D views (flip, the morph clone): four side walls plus a core
+ * that fills the rounded corners. Not drawn for flat link cards (CSS), which fake the edge
+ * with a stacked shadow that slides with the tilt.
+ */
+function Slab() {
+  return (
+    <>
+      <span aria-hidden="true" className="pc-core" />
+      <span aria-hidden="true" className="pc-side pc-side-l" />
+      <span aria-hidden="true" className="pc-side pc-side-r" />
+      <span aria-hidden="true" className="pc-side pc-side-t" />
+      <span aria-hidden="true" className="pc-side pc-side-b" />
+    </>
+  );
+}
+
+/**
+ * A real printed playing card, 5:7. CSS-3D tilt toward the pointer (max 8 degrees); the
+ * card edge slides out from under the face as it tilts. Without `href` it flips on click
+ * / Enter / Space and shows the card back and its edge mid-turn; with `href` it is a link
+ * carrying `data-event-slug` (CardMorph clones its body for the open-a-world transition).
+ * Tilt is skipped for touch pointers and reduced motion; flip then becomes an instant swap.
+ * Width comes from the parent.
  */
 export function PlayingCard({
   rank,
@@ -211,6 +198,7 @@ export function PlayingCard({
 }: PlayingCardProps) {
   const [flipped, setFlipped] = useState(defaultFlipped);
   const meta = SUIT_META[suit];
+  const { wear, turn } = wearOf(`${suit}${rank}${name}`);
 
   const onMove = (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
@@ -219,23 +207,29 @@ export function PlayingCard({
     const r = el.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width; // 0..1
     const py = (e.clientY - r.top) / r.height;
-    el.style.setProperty("--rx", `${((0.5 - py) * 2 * MAX_TILT).toFixed(2)}deg`);
-    el.style.setProperty("--ry", `${((px - 0.5) * 2 * MAX_TILT).toFixed(2)}deg`);
+    const rx = (0.5 - py) * 2 * MAX_TILT;
+    const ry = (px - 0.5) * 2 * MAX_TILT;
+    const rad = Math.PI / 180;
+    el.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+    // the side turning away from the viewer shows its edge
+    el.style.setProperty("--ex", `${(-Math.sin(ry * rad) * EDGE_TRAVEL).toFixed(2)}px`);
+    el.style.setProperty("--ey", `${(Math.sin(rx * rad) * EDGE_TRAVEL).toFixed(2)}px`);
   };
   const onLeave = (e: PointerEvent<HTMLElement>) => {
     const el = e.currentTarget;
-    el.style.setProperty("--rx", "0deg");
-    el.style.setProperty("--ry", "0deg");
+    for (const p of ["--rx", "--ry"]) el.style.setProperty(p, "0deg");
+    for (const p of ["--ex", "--ey"]) el.style.setProperty(p, "0px");
   };
 
   const tilt: CSSProperties = {
     transform: "rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))",
   };
   const interactive =
-    "group relative block size-full cursor-pointer rounded-card transition-transform duration-150 ease-out transform-3d active:scale-[0.98] motion-reduce:transition-none";
+    "group pc-card relative block size-full cursor-pointer rounded-[5.5cqw] transition-transform duration-150 ease-out transform-3d active:scale-[0.98] motion-reduce:transition-none";
   const rankName = RANK_NAME[rank] ?? rank;
-  const front = (
-    <Front
+  const face = (
+    <Face
       rank={rank}
       suit={suit}
       name={name}
@@ -243,6 +237,8 @@ export function PlayingCard({
       prize={prize}
       mode={mode}
       style={faceStyle}
+      wear={wear}
+      turn={turn}
     />
   );
 
@@ -258,13 +254,19 @@ export function PlayingCard({
         <Link
           href={href}
           data-event-slug={slug}
+          data-suit={suit}
           onPointerMove={onMove}
           onPointerLeave={onLeave}
           aria-label={parts.join(", ")}
           className={interactive}
           style={tilt}
         >
-          {front}
+          {/* flat on the page; CardMorph clones this body and turns it 3D */}
+          <span data-card-body="" className="pc-body">
+            <Slab />
+            {face}
+            <Back wear={wear} turn={turn} />
+          </span>
         </Link>
       </div>
     );
@@ -286,17 +288,14 @@ export function PlayingCard({
         style={tilt}
       >
         <span
-          className="absolute inset-0 block transition-transform duration-[650ms] ease-(--ease-settle) transform-3d motion-reduce:transition-none"
+          data-card-body=""
+          data-3d=""
+          className="pc-body transition-transform duration-[650ms] ease-(--ease-settle) motion-reduce:transition-none"
           style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
         >
-          {front}
-          {/* Back */}
-          <span
-            className="absolute inset-0 overflow-hidden rounded-card border border-gold-400/40 backface-hidden"
-            style={{ transform: "rotateY(180deg)" }}
-          >
-            <CardBack />
-          </span>
+          <Slab />
+          {face}
+          <Back wear={wear} turn={turn} />
         </span>
       </button>
     </div>
