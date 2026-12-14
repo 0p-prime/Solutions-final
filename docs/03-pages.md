@@ -92,7 +92,7 @@ The same technique (adapted) drives the lower home sections (featured games onwa
 Rebuilt 2026-12-13 (doc 10) on the camera technique of reference video 1.
 
 - **Stage** (`components/sections/gallery/GalleryStage.tsx` + `components/three/GalleryCanvas.tsx`):
-  a sticky section ~3.6 screens tall. An original 35 mm SLR (`public/models/camera.glb`,
+  a sticky section ~6 screens tall. An original 35 mm SLR (`public/models/camera.glb`,
   `scripts/blender/camera.py`) sits at the centre of a ring of frames in one R3F scene.
   Scroll beats: rest (three near frames, the far row dim behind the camera) → the view
   rises so the far row becomes the ring around the camera → the ring orbits while the

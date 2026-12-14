@@ -15,8 +15,9 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { canvasDpr } from "@/lib/three-dpr";
 import { whenScrollQuiet } from "@/lib/scroll-quiet";
 
-/** Scroll progress of the gallery stage (0..1), written by the DOM section, read per frame. */
-export const galleryStage = { p: 0 };
+/** Scroll progress of the gallery stage (0..1), written by the DOM section, read per frame;
+ *  `shown` is the damped, speed-capped progress the camera is actually at. */
+export const galleryStage = { p: 0, shown: 0 };
 /** The damped progress the scene actually shows (written by Rig, read by the frames). */
 const shown = { p: 0 };
 
@@ -69,15 +70,16 @@ interface Shot {
  */
 const SHOTS: Shot[] = [
   { at: 0, cam: [0, 0.3, 3.0], look: [0, 0.1, 0], fov: 36, yaw: -0.5, ring: 0 },
-  { at: 0.27, cam: [0, 0.46, 2.5], look: [0, 0.1, 0], fov: 38, yaw: -0.62, ring: -0.12 },
-  { at: 0.5, cam: [0.7, 0.5, 1.9], look: [0, 0.1, 0], fov: 38, yaw: -1.35, ring: -1.0 },
+  { at: 0.27, cam: [0, 0.46, 2.5], look: [0, 0.1, 0], fov: 38, yaw: -0.62, ring: -0.3 },
+  // the ring turns a full circle while the SLR rolls, so every photo passes the camera
+  { at: 0.5, cam: [0.7, 0.5, 1.9], look: [0, 0.1, 0], fov: 38, yaw: -1.35, ring: -2.6 },
   {
     at: 0.7,
     cam: [-0.5, 0.38, 1.85],
     look: [0, 0.1, 0],
     fov: 37,
     yaw: -0.55,
-    ring: -1.9,
+    ring: -4.9,
   },
   {
     at: 0.86,
@@ -85,7 +87,7 @@ const SHOTS: Shot[] = [
     look: [0, LENS_Y, 0],
     fov: 34,
     yaw: 0,
-    ring: -2.2,
+    ring: -6.0,
   },
   {
     at: 1,
@@ -93,9 +95,12 @@ const SHOTS: Shot[] = [
     look: [0, LENS_Y, -2],
     fov: 30,
     yaw: 0,
-    ring: -2.4,
+    ring: -6.4,
   },
 ];
+
+/** Most stage progress the camera covers per second (the whole stage takes >= ~3.5 s). */
+const MAX_RATE = 0.28;
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -386,8 +391,13 @@ function Rig({
   useFrame(({ camera, size, pointer, clock }, dt) => {
     const d = Math.min(dt, 0.05);
     // damped progress: scroll scrubs, the camera glides (weighty, no overshoot)
-    p.current = THREE.MathUtils.damp(p.current, galleryStage.p, 3.5, d);
+    // and never faster than MAX_RATE: a fast flick still plays the roll and the dive into
+    // the lens instead of jumping past them
+    const next = THREE.MathUtils.damp(p.current, galleryStage.p, 3.5, d);
+    const step = MAX_RATE * d;
+    p.current += Math.min(step, Math.max(-step, next - p.current));
     shown.p = p.current;
+    galleryStage.shown = p.current;
     const s = shotAt(p.current, cam, look);
     pos.current.lerp(cam, 1 - Math.exp(-7 * d));
     tgt.current.lerp(look, 1 - Math.exp(-7 * d));

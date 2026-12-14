@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/cn";
 import { useQuality } from "@/lib/quality-provider";
 import type { Tier } from "@/lib/quality";
@@ -83,7 +83,7 @@ function Still({
 
 /**
  * The /gallery stage (reference video 1): a film camera at the centre of a ring of frames.
- * The section is ~3.6 screens tall with a sticky stage; scroll drives the camera (rest,
+ * The section is ~6 screens tall with a sticky stage; scroll drives the camera (rest,
  * pull up into the ring, orbit, dolly into the lens) while a short caption crossfades per
  * chapter. 3D on High/Medium; stills of the same stage on phones and Lite; no pin with
  * reduced motion or without WebGL. Every frame is also in the grid below.
@@ -128,6 +128,17 @@ export function GalleryStage({ label, chapters, ring }: Props) {
     return () => obs.disconnect();
   }, [mode]);
 
+  const live3d = mode === "stage3d" && ready3d && !failed;
+  const show = useCallback(
+    (p: number) => {
+      setChapter(chapterAt(p, chapters.length));
+      // the dolly ends in black; the grid below then scrolls up on the same black
+      if (fade.current)
+        fade.current.style.opacity = String(Math.min(1, Math.max(0, (p - 0.9) / 0.08)));
+    },
+    [chapters.length],
+  );
+
   useGSAP(
     () => {
       if (mode === "static" || !root.current) return;
@@ -136,20 +147,23 @@ export function GalleryStage({ label, chapters, ring }: Props) {
         start: "top top",
         end: "bottom bottom",
         onUpdate: (self) => {
-          const p = self.progress;
-          galleryStage.p = p;
-          setChapter(chapterAt(p, chapters.length));
-          // the dolly ends in black; the grid below then scrolls up on the same black
-          if (fade.current)
-            fade.current.style.opacity = String(
-              Math.min(1, Math.max(0, (p - 0.9) / 0.08)),
-            );
+          galleryStage.p = self.progress;
+          if (!live3d) show(self.progress);
         },
       });
       galleryStage.p = st.progress;
-      return () => st.kill();
+      // with the 3D stage live, captions and the closing fade follow the camera, not the
+      // scrollbar: the camera is speed-capped, so after a fast flick it is still rolling
+      // and diving into the lens, and the fade must not cover it
+      const tick = () => show(galleryStage.shown);
+      if (live3d) gsap.ticker.add(tick);
+      else show(st.progress);
+      return () => {
+        st.kill();
+        gsap.ticker.remove(tick);
+      };
     },
-    { scope: root, dependencies: [mode, chapters.length] },
+    { scope: root, dependencies: [mode, chapters.length, live3d, show] },
   );
 
   const onReady = useCallback(() => setReady3d(true), []);
@@ -210,7 +224,7 @@ export function GalleryStage({ label, chapters, ring }: Props) {
       aria-label={label}
       data-stage={mode}
       data-stage-ready={show3d && ready3d ? "" : undefined}
-      className="relative h-[360vh]"
+      className="relative h-[600vh]"
     >
       <div className="sticky top-0 h-dvh overflow-hidden bg-black">
         {/* stills: the whole stage on phones/Lite, the poster under the canvas until it is warm */}
