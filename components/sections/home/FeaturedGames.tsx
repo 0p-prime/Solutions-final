@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap";
 import { PlayingCard, SectionHeader } from "@/components/ui";
@@ -81,6 +81,50 @@ export function FeaturedGames({ games }: { games: FeaturedGame[] }) {
     { scope: root },
   );
 
+  // Get the fan ready while the page is idle, long before it scrolls in: decode its
+  // engraved plates, then paint one card once, tiny and almost transparent, for a few
+  // frames. That first raster compiles the GPU pipelines a printed card needs (images in
+  // rounded clips, its type, its pips), which otherwise all land in the single frame where
+  // the fan first appears (measured 167-233 ms there on a Radeon 780M; ~100 ms warmed).
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let warm: HTMLElement | null = null;
+    let timer = 0;
+    const run = () => {
+      const decodes = [...el.querySelectorAll<HTMLImageElement>("img")].map((img) => {
+        img.loading = "eager";
+        return img.decode().catch(() => {});
+      });
+      const body = el.querySelector("[data-card-body]");
+      if (!body) return;
+      void Promise.all(decodes).then(() => {
+        warm = document.createElement("div");
+        warm.setAttribute("aria-hidden", "true");
+        warm.inert = true;
+        warm.style.cssText =
+          "position:fixed;left:0;bottom:0;width:40px;height:56px;opacity:0.02;pointer-events:none;z-index:1;container-type:inline-size";
+        warm.appendChild(body.cloneNode(true));
+        document.body.appendChild(warm);
+        timer = window.setTimeout(() => warm?.remove(), 200);
+      });
+    };
+    let cancel: () => void;
+    // Safari has no requestIdleCallback (the DOM types say it always exists)
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(run, { timeout: 5000 });
+      cancel = () => window.cancelIdleCallback(id);
+    } else {
+      const t = setTimeout(run, 2000);
+      cancel = () => clearTimeout(t);
+    }
+    return () => {
+      cancel();
+      clearTimeout(timer);
+      warm?.remove();
+    };
+  }, []);
+
   if (games.length === 0) return null;
 
   return (
@@ -127,6 +171,7 @@ export function FeaturedGames({ games }: { games: FeaturedGame[] }) {
                 name={g.name}
                 prize={g.prize}
                 mode={g.mode}
+                artSizes="(min-width: 1280px) 200px, (min-width: 768px) 15vw, 32vw"
               />
               <p className="mt-4 text-center text-small text-ash-400">{g.kind}</p>
             </li>

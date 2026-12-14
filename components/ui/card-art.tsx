@@ -1,18 +1,63 @@
 import type { Rank, Suit } from "@/lib/data";
+import eventsJson from "@/data/events.json";
+import siteJson from "@/data/site.json";
 import { SEAL_SPADE } from "./Seal";
 
 /**
- * Printed art for the playing card (components/ui/PlayingCard). Original drawings: a
- * four-colour deck (black spades, red hearts, blue diamonds, green clubs) so each suit
- * keeps its identity while reading as ink on card stock. Inks are dark enough for 4.5:1
- * on the darkest stained stock (checked by scripts/cards/make_card_textures.py).
+ * Printed art for the playing card (components/ui/PlayingCard), docs/02 "Playing cards".
+ * Original work only: the engraved plates are renders of the site's own 3D world turned
+ * into ink prints (scripts/cards/render_card_art.py + engrave_card_art.py); the pips,
+ * indices and the back are drawn here.
+ *
+ * Inks: the corner rank is printed in RANK_RED on every suit (large bold text, 4.0:1 on
+ * the darkest stained stock, above the 3:1 large-text minimum), the pip under it in
+ * CARD_INK (9.6:1). Checked by scripts/cards/make_card_textures.py.
  */
 export const CARD_INK = "#1f1b17";
-export const SUIT_INK: Record<Suit, string> = {
-  spades: "#1f1b17",
-  hearts: "#9a1428",
-  diamonds: "#184c80",
-  clubs: "#175a3b",
+export const RANK_RED = "#b0141f";
+
+/** Court plates (k/q/j) and number plates (n<rank>) in public/images/cards/art/. */
+const NUMBER_PLATES = new Set([
+  "n10_spades",
+  "n10_hearts",
+  "n10_diamonds",
+  "n10_clubs",
+  "n9_spades",
+  "n9_hearts",
+  "n9_diamonds",
+  "n9_clubs",
+  "n8_diamonds",
+  "n7_diamonds",
+  "n6_diamonds",
+]);
+
+export function isCourt(rank: Rank): rank is "K" | "Q" | "J" {
+  return rank === "K" || rank === "Q" || rank === "J";
+}
+
+/** The engraved plate for a card; ranks without their own plate use their suit's ten. */
+export function plateFor(rank: Rank, suit: Suit): string {
+  if (isCourt(rank)) return `${rank.toLowerCase()}_${suit}`;
+  const key = `n${rank}_${suit}`;
+  return NUMBER_PLATES.has(key) ? key : `n10_${suit}`;
+}
+
+/** Plate widths on disk (engrave_card_art.py writes <plate>-360.webp and <plate>.webp). */
+export function plateSrc(plate: string) {
+  const base = `/images/cards/art/${plate}`;
+  return { src: `${base}-360.webp`, srcSet: `${base}-360.webp 360w, ${base}.webp 540w` };
+}
+
+/**
+ * Border inscriptions of the number cards, from the site's data (never invented): the
+ * suit's meaning along the top of the frame, the fest down the left margin, the theme up
+ * the right.
+ */
+const SUITS = eventsJson.suits as Record<Suit, { meaning: string; rule: string }>;
+export const INSCRIPTION = {
+  suit: (suit: Suit) => SUITS[suit].meaning,
+  fest: `${eventsJson.fest.name} ${eventsJson.fest.edition}`,
+  theme: siteJson.theme,
 };
 
 /** Suit pip in a 24-unit box centred on (cx, cy), `size` units wide; flipped = upside down. */
@@ -54,289 +99,34 @@ function Pip({
   );
 }
 
-/** A pip in an HTML context (corner indices), sized by CSS. */
-export function PipIcon({ suit, className = "" }: { suit: Suit; className?: string }) {
+/** A pip in an HTML context (corner indices, the pip row), sized by CSS. */
+export function PipIcon({
+  suit,
+  className = "",
+  flip = false,
+}: {
+  suit: Suit;
+  className?: string;
+  flip?: boolean;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
       className={className}
-      fill={SUIT_INK[suit]}
+      fill="currentColor"
       aria-hidden="true"
       focusable="false"
     >
-      <Pip suit={suit} cx={12} cy={12} size={24} />
+      <Pip suit={suit} cx={12} cy={12} size={24} flip={flip} />
     </svg>
   );
 }
 
-// Pip field is a 100 x 150 box. Classic positions: three columns, rows top to bottom;
-// pips below the middle print upside down, as on a real card.
-const L = 26;
-const C = 50;
-const R = 74;
-const TOP = 20;
-const BOT = 130;
-const MID = 75;
-const R4 = [20, 56.67, 93.33, 130];
-
-const LAYOUT: Partial<Record<Rank, [number, number][]>> = {
-  "2": [
-    [C, TOP],
-    [C, BOT],
-  ],
-  "3": [
-    [C, TOP],
-    [C, MID],
-    [C, BOT],
-  ],
-  "4": [
-    [L, TOP],
-    [R, TOP],
-    [L, BOT],
-    [R, BOT],
-  ],
-  "5": [
-    [L, TOP],
-    [R, TOP],
-    [C, MID],
-    [L, BOT],
-    [R, BOT],
-  ],
-  "6": [
-    [L, TOP],
-    [R, TOP],
-    [L, MID],
-    [R, MID],
-    [L, BOT],
-    [R, BOT],
-  ],
-  "7": [
-    [L, TOP],
-    [R, TOP],
-    [C, 47.5],
-    [L, MID],
-    [R, MID],
-    [L, BOT],
-    [R, BOT],
-  ],
-  "8": [
-    [L, TOP],
-    [R, TOP],
-    [C, 47.5],
-    [L, MID],
-    [R, MID],
-    [C, 102.5],
-    [L, BOT],
-    [R, BOT],
-  ],
-  "9": [
-    ...R4.flatMap(
-      (y) =>
-        [
-          [L, y],
-          [R, y],
-        ] as [number, number][],
-    ),
-    [C, MID],
-  ],
-  "10": [
-    ...R4.flatMap(
-      (y) =>
-        [
-          [L, y],
-          [R, y],
-        ] as [number, number][],
-    ),
-    [C, 38.33],
-    [C, 111.67],
-  ],
-};
-
-const PIP_SIZE: Partial<Record<Rank, number>> = {
-  "2": 30,
-  "3": 28,
-  "4": 28,
-  "5": 28,
-  "6": 26,
-  "7": 25,
-  "8": 25,
-  "9": 23,
-  "10": 22,
-};
-
-/** Diagonal engraving hatch inside a rectangle, as one path (no pattern ids to collide). */
-function hatch(x0: number, y0: number, x1: number, y1: number, step: number) {
-  const d: string[] = [];
-  const w = x1 - x0;
-  const h = y1 - y0;
-  for (let c = step; c < w + h; c += step) {
-    // line x + y = c (local), clipped to the box
-    const ax = Math.min(c, w);
-    const ay = c - ax;
-    const by = Math.min(c, h);
-    const bx = c - by;
-    d.push(
-      `M${(x0 + ax).toFixed(1)} ${(y0 + ay).toFixed(1)}L${(x0 + bx).toFixed(1)} ${(y0 + by).toFixed(1)}`,
-    );
-  }
-  return d.join("");
-}
-const COURT_HATCH = hatch(9, 7, 91, 143, 3.2);
-
-/** Court emblems (original): K a five-point crown, Q a coronet, J a katana. Centred on 0,0. */
-function Emblem({ rank }: { rank: "K" | "Q" | "J" }) {
-  if (rank === "K")
-    return (
-      <g>
-        <path d="M-16 8L-16-5L-12 1L-8-8L-4 1L0-11L4 1L8-8L12 1L16-5L16 8Z" />
-        <circle cx="-16" cy="-6.4" r="1.6" />
-        <circle cx="-8" cy="-9.4" r="1.6" />
-        <circle cx="0" cy="-12.6" r="1.8" />
-        <circle cx="8" cy="-9.4" r="1.6" />
-        <circle cx="16" cy="-6.4" r="1.6" />
-        <path d="M-15 4.2H15" stroke="#ebe2ce" strokeWidth="0.9" />
-      </g>
-    );
-  if (rank === "Q")
-    return (
-      <g>
-        <path d="M-14 8L-14 0Q-10-2-7 2Q-3-8 0-10Q3-8 7 2Q10-2 14 0L14 8Q0 4.5-14 8Z" />
-        <circle cx="0" cy="-12" r="1.9" />
-        <circle cx="-14" cy="-1.6" r="1.4" />
-        <circle cx="14" cy="-1.6" r="1.4" />
-        <path
-          d="M-12.5 5.2Q0 2.4 12.5 5.2"
-          stroke="#ebe2ce"
-          strokeWidth="0.8"
-          fill="none"
-        />
-      </g>
-    );
-  // J: a katana laid flat, edge down, with tsuba and a wrapped hilt
-  return (
-    <g transform="translate(3 0)">
-      <path d="M-15 0.6Q2-1.6 20-4.4L21.5-3Q3 1.4-15 3.2Z" />
-      <ellipse cx="-16.2" cy="1.9" rx="1.5" ry="4.2" />
-      <path d="M-26.5 0.7H-17.6V3.1H-26.5Z" />
-      <path
-        d="M-25.5 0.9L-24 2.9M-23.2 0.9L-21.7 2.9M-20.9 0.9L-19.4 2.9"
-        stroke="#ebe2ce"
-        strokeWidth="0.55"
-      />
-    </g>
-  );
-}
-
-/**
- * The centre of the face: the pip layout for 2-10, one large framed pip for the ace, and a
- * double-ended court panel for K/Q/J (emblem over pip, mirrored below a ruled divider).
- */
-export function CardCentre({ rank, suit }: { rank: Rank; suit: Suit }) {
-  const ink = SUIT_INK[suit];
-  if (rank === "K" || rank === "Q" || rank === "J") {
-    const half = (
-      <g>
-        <g transform="translate(50 29) scale(1.15)" fill={CARD_INK}>
-          <Emblem rank={rank} />
-        </g>
-        <g fill={ink}>
-          <Pip suit={suit} cx={50} cy={55} size={30} />
-        </g>
-      </g>
-    );
-    return (
-      <svg
-        viewBox="0 0 100 150"
-        className="size-full"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <rect
-          x="6"
-          y="4"
-          width="88"
-          height="142"
-          rx="2.5"
-          fill={ink}
-          fillOpacity="0.07"
-        />
-        <path d={COURT_HATCH} stroke={ink} strokeOpacity="0.16" strokeWidth="0.45" />
-        <rect
-          x="6"
-          y="4"
-          width="88"
-          height="142"
-          rx="2.5"
-          fill="none"
-          stroke={CARD_INK}
-          strokeOpacity="0.6"
-          strokeWidth="0.5"
-        />
-        {half}
-        <g transform="rotate(180 50 75)">{half}</g>
-        <path d="M14 75H44M56 75H86" stroke={CARD_INK} strokeWidth="0.6" />
-        <path d="M50 71.5L53.5 75L50 78.5L46.5 75Z" fill={ink} />
-      </svg>
-    );
-  }
-  if (rank === "A") {
-    return (
-      <svg
-        viewBox="0 0 100 150"
-        className="size-full"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <circle cx="50" cy="75" r="37" fill="none" stroke={CARD_INK} strokeWidth="0.8" />
-        <circle
-          cx="50"
-          cy="75"
-          r="40"
-          fill="none"
-          stroke={CARD_INK}
-          strokeOpacity="0.5"
-          strokeWidth="0.35"
-        />
-        {[
-          [50, 33],
-          [50, 117],
-          [8, 75],
-          [92, 75],
-        ].map(([x, y]) => (
-          <path
-            key={`${x}-${y}`}
-            d={`M${x} ${y - 2.6}L${x + 2.6} ${y}L${x} ${y + 2.6}L${x - 2.6} ${y}Z`}
-            fill={ink}
-          />
-        ))}
-        <g fill={ink}>
-          <Pip suit={suit} cx={50} cy={75} size={50} />
-        </g>
-      </svg>
-    );
-  }
-  const pips = LAYOUT[rank] ?? [];
-  const size = PIP_SIZE[rank] ?? 24;
-  return (
-    <svg
-      viewBox="0 0 100 150"
-      className="size-full"
-      aria-hidden="true"
-      focusable="false"
-      fill={ink}
-    >
-      {pips.map(([x, y]) => (
-        <Pip
-          key={`${x}-${y}`}
-          suit={suit}
-          cx={x}
-          cy={y}
-          size={size}
-          flip={y > MID + 0.1}
-        />
-      ))}
-    </svg>
-  );
+/** Pip count printed along the foot of a number card's frame (an ace prints one). */
+export function pipCount(rank: Rank): number {
+  if (rank === "A") return 1;
+  const n = Number(rank);
+  return Number.isFinite(n) ? n : 0;
 }
 
 /** Back motif (original): the Solutions spade, cut clean through by one blade stroke. */

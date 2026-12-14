@@ -117,7 +117,7 @@ they never overflow a 390px screen.
 |---|---|
 | `Button` | Primary (blood red, text "Enter the game →"), secondary (outline), ghost. Hover: a quick blade-shine sweep. Min tap size 44px |
 | `SuitIcon` | ♠♥♦♣ as crisp SVGs in suit colour |
-| `PlayingCard` | A real printed card from a physical deck, 5:7 (see "Playing cards" below). Front: corner indices, pips / court panel / ace, the event name as a caption. Back: oxblood lacquer with the cut-spade motif. 3D tilt, edge, flip (CSS 3D, not WebGL) |
+| `PlayingCard` | A card from a premium illustrated art deck, 5:7 (see "Playing cards" below). Front: giant red corner indices, one engraved plate filling the card (woodcut portraits for K/Q/J, framed scenes with inscriptions and a pip row for numbers), the event name in small type under it. Back: oxblood lacquer with the cut-spade motif. 3D tilt, edge, flip (CSS 3D, not WebGL) |
 | `VisaTimer` | Mono countdown `DD : HH : MM : SS` with a thin cyan progress line |
 | `SectionHeader` | Kanji watermark + mono label + display title + brush underline |
 | `SlashTransition` | Full-screen diagonal red slash used between routes |
@@ -130,36 +130,56 @@ disabled states, and must work with reduced motion.
 
 ## Playing cards (December 2026)
 
-The human found the dark UI-tile cards "very AI" and asked for **real deck cards, a little
-rusty, with thickness**. `components/ui/PlayingCard.tsx` + `card-art.tsx`, utilities
-`pc-*` in `app/globals.css`.
+The human found the dark UI-tile cards "very AI", then the first printed deck "generic",
+and gave three art-deck screenshots as the target (a woodcut king, an engraved ace, a
+nine-card deck). We follow their **fashion only** (layout, engraving and woodcut technique,
+palette): every picture is our own. `components/ui/PlayingCard.tsx` + `card-art.tsx`,
+utilities `pc-*` in `app/globals.css`.
 
-- **Stock and print.** Ivory card stock (`#ebe2ce` + `public/images/cards/stock.webp`).
-  A **four-colour deck** so suits keep their identity as ink: spades `#1f1b17`, hearts
-  `#9a1428`, diamonds `#184c80`, clubs `#175a3b`; captions in warm black, prize in
-  `#654813`. Every ink is at least 4.5:1 on the darkest stained stock where print sits
-  (the generator prints the check). The UI suit colours stay for icons on black.
-- **Layout (in `cqw`, so it scales with the card).** Rank over pip in two corners
-  (Shippori Mincho B1 700, "10" condensed); a printed rule-and-hairline frame between
-  them; inside it the pips in classic positions for 2-10 (lower half printed upside
-  down), a framed pip with rings for the ace, and for K/Q/J a double-ended court panel
-  (original emblem over pip, mirrored below a ruled divider: K a crown, Q a coronet,
-  J a katana) on a faint hatched suit tint; below a rule, the **event name as a caption**
-  (size steps down for long names, max 3 lines), with prize and mode in small print.
-  Radius `5.5cqw` (a real card's corner).
-- **Age.** A transparent wear layer over the ink (`wear-1..3.webp`, ~21 KB each; chosen
-  per card from a hash, mirrored / rotated for 12 looks): faint rust tide-line stains near
-  edges and corners, foxing, a few tiny dried blood specks, edge grime, rubbed corners,
-  specks where the ink has lifted. "A little rusty", never a prop.
-- **Back.** Like a real deck: an ivory margin around a printed oxblood field with a fine
-  lattice and a brass double rule (`back.webp`, 33 KB), the cut-spade motif as inline SVG
-  (crisp when the morph fills the screen), the same wear on top.
+- **Layout (card = 100 x 140 `cqw`, so it scales).** Giant corner indices in the side
+  margins: the rank in a heavy serif (Shippori Mincho B1 700, squeezed to fit) in **red
+  `#b0141f` on every suit**, a big black pip under it; turned at bottom right. One
+  **engraved plate** fills the card between them (72 x 112 cqw). The **event name** sits in
+  small type under the plate, prize and mode in smaller print. Radius `5.5cqw`.
+- **Court cards (K/Q/J)** are dark woodcuts: a black ground cut with scratchy white
+  strokes, the figure in white line-work with gold (crest, fittings) and blood-red (silk,
+  lacing, the moon) spot colour, a ragged inked edge. Kings and queens are close portraits
+  of our samurai (kabuto as the crown, the menpo mask, the lacing; each a different angle);
+  jacks are the katana (hilt, blade over the moon, tsuba) and the hand on the hilt.
+- **Number cards (and aces)** are light engravings of our world (the red moon over the
+  Shibuya towers, the airship, the card on the tower, the drawn blade) set in an engraved
+  frame (outer rule, hatched band, corner rosettes with a gold boss). The frame carries
+  original inscriptions from the site's data: the **suit's meaning** along the top
+  (`events.json` `suits`), **"Solutions 2K27"** down the left margin (`fest`) and the
+  **theme** up the right (`site.json`), and a **row of pips** along the foot. On cards
+  under 200 px wide the fine print drops out; the index, plate and name stay.
+- **Inks.** Rank red `#b0141f` is 4.0:1 on the darkest stained stock (the rank is large
+  bold text: 3:1 needed); pip and caption ink `#1f1b17` 9.6:1; prize `#654813` 4.8:1.
+  Checked by the texture generator. The UI suit colours stay for icons on black.
+- **How the art is made (reproducible, no image models, no tracing).**
+  `scripts/cards/render_card_art.py` renders each card's scene headless in Blender from
+  the site's own assets (samurai hero blend with its poses, `katana_v2`, the crossing
+  chunk, `airship`, `card`, a red moon disc): a print-lit luminance pass, world position
+  and normal passes, and a flat accent-ID pass. `scripts/cards/engrave_card_art.py` turns
+  them into a print: line hatching as isolines of world position (so lines wrap the
+  forms) in up to three directions, crossing in the shadows; contour lines from normal,
+  depth and part edges; paper highlights and a woodcut black; red and gold spot plates
+  slightly off register; ink dropouts and scratches; then the court edge or number frame.
+  23 plates in `public/images/cards/art/` (`k_spades`, ..., `n10_hearts`, ...).
+- **Age.** A transparent wear layer over everything (`wear-1..3.webp`, about 28 KB each;
+  chosen per card from a hash, mirrored / rotated for 12 looks): black ink chips and specks
+  in patches along the edges, fine dark scratches, faint rust tide-lines, foxing, rubbed
+  corners. Distressed like a well-shuffled deck, never a prop.
+- **Back.** An ivory margin around a printed oxblood field with a fine lattice and a brass
+  double rule (`back.webp`, 33 KB), the cut-spade motif as inline SVG, the same wear.
 - **Thickness.** Flat link cards: a three-step stacked edge under the face (box-shadow in
   stock greys) that slides toward the side turning away as the card tilts (`--ex/--ey`).
   3D cards (`[data-3d]`: flip cards and the morph clone): four side walls, a core filling
   the rounded corners, face and back at plus/minus half the thickness.
-- **Textures** are original and procedural: `scripts/cards/make_card_textures.py`
-  (numpy + scipy + Pillow, fixed seeds), static WebP, no CSS filters or blend modes.
-- **Performance.** The fan's `<li>`s are their own layers (`will-change: transform`,
-  they are scrubbed every scroll frame); /events deal-in promotes cards only while
+- **Performance.** Plates are static WebP, no CSS filters: `<plate>-360.webp` (fan, grid,
+  phones; about displayed size x DPR) and `<plate>.webp` (up to 540 px, the event page's
+  card), each under 90 KB, chosen by `srcset` with `sizes` from each caller. `loading=lazy`
+  (eager + high priority on the event page's own card) and `decoding=async`, so no frame
+  waits on a decode; the home fan decodes its four plates at idle. The fan's `<li>`s are
+  their own layers (`will-change: transform`); /events deal-in promotes cards only while
   dealing; card textures are decoded at idle by `CardMorph`.

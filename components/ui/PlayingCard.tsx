@@ -3,7 +3,17 @@
 import Link from "next/link";
 import { useState, type CSSProperties, type PointerEvent } from "react";
 import type { Rank, Suit } from "@/lib/data";
-import { BackMotif, CardCentre, PipIcon, SUIT_INK } from "./card-art";
+import {
+  BackMotif,
+  CARD_INK,
+  INSCRIPTION,
+  PipIcon,
+  RANK_RED,
+  isCourt,
+  pipCount,
+  plateFor,
+  plateSrc,
+} from "./card-art";
 import { SUIT_META } from "./suits";
 
 type CardMode = "online" | "offline" | "hybrid";
@@ -31,6 +41,13 @@ interface PlayingCardProps {
   mode?: CardMode | null;
   /** Style for the front face element (`[data-card-face]`). */
   faceStyle?: CSSProperties;
+  /**
+   * `sizes` for the engraved plate (the art panel is 72% of the card's width). Callers
+   * pass their layout so the browser picks the 300w or 540w file (displayed size x DPR).
+   */
+  artSizes?: string;
+  /** Load the plate eagerly (the event page's own card, above the fold). */
+  priority?: boolean;
 }
 
 const MAX_TILT = 8; // degrees (docs/04)
@@ -64,32 +81,25 @@ function wearOf(key: string) {
   return { wear: (h % 3) + 1, turn: (h >>> 3) % 4 };
 }
 
-/** Caption size steps down for long names so they stay on at most three lines. */
+/** Caption size steps down for long names so they stay on at most two lines. */
 function captionSize(name: string) {
   const n = name.length;
-  if (n <= 12) return "text-[7.2cqw]";
-  if (n <= 20) return "text-[6.4cqw]";
-  if (n <= 30) return "text-[5.6cqw]";
-  return "text-[5cqw]";
+  if (n <= 14) return "text-[max(0.6875rem,5.6cqw)]";
+  if (n <= 24) return "text-[max(0.625rem,5cqw)]";
+  return "text-[max(0.625rem,4.4cqw)]";
 }
 
+/** Corner index: a big red serif rank with a big black pip under it (bottom: turned). */
 function Index({ rank, suit, flip }: { rank: Rank; suit: Suit; flip?: boolean }) {
   return (
-    <span
-      aria-hidden="true"
-      className={`absolute flex w-[12cqw] flex-col items-center leading-none ${
-        flip ? "right-[2.2cqw] bottom-[4cqw] rotate-180" : "top-[4cqw] left-[2.2cqw]"
-      }`}
-      style={{ color: SUIT_INK[suit] }}
-    >
+    <span aria-hidden="true" className={`pc-index ${flip ? "pc-index-flip" : ""}`}>
       <span
-        className={`font-display text-[12.5cqw] leading-[0.95] font-bold ${
-          rank === "10" ? "scale-x-[0.8] -tracking-[0.06em]" : ""
-        }`}
+        className={`pc-rank ${rank === "10" ? "pc-rank-10" : ""}`}
+        style={{ color: RANK_RED }}
       >
         {rank}
       </span>
-      <PipIcon suit={suit} className="mt-[1cqw] size-[7cqw]" />
+      <PipIcon suit={suit} className="pc-index-pip" />
     </span>
   );
 }
@@ -104,42 +114,89 @@ interface FaceProps {
   style?: CSSProperties;
   wear: number;
   turn: number;
+  artSizes: string;
+  priority: boolean;
 }
 
 /**
- * The front: one element ([data-card-face]) so the card morph can clone it. Ivory stock,
- * indices in two corners, a ruled frame holding the pips (or court panel) and a caption
- * plate with the game's name, like a printed card. The wear layer sits over the ink.
+ * The front: one element ([data-card-face]) so the card morph can clone it. Ivory stock;
+ * a big engraved plate filling the card between the two corner indices (courts: a
+ * woodcut portrait; numbers: a scene set in an engraved frame, with the suit's meaning
+ * along the top, the pips along the foot and inscriptions down the margins); the event's
+ * name in small type under the plate. The wear layer sits over everything.
  */
-function Face({ rank, suit, name, label, prize, mode, style, wear, turn }: FaceProps) {
+function Face({
+  rank,
+  suit,
+  name,
+  label,
+  prize,
+  mode,
+  style,
+  wear,
+  turn,
+  artSizes,
+  priority,
+}: FaceProps) {
+  const court = isCourt(rank);
+  const { src, srcSet } = plateSrc(plateFor(rank, suit));
+  const pips = pipCount(rank);
   const hasMeta = Boolean(prize) || Boolean(mode);
   return (
     <span data-card-face="" className="pc-face" style={style}>
       <Index rank={rank} suit={suit} />
       <Index rank={rank} suit={suit} flip />
-      {/* printed frame: a rule and a hairline */}
-      <span aria-hidden="true" className="pc-frame">
-        <span className="absolute inset-x-[3cqw] top-[2.6cqw] aspect-[100/150]">
-          <CardCentre rank={rank} suit={suit} />
-        </span>
-        <span className="pc-plate">
-          {label && (
-            <span className="mb-[1cqw] text-[max(0.5625rem,3.8cqw)] font-medium opacity-75">
-              {label}
+      <span aria-hidden="true" className={`pc-art ${court ? "" : "pc-art-n"}`}>
+        {/* decoding async: a card scrolled into view never holds up a frame for its art.
+            Plain <img>: static export, and the plates are pre-sized (srcset 360w/540w). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          srcSet={srcSet}
+          sizes={artSizes}
+          alt=""
+          width={540}
+          height={840}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
+          draggable={false}
+          className="pc-plate-img"
+        />
+        {!court && (
+          <>
+            <span className="pc-inscr-top">{INSCRIPTION.suit(suit)}</span>
+            <span className="pc-pips" style={{ color: CARD_INK }}>
+              {Array.from({ length: pips }, (_, i) => (
+                <PipIcon key={i} suit={suit} className="pc-pip" />
+              ))}
             </span>
-          )}
-          <span
-            className={`my-auto line-clamp-3 font-display leading-[1.08] font-bold text-balance ${captionSize(name)}`}
-          >
-            {name}
+          </>
+        )}
+      </span>
+      {!court && (
+        <>
+          <span aria-hidden="true" className="pc-vert pc-vert-l">
+            {INSCRIPTION.fest}
           </span>
-          {hasMeta && (
-            <span className="flex w-full items-baseline justify-between gap-[2cqw] pt-[1.2cqw] font-display text-[max(0.5625rem,4.4cqw)] leading-none font-medium">
-              <span className="text-[#654813] tabular-nums">{prize}</span>
-              {mode && <span className="opacity-80">{MODE_PRINT[mode]}</span>}
-            </span>
-          )}
+          <span aria-hidden="true" className="pc-vert pc-vert-r">
+            {INSCRIPTION.theme}
+          </span>
+        </>
+      )}
+      <span className="pc-caption">
+        {label && <span className="pc-caption-label">{label}</span>}
+        <span
+          className={`line-clamp-2 font-display leading-[1.05] font-bold text-balance ${captionSize(name)}`}
+        >
+          {name}
         </span>
+        {hasMeta && (
+          <span className="pc-caption-meta">
+            <span className="text-[#654813] tabular-nums">{prize}</span>
+            {mode && <span className="opacity-80">{MODE_PRINT[mode]}</span>}
+          </span>
+        )}
       </span>
       <span aria-hidden="true" className="pc-wear" data-wear={wear} data-turn={turn} />
     </span>
@@ -195,6 +252,8 @@ export function PlayingCard({
   prize,
   mode,
   faceStyle,
+  artSizes = "(min-width: 768px) 180px, 45vw",
+  priority = false,
 }: PlayingCardProps) {
   const [flipped, setFlipped] = useState(defaultFlipped);
   const meta = SUIT_META[suit];
@@ -239,6 +298,8 @@ export function PlayingCard({
       style={faceStyle}
       wear={wear}
       turn={turn}
+      artSizes={artSizes}
+      priority={priority}
     />
   );
 

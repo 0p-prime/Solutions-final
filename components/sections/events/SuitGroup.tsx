@@ -66,6 +66,7 @@ export function SuitGroup({ group }: { group: SuitGroupData }) {
               name={e.name}
               prize={e.prize}
               mode={e.mode}
+              artSizes="(min-width: 1280px) 160px, (min-width: 1024px) 18vw, (min-width: 768px) 22vw, min(43vw, 173px)"
             />
           </li>
         ))}

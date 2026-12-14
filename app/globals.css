@@ -482,30 +482,167 @@ html.lenis body {
 .pc-wear[data-turn="3"] {
   transform: scaleY(-1);
 }
-/* printed frame: a rule with a hairline inside, between the corner indices */
-.pc-frame {
+/*
+ * Face layout (card = 100 x 140 cqw), after a premium illustrated art deck: big corner
+ * indices in the margins, one engraved plate filling the card between them (72 x 112),
+ * the event name in small type under it. Number plates carry an engraved frame with two
+ * paper bands (inscription, pips) at fixed spots: keep in step with SCENE / TOP_BAND /
+ * FOOT_BAND in scripts/cards/engrave_card_art.py (plate 720 x 1120).
+ */
+.pc-index {
   position: absolute;
-  inset: 5.5cqw 16cqw;
+  top: 3.2cqw;
+  left: 0.6cqw;
+  display: flex;
+  width: 13.4cqw;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+.pc-index-flip {
+  top: auto;
+  left: auto;
+  right: 0.6cqw;
+  bottom: 3.2cqw;
+  rotate: 180deg;
+}
+/* a tall, heavy serif squeezed into the margin, like the giant corner letters of an art deck */
+.pc-rank {
   display: block;
-  border: max(1px, 0.45cqw) solid currentColor;
-  border-radius: 1cqw;
+  font-family: var(--font-display);
+  font-size: 20cqw;
+  font-weight: 700;
+  line-height: 0.86;
+  scale: 0.8 1;
 }
-.pc-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0.9cqw;
-  border: max(0.5px, 0.2cqw) solid color-mix(in srgb, currentColor 55%, transparent);
-  border-radius: 0.6cqw;
-  pointer-events: none;
+.pc-rank-10 {
+  scale: 0.54 1;
+  letter-spacing: -0.06em;
 }
-/* caption plate: the game's name, ruled off under the pips like a tarot title */
-.pc-plate {
+.pc-index-pip {
+  width: 11cqw;
+  height: 11cqw;
+  margin-top: 1.2cqw;
+  color: #1f1b17;
+}
+.pc-art {
   position: absolute;
-  inset: 97.5cqw 1.8cqw 1.8cqw;
+  top: 5cqw;
+  left: 14cqw;
+  width: 72cqw;
+  height: 112cqw;
+  display: block;
+  overflow: hidden;
+  background: #1a1613;
+}
+.pc-art-n {
+  background: #ebe2ce;
+}
+.pc-plate-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+/* number cards: the suit's meaning set in the top band of the frame */
+.pc-inscr-top {
+  position: absolute;
+  top: 3.48%;
+  left: 6%;
+  right: 6%;
+  height: 5.8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 1.95cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #1f1b17;
+}
+/* ... and the row of pips along the foot */
+.pc-pips {
+  position: absolute;
+  top: 90.7%;
+  left: 6%;
+  right: 6%;
+  height: 5.8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1cqw;
+}
+.pc-pip {
+  width: 4.2cqw;
+  height: 4.2cqw;
+  flex: none;
+}
+/* engraved inscriptions down the margins (number cards), like an old art deck */
+.pc-vert {
+  position: absolute;
+  writing-mode: vertical-rl;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.pc-vert-l {
+  left: 3.4cqw;
+  bottom: 22cqw;
+  max-height: 80cqw;
+  rotate: 180deg;
+  font-size: 4.6cqw;
+  letter-spacing: 0.12em;
+  color: #1f1b17;
+}
+.pc-vert-r {
+  right: 4.4cqw;
+  top: 24cqw;
+  max-height: 84cqw;
+  font-size: 2.7cqw;
+  letter-spacing: 0.32em;
+  color: #4d3f2e;
+}
+/* the event's name in small type under the plate */
+.pc-caption {
+  position: absolute;
+  top: 118.6cqw;
+  left: 14cqw;
+  right: 14cqw;
+  bottom: 2.4cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 1.4cqw 1.6cqw 0.8cqw;
-  border-top: max(1px, 0.3cqw) solid currentColor;
+  justify-content: center;
+  gap: 0.6cqw;
   text-align: center;
+}
+.pc-caption-label {
+  font-size: max(0.5625rem, 3.4cqw);
+  font-weight: 500;
+  opacity: 0.75;
+}
+.pc-caption-meta {
+  display: flex;
+  gap: 3cqw;
+  font-family: var(--font-display);
+  font-size: max(0.5625rem, 3.4cqw);
+  font-weight: 500;
+  line-height: 1;
+}
+/* small cards: keep the index, the plate and the name; drop the fine print */
+@container (max-width: 199px) {
+  .pc-vert,
+  .pc-inscr-top,
+  .pc-caption-meta {
+    display: none;
+  }
 }

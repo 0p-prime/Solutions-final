@@ -10,7 +10,13 @@ import { buildFacts, RANK_NAME } from "./event-utils";
 export function EventHeroCard({ event }: { event: EventItem }) {
   return (
     <div data-gs="card" data-event-hero={event.slug} className="w-44 sm:w-52 lg:w-full">
-      <PlayingCard rank={event.rank} suit={event.suit} name={event.name} />
+      <PlayingCard
+        rank={event.rank}
+        suit={event.suit}
+        name={event.name}
+        priority
+        artSizes="(min-width: 1024px) 240px, (min-width: 640px) 150px, 127px"
+      />
     </div>
   );
 }
