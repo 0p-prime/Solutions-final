@@ -26,11 +26,9 @@ export const ASSETS: Record<AssetKey, AssetEntry> = {
   card: { url: "/models/card.glb", real: true },
   airship: { url: "/models/airship.glb", real: true },
   /** Realistic samurai: LOD0-2 skinned meshes, node KatanaAttach (its own clips are unused: see SAMURAI_MOTION_URL). */
-  samurai: {
-    url: "/models/samurai_v2.glb",
-    urlMedium: "/models/samurai_v2_med.glb",
-    real: true,
-  },
+  // 2048 textures on every tier: the samurai never fills enough of the screen to use the
+  // 4096 copy, whose two 4096 maps cost ~1 s of upload and 180 MB of GPU memory
+  samurai: { url: "/models/samurai_v2_med.glb", real: true },
   /** Web chunk of the real Shibuya: only what the intro camera sees (world/scripts/chunk.py). */
   city: { url: "/models/city/crossing.glb", real: true },
   /** Outer-detail skyline in view; streamed after the crossing, textured from the outer atlas. */
@@ -92,3 +90,14 @@ export const WORLD = {
   samurai: { position: [0, 0, 0] as Vec3 },
   landmark: { position: [-180, 0, -650] as Vec3 },
 };
+
+/** Every file the High/Medium scene downloads, for an early download into the HTTP cache
+ *  (no parsing) before the 3D code needs them (HomeExperience). */
+export function sceneFileUrls(): string[] {
+  const urls = (Object.keys(ASSETS) as AssetKey[])
+    .filter((k) => ASSETS[k].real)
+    .map((k) => assetUrl(k, "high"));
+  if (ASSETS.samurai.real) urls.push(SAMURAI_MOTION_URL);
+  if (ASSETS.cityFar.real) urls.push(OUTER_ATLAS.base, OUTER_ATLAS.emissive);
+  return urls;
+}

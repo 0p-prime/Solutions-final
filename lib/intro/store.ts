@@ -22,24 +22,31 @@ export const CHAPTER_RANGE = 5;
 interface LoadState {
   /** 0..1 */
   progress: number;
-  /** True once the experience is able to show (3D scene mounted and settled, or 2D ready). */
+  /** True once the page can show (the loader closes; the 3D scene may still be warming). */
   ready: boolean;
+  /** True once the intro's 3D scene is loaded, compiled and showing (High/Medium only). */
+  sceneWarm: boolean;
 }
 
-let loadState: LoadState = { progress: 0, ready: false };
+let loadState: LoadState = { progress: 0, ready: false, sceneWarm: false };
 const listeners = new Set<() => void>();
 
 export function setLoad(patch: Partial<LoadState>): void {
   const next = { ...loadState, ...patch };
   if (patch.progress !== undefined)
     next.progress = Math.max(loadState.progress, patch.progress);
-  if (next.progress === loadState.progress && next.ready === loadState.ready) return;
+  if (
+    next.progress === loadState.progress &&
+    next.ready === loadState.ready &&
+    next.sceneWarm === loadState.sceneWarm
+  )
+    return;
   loadState = next;
   listeners.forEach((l) => l());
 }
 
 export function resetLoad(): void {
-  loadState = { progress: 0, ready: false };
+  loadState = { progress: 0, ready: false, sceneWarm: false };
   listeners.forEach((l) => l());
 }
 

@@ -104,8 +104,9 @@ function Chapter({
  */
 export const Chapters = forwardRef<
   HTMLDivElement,
-  { chapters: ChapterData[]; mode: Mode }
->(function Chapters({ chapters, mode }, ref) {
+  /** Lite tier with the 3D katana stage behind the chapters: no SVG katana. */
+  { chapters: ChapterData[]; mode: Mode; katana3d?: boolean }
+>(function Chapters({ chapters, mode, katana3d = false }, ref) {
   const local = useRef<HTMLDivElement | null>(null);
   const katana = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
@@ -183,7 +184,7 @@ export const Chapters = forwardRef<
       }
 
       // lite tier: the SVG katana changes pose per chapter, scrubbed
-      if (mode === "lite" && katana.current) {
+      if (mode === "lite" && !katana3d && katana.current) {
         const el = katana.current;
         const poseT = (i: number) => (1.5 + i) / 5;
         gsap.set(el, { x: "120vw", y: "50vh", rotation: 0, autoAlpha: 0 });
@@ -221,7 +222,7 @@ export const Chapters = forwardRef<
       }
       ScrollTrigger.refresh();
     },
-    { scope: local, dependencies: [mode, chapters] },
+    { scope: local, dependencies: [mode, chapters, katana3d] },
   );
 
   return (
@@ -234,12 +235,12 @@ export const Chapters = forwardRef<
       className={`relative z-10 ${
         mode === "static"
           ? "bg-[radial-gradient(ellipse_at_50%_100%,rgba(200,16,46,0.2),transparent_60%)]"
-          : mode === "lite"
+          : mode === "lite" && !katana3d
             ? "bg-[radial-gradient(ellipse_at_50%_20%,rgba(200,16,46,0.28),transparent_55%),linear-gradient(to_bottom,#07080b,#1a090b_50%,#07080b)]"
             : ""
       }`}
     >
-      {mode === "lite" && (
+      {mode === "lite" && !katana3d && (
         <div
           ref={katana}
           aria-hidden="true"

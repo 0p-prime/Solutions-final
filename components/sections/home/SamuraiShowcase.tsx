@@ -40,7 +40,8 @@ export function SamuraiShowcase({ data, mode }: Props) {
   const [beat, setBeat] = useState(0);
   // once armed the canvas stays mounted (remounting would re-upload and recompile)
   const [armed, setArmed] = useState(false);
-  const { ready } = useLoadState();
+  // the intro scene is loaded and compiled: its models are decoded and the GPU is free
+  const { sceneWarm: ready } = useLoadState();
   const [near, setNear] = useState(false);
   const [visible, setVisible] = useState(false);
   const [failed, setFailed] = useState(false);

@@ -9,7 +9,7 @@ import { useLenis } from "@/lib/smooth-scroll";
 const KATANA_PATH =
   "M 14 44 L 14 36 L 106 34 L 106 22 Q 110 20 114 22 L 114 33 L 520 32 Q 560 33 590 41 L 530 46 L 114 47 L 114 58 Q 110 60 106 58 L 106 46 L 14 44 Z";
 
-const MIN_SECONDS = 0.9; // the ink needs at least a moment to read; never longer than real progress
+const MIN_SECONDS = 0.6; // the ink needs at least a moment to read; never longer than real progress
 
 /**
  * Black loader: a katana drawn as an ink outline whose length is the real load progress
@@ -78,12 +78,12 @@ export function Loader({ onDone }: { onDone: () => void }) {
         )
         .to(
           el.querySelector("[data-l=a]"),
-          { xPercent: -62, yPercent: -62, duration: 0.62, ease: "expo.inOut" },
+          { xPercent: -62, yPercent: -62, duration: 0.5, ease: "expo.inOut" },
           ">0.04",
         )
         .to(
           el.querySelector("[data-l=b]"),
-          { xPercent: 62, yPercent: 62, duration: 0.62, ease: "expo.inOut" },
+          { xPercent: 62, yPercent: 62, duration: 0.5, ease: "expo.inOut" },
           "<",
         )
         .to(el.querySelector("[data-l=cut]"), { autoAlpha: 0, duration: 0.3 }, "<0.1");
@@ -93,7 +93,9 @@ export function Loader({ onDone }: { onDone: () => void }) {
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
       const cap = (now - t0) / 1000 / MIN_SECONDS;
-      shown = Math.min(shown + (target.current - shown) * Math.min(1, dt * 4), cap);
+      // ease toward real progress; once the scene is ready, close quickly
+      const rate = target.current >= 1 ? 14 : 4;
+      shown = Math.min(shown + (target.current - shown) * Math.min(1, dt * rate), cap);
       if (pathEl.current) pathEl.current.style.strokeDashoffset = String(1 - shown);
       if (label.current)
         label.current.textContent = `Loading ${Math.round(shown * 100)}%`;

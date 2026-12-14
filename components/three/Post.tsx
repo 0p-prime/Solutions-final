@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import {
   Bloom,
   ChromaticAberration,
@@ -10,7 +10,14 @@ import {
   ToneMapping,
   Vignette,
 } from "@react-three/postprocessing";
-import { BlendFunction, Effect, ToneMappingMode } from "postprocessing";
+import {
+  BlendFunction,
+  Effect,
+  Pass,
+  ToneMappingMode,
+  type EffectComposer as ComposerImpl,
+} from "postprocessing";
+import { warmComposer, warmGate } from "@/lib/intro/warm";
 import * as THREE from "three";
 import { frame } from "@/lib/intro/frame";
 
@@ -43,13 +50,42 @@ export function Post() {
   const grade = useMemo(() => new GradeEffect(), []);
   useEffect(() => () => grade.dispose(), [grade]);
 
+  // Off until its shaders are compiled in the background (lib/intro/warm.ts): enabling it
+  // straight away would compile them inside the first frames and block for ~1 s.
+  const composer = useRef<ComposerImpl>(null);
+  const [on, setOn] = useState(false);
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    let live = true;
+    warmGate.postPending = true;
+    const done = () => {
+      warmGate.postPending = false;
+      if (live) setOn(true);
+    };
+    // a frame later the composer has added and initialised its passes
+    const id = requestAnimationFrame(() => {
+      if (!composer.current) return done();
+      warmComposer(gl, composer.current, scene, (o) => o instanceof Pass).finally(done);
+    });
+    return () => {
+      live = false;
+      warmGate.postPending = false;
+      cancelAnimationFrame(id);
+    };
+  }, [gl, scene]);
+
   useFrame(() => {
     if (bloom.current) bloom.current.intensity = frame.bloom;
     offset.set(frame.aberration, frame.aberration * 0.6);
   });
 
   return (
-    <EffectComposer multisampling={2} enableNormalPass={false}>
+    <EffectComposer
+      ref={composer as never}
+      enabled={on}
+      multisampling={2}
+      enableNormalPass={false}
+    >
       <Bloom
         ref={bloom as never}
         mipmapBlur

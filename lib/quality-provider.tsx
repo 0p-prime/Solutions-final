@@ -61,7 +61,9 @@ export function QualityProvider({ children }: { children: ReactNode }) {
     let samples = 0;
 
     const init = () => {
+      performance.mark("tier:start");
       const detection = detectTier();
+      performance.mark("tier:done");
       let tier = detection.tier;
       let reason = detection.reason;
 
@@ -116,7 +118,7 @@ export function QualityProvider({ children }: { children: ReactNode }) {
     // page loads in the tab reuse the cached probe).
     let idle: number | null = null;
     if ("requestIdleCallback" in window)
-      idle = window.requestIdleCallback(init, { timeout: 600 });
+      idle = window.requestIdleCallback(init, { timeout: 150 });
     else timer = setTimeout(init, 0);
 
     return () => {

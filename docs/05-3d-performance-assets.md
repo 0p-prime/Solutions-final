@@ -16,6 +16,43 @@ Signals to choose a tier: `matchMedia('(pointer: coarse)')`, `navigator.hardware
 `navigator.deviceMemory`, `navigator.connection.saveData`, WebGL renderer string,
 viewport width, and a short FPS sample after the first frames.
 
+**Stepping down never leaves 3D (December 2026).** A sustained frame-rate dip first lowers
+the canvas resolution, then steps High down to Medium; a page that started in 3D stays in
+3D, so the katana and the chapters look the same on every device. Lite and Static are only
+chosen up front (phone, low memory, save-data, no WebGL, reduced motion).
+
+**Lite tier chapters.** Phones get the same hero katana in the suit chapters: a small canvas
+with only the katana (`components/three/KatanaStage.tsx`, no city), mounted when the
+chapters come near. Save-data and software renderers keep the SVG katana.
+
+## Load path (December 2026)
+
+The page never waits for the 3D. Measured in Edge at 1463×800, DPR 1.75, Radeon 780M: the
+loader used to close after 12.8 s, now after ~3 s on a first visit and ~2 s on a repeat
+visit (the 3D is live at ~6 s and ~3.5 s). How:
+
+- **Loader:** closes as soon as the tier is known (`HomeExperience`). The intro opens on
+  black, so the scene fades in underneath when it is ready.
+- **Early downloads:** on desktop-class screens the 3D chunk and every model file start
+  downloading at first paint (`sceneFileUrls()` in `lib/intro/assets.ts`). They download
+  only, without decoding, so nothing blocks the loader. Models are cached for 7 days
+  (`vercel.json`).
+- **Scene built after the loader:** the canvas mounts once the loader has opened, so building
+  it never stalls the loader's cut.
+- **Shaders compiled off the main thread** (`lib/intro/warm.ts`). The scene's content stays
+  hidden until `compileAsync` (KHR_parallel_shader_compile) has linked every program. When
+  post-processing is on, programs are compiled with an offscreen target bound, to match
+  the composer. Then textures upload two per frame. Post-processing stays off until its own
+  passes are compiled the same way. A model that streams in later is hidden until its
+  programs are ready. Before this, the first frames blocked the main thread for 4–6 s on
+  D3D11.
+- **No download chains:** every model and the skyline atlas are requested at once, not one
+  Suspense step at a time.
+- **Samurai textures at 2048 on every tier** (`samurai_v2_med.glb`). The 4096 copy cost ~1 s
+  of upload and is no longer loaded.
+- **Showcase armed later:** the home showcase arms once the intro scene is warm
+  (`sceneWarm` in `lib/intro/store.ts`), so its own warm-up finds its models loaded.
+
 ## Budgets (hard limits)
 
 | Item | Budget |

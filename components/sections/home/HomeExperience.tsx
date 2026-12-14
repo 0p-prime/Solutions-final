@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "@/lib/gsap";
+import { sceneFileUrls } from "@/lib/intro/assets";
 import { CHAPTER_RANGE, introStore, resetLoad, setLoad } from "@/lib/intro/store";
 import { stepDown, type Tier } from "@/lib/quality";
 import { useQuality } from "@/lib/quality-provider";
@@ -24,6 +25,10 @@ import { SponsorsTeaser } from "./SponsorsTeaser";
 
 // The 3D chunk (three, R3F, drei, postprocessing, scene) loads lazily, after first paint.
 const IntroCanvas = dynamic(() => import("@/components/three/IntroCanvas"), {
+  ssr: false,
+});
+// Lite tier: the hero katana alone through the chapters (no city), loaded near them.
+const KatanaStage = dynamic(() => import("@/components/three/KatanaStage"), {
   ssr: false,
 });
 
@@ -58,13 +63,20 @@ export function HomeExperience({ data }: { data: HomeData }) {
   const [paused, setPaused] = useState(false);
   const [inIntro, setInIntro] = useState(true);
   const [loaderDone, setLoaderDone] = useState(loaderPlayed);
+  const [stageOn, setStageOn] = useState(false);
 
   // Lock the first detected tier (the quality provider's early FPS samples would otherwise
   // step down while shaders compile); the 3D scene reports its own sustained decline later.
   if (quality.ready && lockedTier === null) setLockedTier(quality.tier);
 
   let tier: Tier = failed ? "static" : (lockedTier ?? "static");
-  for (let i = 0; i < degradeSteps; i++) tier = stepDown(tier);
+  // the scene's own frame-rate monitor can step High down to Medium, never out of 3D: the
+  // katana and the chapters stay the same on every device that started in 3D
+  for (let i = 0; i < degradeSteps; i++) {
+    const next = stepDown(tier);
+    if (next === "lite" && (tier === "high" || tier === "medium")) break;
+    tier = next;
+  }
   const mode: Mode =
     lockedTier === null
       ? "pending"
@@ -80,22 +92,48 @@ export function HomeExperience({ data }: { data: HomeData }) {
   const chaptersRef = useRef<HTMLDivElement>(null);
 
   const final = mode === "static" || mode === "pending" || skipped;
+  // the lite tier still gets the real katana in the chapters, unless the device asked to
+  // save data or renders WebGL in software
+  const liteKatana =
+    mode === "lite" && !/saveData|software/i.test(quality.detection?.reason ?? "");
 
   /* ---- load state ---- */
   useEffect(() => {
     resetLoad();
   }, []);
   useEffect(() => {
-    if (mode === "lite" || mode === "static") setLoad({ progress: 1, ready: true });
-    if (mode === "scrub3d") setLoad({ progress: 0.15 });
+    // The page never waits for the 3D: the intro opens on black, and the scene fades in
+    // underneath once its shaders are compiled (IntroCanvas LoadReporter)
+    if (mode !== "pending") setLoad({ progress: 1, ready: true });
   }, [mode]);
 
-  /* ---- lazy-mount the 3D chunk after first paint ---- */
+  /* ---- start the 3D downloads at first paint on desktop-class screens ----
+     Tier detection waits for idle and probes WebGL (~0.5-2 s); the 3D code and the models
+     do not depend on its answer (one set of files for High and Medium), so they download
+     meanwhile. Phones, touch screens and reduced motion skip this. */
   useEffect(() => {
-    if (mode !== "scrub3d") return;
+    const capable = window.matchMedia(
+      "(pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)",
+    ).matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection?.saveData;
+    if (!capable || saveData) return;
+    // download only: parsing would block the main thread while the loader is up
+    for (const url of sceneFileUrls())
+      fetch(url)
+        .then((r) => r.arrayBuffer())
+        .catch(() => {});
+    import("@/components/three/IntroCanvas").catch(() => {});
+  }, []);
+
+  /* ---- lazy-mount the 3D chunk after first paint ---- */
+  // built once the loader has opened (its models are already downloading), so building the
+  // scene never stalls the loader's closing cut
+  useEffect(() => {
+    if (mode !== "scrub3d" || !loaderDone) return;
     const id = window.setTimeout(() => setMount3d(true), 60);
     return () => window.clearTimeout(id);
-  }, [mode]);
+  }, [mode, loaderDone]);
 
   /* ---- pause rendering off-screen / hidden tab ---- */
   useEffect(() => {
@@ -136,7 +174,17 @@ export function HomeExperience({ data }: { data: HomeData }) {
       }
 
       const triggers: ScrollTrigger[] = [];
-      if (chaptersRef.current && mode === "scrub3d") {
+      if (chaptersRef.current && liteKatana) {
+        triggers.push(
+          ScrollTrigger.create({
+            trigger: chaptersRef.current,
+            start: "top 250%",
+            once: true,
+            onEnter: () => setStageOn(true),
+          }),
+        );
+      }
+      if (chaptersRef.current && (mode === "scrub3d" || liteKatana)) {
         triggers.push(
           ScrollTrigger.create({
             trigger: chaptersRef.current,
@@ -180,7 +228,7 @@ export function HomeExperience({ data }: { data: HomeData }) {
         triggers.forEach((t) => t.kill());
       };
     },
-    { scope: rootRef, dependencies: [mode, final], revertOnUpdate: true },
+    { scope: rootRef, dependencies: [mode, final, liteKatana], revertOnUpdate: true },
   );
 
   const handleSkip = useCallback(() => {
@@ -251,10 +299,22 @@ export function HomeExperience({ data }: { data: HomeData }) {
           />
         </section>
 
+        {liteKatana && stageOn && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(200,16,46,0.22),transparent_60%),linear-gradient(to_bottom,#07080b,#140809)]"
+          >
+            <SceneBoundary onError={() => setStageOn(false)}>
+              <KatanaStage paused={paused} />
+            </SceneBoundary>
+          </div>
+        )}
+
         <Chapters
           ref={chaptersRef}
           chapters={data.chapters}
           mode={mode === "pending" ? "static" : mode}
+          katana3d={liteKatana}
         />
       </div>
 
