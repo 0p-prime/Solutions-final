@@ -137,7 +137,7 @@ Fallbacks:
 
 ## Gallery stage (`/gallery`, reference video 1)
 
-- Pinned (sticky) for ~3.6 screens; ScrollTrigger progress is damped in the render loop, so
+- Pinned (sticky) for ~6 screens; ScrollTrigger progress is damped and speed-capped in the render loop, so
   the scene is slow and weighty while captions swap quickly (0.45 s blur + fade + 18 px
   lift, CSS transitions on scroll thresholds, not scrubbed).
 - Beats: rest with a faint pointer drift and a slow sway of the camera body → rise into
