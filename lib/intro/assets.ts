@@ -39,7 +39,8 @@ export const ASSETS: Record<AssetKey, AssetEntry> = {
  * The samurai's clips (Idle_Wind, Standoff, Draw, Sheathe) and its SwordCtrl / SayaCtrl bones,
  * armature only (scripts/blender/samurai_v2_anim.py). Loaded with the samurai.
  */
-export const SAMURAI_MOTION_URL = "/models/samurai_v2_anim.glb";
+// bump ?v= whenever the file changes: models are cached for 7 days (vercel.json)
+export const SAMURAI_MOTION_URL = "/models/samurai_v2_anim.glb?v=3";
 
 /** Shared outer atlas for `OuterFacade` in crossing_far.glb (public/models/city/crossing.json). */
 export const OUTER_ATLAS = {

@@ -447,9 +447,8 @@ STAND_UP = body(stand)
 def stand_fn(u):
     i = round(u * 60)
     p = loop_params(STAND_UP, i, 61, "stand")
-    p = hands(p, M_REST, M_REST)
-    p["wristR"], p["fingR"] = stand["wristR"], stand["fingR"]   # right hand out toward the opponent
-    return p, M_REST, M_REST
+    # the right hand rests on the hilt, ready: the draw starts from the grip, no jump
+    return hands(p, M_REST, M_REST), M_REST, M_REST
 
 
 clip("Idle_Wind", 73, idle_fn, 2.4, 1.0)

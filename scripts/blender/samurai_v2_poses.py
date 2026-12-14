@@ -45,9 +45,10 @@ def pose_params(name):
                  wristR=G_r + Vector((-0.045, 0.0, 0.0)), fingR=(0.95, 0.15, -0.25),
                  wristL=G_l + Vector((0.07, 0.0, 0.03)), fingL=(-0.9, -0.1, -0.3), curlL=0.9, curlR=1.0,
                  poleR=(-0.5, 0.7, -0.6), poleL=(0.7, 0.5, -0.3))
-    elif name == "standoff":  # wide low side-on stance, hand extended toward the opponent
-        p.update(pelvis=(0.03, -0.02, -0.17), twist=-14.0, lean=8.0, side=-3.0, head_yaw=10.0, head_pitch=3.0,
-                 footL=(0.30, -0.40, 0.0), footR=(-0.24, 0.34, 0.0), yawL=-6.0, yawR=62.0,
+    elif name == "standoff":  # iai stance: right foot forward, feet ~0.6 m apart, knees soft
+        p.update(pelvis=(0.0, -0.02, -0.08), twist=-6.0, lean=6.0, side=-1.0, head_yaw=6.0, head_pitch=3.0,
+                 footL=(0.17, 0.24, 0.0), footR=(-0.13, -0.30, 0.0), yawL=28.0, yawR=-8.0,
+                 kneeL=(0.25, -1.0, 0.0), kneeR=(-0.1, -1.0, 0.0),
                  wristR=Vector((0.0, -0.45, 1.12)), fingR=(0.7, -0.5, -0.4),
                  wristL=Vector((0.31, 0.02, 0.98)), fingL=(-0.9, -0.2, -0.3), curlL=0.9, curlR=1.0,
                  poleR=(-0.9, 0.2, -0.4), poleL=(0.8, 0.6, -0.2))
