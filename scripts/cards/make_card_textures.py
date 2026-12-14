@@ -7,8 +7,9 @@ Writes to public/images/cards/:
   stock.webp       opaque ivory card stock: mottled paper, fibre, foxing, edge toning.
                    Painted UNDER the printed face.
   wear-1..3.webp   transparent wear painted OVER the printed face: rust tide-line stains,
-                   foxing, a few dried blood specks, edge grime, worn corners and light
-                   specks where the ink has rubbed off. Three variants; the component also
+                   foxing, a few dried blood specks, edge grime, black ink chips and specks
+                   along the edges, fine dark scratches, worn corners and light specks
+                   where the ink has rubbed off. Three variants; the component also
                    mirrors/rotates them, so a grid of 20 cards never repeats visibly.
   back.webp        opaque card back: oxblood lacquer, fine lattice, a printed brass double
                    border, handling wear. The centre motif is an inline SVG on top.
@@ -205,6 +206,27 @@ def make_wear(seed, stains):
         line = smooth(0.9, 0.2, dist) * np.sin(np.pi * t)
         rgb, a = over(rgb, a, hexrgb("#f1e9d8"), line * 0.35)
 
+    # worn black: ink chips and specks crowded along the edges (a card that has been
+    # shuffled hard), thinning out toward the middle
+    chip_n = noise(rng, 4.0, power=1.4)
+    near = smooth(18, 2, D) * smooth(0.52, 0.66, noise(rng, 40))  # in patches, not a band
+    chips = smooth(0.70, 0.73, chip_n + near * 0.2) * smooth(0.05, 0.3, near)
+    rgb, a = over(rgb, a, hexrgb("#1c1712"), chips * 0.9)
+    flecks = smooth(0.91, 0.93, noise(rng, 1.6, power=1.0)) * smooth(45, 4, D)
+    rgb, a = over(rgb, a, hexrgb("#221b15"), flecks * 0.75)
+
+    # fine dark scratches: hairlines dragged across the stock, mostly near-vertical or
+    # near-horizontal like card-on-card scuffs, a few long ones
+    for k in range(20):
+        x0, y0 = rng.uniform(0, W), rng.uniform(0, H)
+        ang = rng.choice([0.0, np.pi / 2]) + rng.normal(0, 0.18)
+        length = rng.uniform(18, 70) if k < 15 else rng.uniform(120, 260)
+        t = np.clip(((xx - x0) * np.cos(ang) + (yy - y0) * np.sin(ang)) / length, 0, 1)
+        px, py = x0 + t * length * np.cos(ang), y0 + t * length * np.sin(ang)
+        dist = np.hypot(xx - px, yy - py)
+        line = smooth(0.75, 0.15, dist) * np.sin(np.pi * t) ** 0.6
+        rgb, a = over(rgb, a, hexrgb("#2a221b"), line * rng.uniform(0.35, 0.7))
+
     # soft-edge the whole layer a touch so nothing looks stamped
     a = np.clip(gaussian_filter(a, 0.35), 0, 1)
     a = np.where(a < 0.02, 0, a)
@@ -286,7 +308,7 @@ back = make_back(stock)
 save("back.webp", back, quality=70)
 
 # Inks used on the face (PlayingCard): contrast vs the darkest 2% of the aged stock
-INKS = {"ink": "#1f1b17", "hearts": "#9a1428", "diamonds": "#184c80", "clubs": "#175a3b", "prize": "#654813"}
+INKS = {"ink": "#1f1b17", "rank red": "#b0141f", "deck red": "#9a1428", "prize": "#654813"}
 for k, v in INKS.items():
     li = float(lum(hexrgb(v)))
     print(f"{k} {v}: {(worst + 0.05) / (li + 0.05):.1f}:1 vs darkest stock (L={worst:.3f})")
