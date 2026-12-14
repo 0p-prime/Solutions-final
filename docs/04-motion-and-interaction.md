@@ -64,9 +64,19 @@ Fallbacks:
 - **Buttons:** blade-shine sweep on hover; slight press-in on click.
 - **Playing cards:** tilt toward pointer (max 10°), specular gleam follows pointer; flip
   on click/tap (CSS 3D). Keyboard: Enter flips/opens.
-- **Section reveals:** headings split by line (SplitText) and rise in; brush underline
-  draws; kanji watermark fades to 6% opacity.
-- **Numbers:** prize pool and counters roll up once when visible.
+- **Home after the intro is played by the scroll (December 2026):** every section moves with
+  the scroll position (scrubbed, so it runs backwards on the way up), never on a timer.
+  - Suit chapters: the suit's card (the suit and its number of games) swings in beside the
+    text, faces the reader while it is read, and turns aside as the chapter leaves. The text
+    arrives and lifts away with the scroll. A small tracker at the bottom shows which of the
+    four suits is on screen.
+  - Stats: they rise and count with the scroll (`CountUp scrub`).
+  - About: the paragraphs light up word by word as they are read (`ScrollWords`).
+  - Sponsors: the tiles settle into place. Closing call: the headline arrives from large.
+    (`ScrollRise`, components/ui/ScrollMotion.tsx)
+  - Transforms and opacity only. Reduced motion shows everything at rest. Measured against
+    the previous build at 1463×800, DPR 1.75 in Edge: no new long frames.
+- **Numbers:** elsewhere, counters roll up once when visible.
 - **Visa timer:** digits flip like a departure board each second (cheap: CSS only).
 
 ## Custom cursor (desktop with fine pointer only)

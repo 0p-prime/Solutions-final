@@ -1,6 +1,7 @@
 export { Button } from "./Button";
 export type { ButtonProps, ButtonVariant, ButtonSize } from "./Button";
 export { CountUp, formatStat, parseStat } from "./CountUp";
+export { ScrollRise, ScrollWords } from "./ScrollMotion";
 export { PlaceholderBadge } from "./PlaceholderBadge";
 export { PlayingCard } from "./PlayingCard";
 export { Seal } from "./Seal";

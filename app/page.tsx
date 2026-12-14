@@ -28,6 +28,7 @@ function buildHomeData(): HomeData {
       kanji: info.kanji,
       meaning: meaning.trim(),
       detail: rest.join(":").trim(),
+      total: events.filter((e) => e.suit === suit).length,
       events: events
         .filter((e) => e.suit === suit)
         .sort((a, b) => RANK_ORDER.indexOf(a.rank) - RANK_ORDER.indexOf(b.rank))

@@ -26,9 +26,12 @@ export const formatStat = (value: string | number) =>
 export function CountUp({
   value,
   className,
+  scrub = false,
 }: {
   value: string | number;
   className?: string;
+  /** Count with the scroll position (rolls back when scrolling up) instead of once. */
+  scrub?: boolean;
 }) {
   const el = useRef<HTMLSpanElement>(null);
   const final = formatStat(value);
@@ -39,6 +42,22 @@ export function CountUp({
       const parsed = parseStat(value);
       if (!node || !parsed) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const write = (v: number) => {
+        node.textContent = `${parsed.prefix}${fmt(Math.round(v))}${parsed.suffix}`;
+      };
+      if (scrub) {
+        const o = { v: 0 };
+        gsap.to(o, {
+          v: parsed.n,
+          ease: "power1.out",
+          scrollTrigger: { trigger: node, start: "top 95%", end: "top 45%", scrub: 0.5 },
+          onUpdate: () => write(o.v),
+        });
+        write(o.v);
+        return () => {
+          node.textContent = final;
+        };
+      }
       if (node.getBoundingClientRect().top < window.innerHeight * 0.92) return;
       const o = { v: 0 };
       node.textContent = `${parsed.prefix}0${parsed.suffix}`;
@@ -58,7 +77,7 @@ export function CountUp({
         node.textContent = final;
       };
     },
-    { dependencies: [value] },
+    { dependencies: [value, scrub] },
   );
 
   return (
