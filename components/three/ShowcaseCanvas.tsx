@@ -96,6 +96,7 @@ function Floor() {
 
 interface Rig {
   mixer: THREE.AnimationMixer;
+  idle?: THREE.AnimationAction;
   draw?: THREE.AnimationAction;
   sheathe?: THREE.AnimationAction;
 }
@@ -128,8 +129,8 @@ function Figure() {
       const katana = mountKatana(root, motion.scene);
       const mixer = new THREE.AnimationMixer(root);
       const clip = (n: string) => motion.animations.find((c) => c.name === n);
-      const idle = clip("Standoff") ?? clip("Idle_Wind");
-      if (idle) mixer.clipAction(idle).play();
+      const idleClip = clip("Standoff") ?? clip("Idle_Wind");
+      const idle = idleClip ? mixer.clipAction(idleClip).play() : undefined;
       // the hero close-ups want the full-detail mesh only
       ["Samurai_LOD1", "Samurai_LOD2"].forEach((n) => {
         const o = root.getObjectByName(n);
@@ -141,6 +142,7 @@ function Figure() {
       });
       rig.current = {
         mixer,
+        idle,
         draw: scrubbed(mixer, clip("Draw")),
         sheathe: scrubbed(mixer, clip("Sheathe")),
       };
@@ -173,6 +175,9 @@ function Figure() {
       const range = (a: number, b: number) => Math.min(1, Math.max(0, (q - a) / (b - a)));
       const w = smooth(range(0.5, 0.56));
       const sheathing = q >= 0.79;
+      // the weights must sum to one: three.js averages clips by weight, so a full-weight
+      // idle under the draw put the arm halfway between them and the hand off the hilt
+      r.idle?.setEffectiveWeight(1 - w);
       if (r.draw) {
         r.draw.setEffectiveWeight(sheathing ? 0 : w);
         r.draw.time = range(0.55, 0.74) * r.draw.getClip().duration;

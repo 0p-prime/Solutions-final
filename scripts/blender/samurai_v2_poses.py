@@ -140,7 +140,7 @@ def two_bone(rig, upper, lower, end, target, pole, l1, l2):
 
 
 # ------------------------------------------------------------------ main entry
-def apply_pose(rig, pose, curl_sign=-1.0):
+def apply_pose(rig, pose, curl_sign=1.0):
     p = pose_params(pose) if isinstance(pose, str) else pose
     _hide_meshes(rig, True)
     reset(rig)
@@ -189,7 +189,8 @@ def apply_pose(rig, pose, curl_sign=-1.0):
         flen = (rest[ba][0] - rest[fo][0])
         flen = Vector((flen.x * 0.0, flen.y, flen.z))
         aim(rig, fo, head(rig, fo) + yawq @ Vector((0.0, flen.y, flen.z)))
-    # fingers: curl about the local X of each phalanx
+    # fingers: curl about the local X of each phalanx. In this rig +X closes the hand (checked
+    # with close-up renders); -X folded the fingers back through the hand and crumpled the mesh.
     for side, c in (("l", p["curlL"]), ("r", p["curlR"])):
         if not c:
             continue
