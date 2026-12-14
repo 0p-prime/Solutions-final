@@ -66,10 +66,17 @@ Fallbacks:
   on click/tap (CSS 3D). Keyboard: Enter flips/opens.
 - **Home after the intro is played by the scroll (December 2026):** every section moves with
   the scroll position (scrubbed, so it runs backwards on the way up), never on a timer.
-  - Suit chapters: the suit's card (the suit and its number of games) swings in beside the
-    text, faces the reader while it is read, and turns aside as the chapter leaves. The text
-    arrives and lifts away with the scroll. A small tracker at the bottom shows which of the
-    four suits is on screen.
+  - Suit chapters: the hero katana stays on screen through all four and takes the half the
+    text leaves free (reference video 2). One pose per chapter, held while it is read and
+    turned into the next pose in the second half of the chapter: horizontal with a gold
+    glint (Physical), a steep diagonal (Psychological), a near-vertical close-up of the steel
+    (Intelligence), upright with the tip down so the guard and hilt fill the frame
+    (Teamwork). A gleam runs up the blade as each chapter arrives. The sword is lit by its
+    own small studio map, which follows the camera, so the polished steel reads against the
+    dark street. The street sinks into the dark behind it. On portrait screens the text
+    takes the full width, so the sword sweeps in the free band under the text instead. The
+    text arrives and lifts away with the scroll. A small tracker at the bottom shows which
+    of the four suits is on screen.
   - Stats: they rise and count with the scroll (`CountUp scrub`).
   - About: the paragraphs light up word by word as they are read (`ScrollWords`).
   - Sponsors: the tiles settle into place. Closing call: the headline arrives from large.

@@ -21,42 +21,6 @@ const LITE_POSES = [
   { x: "-12vw", y: "86vh", r: -6, s: 1 },
 ];
 
-/**
- * The suit's card, on the side away from the text (desktop): it swings in as the chapter
- * arrives, faces the reader while the chapter is read and turns away as it leaves (scrubbed
- * in `Chapters`). Shows the suit and how many games it holds.
- */
-function SuitCard({ chapter, right }: { chapter: ChapterData; right: boolean }) {
-  const corner = (
-    <span className="flex flex-col items-center gap-1 leading-none">
-      <span className="headline text-[1.75rem] text-paper-100 tabular-nums">
-        {chapter.total}
-      </span>
-      <SuitIcon suit={chapter.suit} size="1.1rem" />
-    </span>
-  );
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none absolute top-1/2 hidden -translate-y-1/2 [perspective:1400px] md:block ${
-        right ? "left-[6%] lg:left-[9%]" : "right-[6%] lg:right-[9%]"
-      }`}
-    >
-      <div
-        data-ch="card"
-        className="relative flex aspect-[5/7] w-[clamp(13rem,19vw,20rem)] flex-col items-center justify-center rounded-card border border-paper-100/10 bg-ink-900 shadow-[0_50px_90px_-30px_rgba(0,0,0,0.9)] will-change-transform"
-      >
-        <span className="absolute top-4 left-4">{corner}</span>
-        <span className="absolute right-4 bottom-4 rotate-180">{corner}</span>
-        <SuitIcon suit={chapter.suit} size="42%" />
-        <span className="mt-5 text-small text-ash-400">
-          {chapter.total} {chapter.total === 1 ? "game" : "games"}
-        </span>
-      </div>
-    </div>
-  );
-}
-
 function Chapter({
   chapter,
   index,
@@ -84,7 +48,6 @@ function Chapter({
             : "bg-gradient-to-r from-ink-950/85 via-ink-950/55 to-transparent md:from-ink-950/80 md:via-ink-950/40"
         } ${overCanvas ? "" : "opacity-60"}`}
       />
-      {overCanvas && <SuitCard chapter={chapter} right={right} />}
       <div className="relative mx-auto w-full max-w-content px-5 md:px-10">
         <div data-ch="text" className={`w-full md:w-[44%] ${right ? "md:ml-auto" : ""}`}>
           <p
@@ -154,8 +117,8 @@ export const Chapters = forwardRef<
       if (window.matchMedia(REDUCED).matches) return;
 
       // Each chapter is played by the scroll (scrubbed, so it runs backwards on the way up):
-      // the suit card swings in and the text arrives, both hold while it is read, then the
-      // text lifts away and the card turns aside.
+      // the text arrives, holds while it is read, then lifts away. The hero katana (3D,
+      // components/three/Katana.tsx) takes the other half of the screen and changes pose.
       const secs = root.querySelectorAll<HTMLElement>("[data-chapter]");
       secs.forEach((sec, i) => {
         const title = sec.querySelector<HTMLElement>("[data-ch=title]");
@@ -163,8 +126,6 @@ export const Chapters = forwardRef<
           "[data-ch=kicker], [data-ch=body], [data-ch=events] li, [data-ch=cta]",
           sec,
         );
-        const card = sec.querySelector<HTMLElement>("[data-ch=card]");
-        const dir = i % 2 === 1 ? -1 : 1; // the card sits right of the text, then left
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
@@ -174,34 +135,6 @@ export const Chapters = forwardRef<
             scrub: 0.6,
           },
         });
-        if (card) {
-          tl.fromTo(
-            card,
-            { yPercent: 60, rotationY: -70 * dir, rotationZ: 12 * dir, autoAlpha: 0 },
-            {
-              yPercent: 0,
-              rotationY: -8 * dir,
-              rotationZ: 3 * dir,
-              autoAlpha: 1,
-              duration: 0.38,
-              ease: "power2.out",
-            },
-            0.04,
-          )
-            .to(card, { yPercent: -8, rotationY: 6 * dir, duration: 0.32 }, 0.42)
-            .to(
-              card,
-              {
-                yPercent: -60,
-                rotationY: 70 * dir,
-                rotationZ: -8 * dir,
-                autoAlpha: 0,
-                duration: 0.26,
-                ease: "power2.in",
-              },
-              0.74,
-            );
-        }
         if (title)
           tl.fromTo(
             title,

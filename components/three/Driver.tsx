@@ -98,10 +98,11 @@ export function Driver() {
     // world uniforms
     const u = worldUniforms;
     u.uTime.value = frame.time;
-    u.uFogDensity.value = keyed(p, FOG_DENSITY) + 0.0006 * smoothSeg(x, 0, 1.5);
+    // in the chapters the street sinks into the dark so the katana carries the frame
+    u.uFogDensity.value = keyed(p, FOG_DENSITY) + 0.0012 * smoothSeg(x, 0, 1.5);
     u.uReveal.value = smoothSeg(p, 0.0, 0.1);
     u.uNeon.value = smoothSeg(p, 0.1, 0.34);
-    u.uDim.value = smoothSeg(x, 0.1, 1.4) * 0.8;
+    u.uDim.value = smoothSeg(x, 0.1, 1.4) * 1.15;
 
     // camera
     s.t = THREE.MathUtils.damp(s.t, keyed(p, CAMERA_T), 7, dt);

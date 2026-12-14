@@ -9,8 +9,6 @@ export interface ChapterData {
   meaning: string;
   /** "robotics, hardware, circuits" (rest of the suit meaning). */
   detail: string;
-  /** How many games the suit holds. */
-  total: number;
   /** Example events for this suit, best rank first. */
   events: { slug: string; name: string; rank: string }[];
 }

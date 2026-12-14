@@ -182,7 +182,7 @@ export default function IntroCanvas({
         gl.setClearColor("#000000");
         // dev only: lets the Playwright checks inspect the live scene
         if (process.env.NODE_ENV === "development")
-          (window as unknown as { __r3f?: object }).__r3f = { gl, scene, camera, THREE };
+          (window as unknown as { __r3f?: object }).__r3f = { gl, scene, camera, THREE, frame };
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
           onFail();
