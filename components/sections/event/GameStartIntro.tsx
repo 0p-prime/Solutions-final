@@ -20,6 +20,20 @@ const BEAT = {
 } as const;
 
 /**
+ * Arriving through the card (components/layout/CardMorph): the screen has just been the
+ * card's back, so the page comes out of it quickly. The hero card settles out of the
+ * zoom, then name, facts and panel follow on a tighter stagger.
+ */
+const BEAT_MORPH = {
+  card: 0,
+  title: 0.08,
+  rise: 0.18,
+  panel: 0.26,
+} as const;
+/** If the morph never signals the reveal (it always should), play anyway. */
+const MORPH_FAILSAFE_MS = 4500;
+
+/**
  * User input that finishes the entrance. Raw "scroll" is left out on purpose: the router's
  * own scroll-to-top on navigation would skip it every time. Wheel, touch, keys and
  * pointer (scrollbar drag) cover every way a person scrolls.
@@ -62,7 +76,12 @@ export function GameStartIntro({
       const rise = q('[data-gs="rise"]');
       const panel = q('[data-gs="panel"]');
 
+      // Arriving through the card morph: build the entrance now (from-states hide the
+      // content under the overlay) and play it when the morph opens onto the page.
+      const morph = document.documentElement.dataset.cardMorph;
+      const beat = morph ? BEAT_MORPH : BEAT;
       const tl = gsap.timeline({
+        paused: Boolean(morph) && morph !== "reveal",
         defaults: { ease: ease.settle },
         onComplete: () => {
           gsap.set(all, { clearProps: "all" });
@@ -71,16 +90,26 @@ export function GameStartIntro({
         },
       });
 
-      // Arriving through the card morph (components/layout/CardMorph): the flying card
-      // is the entrance, so the card only needs to be visible when the morph lands.
-      if (document.documentElement.dataset.cardMorph)
-        tl.set(card, { autoAlpha: 1 }, BEAT.card);
+      // Through the morph the card settles out of the zoom, slightly turned toward us.
+      if (morph)
+        tl.fromTo(
+          card,
+          {
+            autoAlpha: 0,
+            scale: 1.16,
+            y: -18,
+            rotationY: -14,
+            transformPerspective: 900,
+          },
+          { autoAlpha: 1, scale: 1, y: 0, rotationY: 0, duration: duration.revealFast },
+          beat.card,
+        );
       else
         tl.fromTo(
           card,
           { autoAlpha: 0, y: 32, rotation: -4, scale: 0.94 },
           { autoAlpha: 1, y: 0, rotation: 0, scale: 1, duration: duration.reveal },
-          BEAT.card,
+          beat.card,
         );
       if (title.length)
         tl.fromTo(
@@ -91,7 +120,7 @@ export function GameStartIntro({
             clipPath: "inset(-25% -5% -25% -5%)",
             duration: duration.revealFast,
           },
-          BEAT.title,
+          beat.title,
         );
       const settle = (targets: Element[], at: number) => {
         if (targets.length === 0) return;
@@ -102,13 +131,19 @@ export function GameStartIntro({
           at,
         );
       };
-      settle(rise, BEAT.rise);
-      settle(panel, BEAT.panel);
+      settle(rise, beat.rise);
+      settle(panel, beat.panel);
 
       // Inline from-states are applied above, so the CSS pending rule can go.
       el.dataset.heroState = "playing";
       // GAME START sting (silent unless the visitor turned sound on)
-      tl.call(() => sfx.play("start"), [], BEAT.title);
+      tl.call(() => sfx.play("start"), [], beat.title);
+
+      const play = () => {
+        if (tl.paused() && tl.progress() === 0) tl.play();
+      };
+      window.addEventListener("cardmorph:reveal", play);
+      const failsafe = tl.paused() ? window.setTimeout(play, MORPH_FAILSAFE_MS) : 0;
 
       // Skippable: any user input jumps to the end state.
       const skip = () => {
@@ -121,6 +156,8 @@ export function GameStartIntro({
       }
       return () => {
         removeSkip();
+        window.removeEventListener("cardmorph:reveal", play);
+        window.clearTimeout(failsafe);
         // Unmounted mid-entrance (or StrictMode's dev re-run): context revert restores
         // the inline from-states, so hand hiding back to CSS for the next run.
         if (el.dataset.heroState === "playing") el.dataset.heroState = "pending";

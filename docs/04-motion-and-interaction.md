@@ -54,16 +54,29 @@ Fallbacks:
 - `SlashTransition`: a diagonal red blade sweeps across (≈300ms), covers, the new route
   mounts, the cover splits and slides away (≈350ms). Use the View Transitions API where
   supported (`vercel-react-view-transitions` skill) with a GSAP fallback.
-- Event card → detail page: uses the technique from reference video 3
-  (`docs/reference/video-3-event-transition.md`) instead of the slash: the clicked card
-  morphs into the hero card (shared element), then GAME START text types in. Only this
-  route pair; every other route uses `SlashTransition`.
+- Event card → event page, **"the card opens a world"** (reference video 3,
+  `components/layout/CardMorph.tsx`, December 2026): replaces the slash for every click on
+  an event card (`a[data-event-slug]`: the home fan, /events, anywhere). About one second,
+  stillness then strike: a 3D clone of the card lifts and tilts toward the viewer while
+  the other cards in view fall away and an ink veil comes down (140 ms); it flies to the
+  centre and turns over, its edge passing, to show the lacquered back (320 ms; the route
+  is pushed at 260 ms under the opaque veil and prefetched on hover/focus/touch, and the
+  card holds still if the page is not mounted yet); it dives through the back, past the
+  viewport, as the suit's colour floods in (240 ms); card and veil dissolve outward
+  (280 ms) and the event page's entrance plays on `cardmorph:reveal` (the hero card
+  settles out of the zoom, then name, facts, panel). Transforms and opacity only: no
+  filter, no backdrop-filter, no `opacity` / `will-change: opacity` / containment on the
+  3D card (they flatten it). Modified and middle clicks open normally; reduced motion
+  navigates plainly with the content shown at once; a keyboard activation hands focus to
+  `#main-content`; browser back lands on the restored grid.
 
 ## Micro-interactions
 
 - **Buttons:** blade-shine sweep on hover; slight press-in on click.
-- **Playing cards:** tilt toward pointer (max 10°), specular gleam follows pointer; flip
-  on click/tap (CSS 3D). Keyboard: Enter flips/opens.
+- **Playing cards:** tilt toward the pointer (max 8°) and the card's edge slides out from
+  under the face on the side turning away; no gleam. Flip cards (the event page's hero
+  card) turn over on click/tap/Enter showing their real edge and back (CSS 3D). Link
+  cards open their event with the card-opens-a-world transition above.
 - **Home after the intro is played by the scroll (December 2026):** every section moves with
   the scroll position (scrubbed, so it runs backwards on the way up), never on a timer.
   - Suit chapters: the hero katana stays on screen through all four and takes the half the
