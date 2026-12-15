@@ -24,10 +24,11 @@
     ]
   },
   "items": [
-    {"id": "placeholder-1", "src": null, "alt": "Placeholder: photo from a past Solutions edition", "edition": "2K26", "placeholder": true},
-    {"id": "placeholder-2", "src": null, "alt": "Placeholder: photo from a past Solutions edition", "edition": "2K26", "placeholder": true},
-    {"id": "placeholder-3", "src": null, "alt": "Placeholder: photo from a past Solutions edition", "edition": "2K26", "placeholder": true},
-    {"id": "placeholder-4", "src": null, "alt": "Placeholder: photo from a past Solutions edition", "edition": "2K26", "placeholder": true},
+    {"id": "2k26-shecode-1", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-shecode-1.webp", "width": 2000, "height": 1125, "alt": "SheCode contest at Solutions 2K26-1", "edition": "2K26"},
+    {"id": "2k26-shecode-2", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-shecode-2.webp", "width": 2000, "height": 1125, "alt": "SheCode contest at Solutions 2K26-2", "edition": "2K26"},
+    {"id": "2k26-shecode-3", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-shecode-3.webp", "width": 2000, "height": 1125, "alt": "SheCode contest at Solutions 2K26-3", "edition": "2K26"},
+    {"id": "2k26-shecode-4", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-shecode-4.webp", "width": 2000, "height": 1125, "alt": "SheCode contest at Solutions 2K26-4", "edition": "2K26"},
+
 
     {"id": "render-04", "kind": "render", "src": "/images/gallery-interim/interim-04.webp", "width": 1500, "height": 1000, "alt": "Render of the empty crossing at street level with a giant ace of spades in the sky", "placeholder": true},
     {"id": "render-10", "kind": "render", "src": "/images/gallery-interim/interim-10.webp", "width": 1500, "height": 1000, "alt": "Render of the samurai with his hand on the hilt, ready to draw, before a red moon", "placeholder": true},
@@ -45,3 +46,4 @@
     {"id": "render-14", "kind": "render", "src": "/images/gallery-interim/interim-14.webp", "width": 1500, "height": 1000, "alt": "Render of the katana with its red-wrapped handle on a dark red ground", "placeholder": true}
   ]
 }
+
