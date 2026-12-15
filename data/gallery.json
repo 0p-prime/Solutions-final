@@ -30,20 +30,20 @@
     {"id": "2k26-shecode-4", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-shecode-4.webp", "width": 2000, "height": 1125, "alt": "SheCode contest at Solutions 2K26-4", "edition": "2K26"},
 
 
-    {"id": "render-04", "kind": "render", "src": "/images/gallery-interim/interim-04.webp", "width": 1500, "height": 1000, "alt": "Render of the empty crossing at street level with a giant ace of spades in the sky", "placeholder": true},
-    {"id": "render-10", "kind": "render", "src": "/images/gallery-interim/interim-10.webp", "width": 1500, "height": 1000, "alt": "Render of the samurai with his hand on the hilt, ready to draw, before a red moon", "placeholder": true},
-    {"id": "render-05", "kind": "render", "src": "/images/gallery-interim/interim-05.webp", "width": 1500, "height": 1000, "alt": "Render of the airship passing in front of the red moon", "placeholder": true},
-    {"id": "render-01", "kind": "render", "src": "/images/gallery-interim/interim-01.webp", "width": 1500, "height": 1000, "alt": "Render of the Shibuya skyline in silhouette under a huge red moon, embers drifting in the air", "placeholder": true},
-    {"id": "render-02", "kind": "render", "src": "/images/gallery-interim/interim-02.webp", "width": 1500, "height": 1000, "alt": "Render of night towers with lit windows and a red playing card falling between them", "placeholder": true},
-    {"id": "render-03", "kind": "render", "src": "/images/gallery-interim/interim-03.webp", "width": 1500, "height": 1000, "alt": "Render of the crossing from above at night, the red moon between the towers", "placeholder": true},
-    {"id": "render-06", "kind": "render", "src": "/images/gallery-interim/interim-06.webp", "width": 1500, "height": 1000, "alt": "Render of the crossing with the giant ace of spades and the lone samurai on the road", "placeholder": true},
-    {"id": "render-07", "kind": "render", "src": "/images/gallery-interim/interim-07.webp", "width": 1500, "height": 1000, "alt": "Render of a wet street glowing red, signs lit on the buildings around it", "placeholder": true},
-    {"id": "render-08", "kind": "render", "src": "/images/gallery-interim/interim-08.webp", "width": 1500, "height": 1000, "alt": "Render of the armoured samurai standing with the red moon behind his helmet", "placeholder": true},
-    {"id": "render-09", "kind": "render", "src": "/images/gallery-interim/interim-09.webp", "width": 1500, "height": 1000, "alt": "Render of the samurai's helmet and its gold crescent crest against a red moon", "placeholder": true},
-    {"id": "render-11", "kind": "render", "src": "/images/gallery-interim/interim-11.webp", "width": 1500, "height": 1000, "alt": "Render of the samurai in a low standoff stance, his scarf streaming toward a red moon", "placeholder": true},
-    {"id": "render-12", "kind": "render", "src": "/images/gallery-interim/interim-12.webp", "width": 1500, "height": 1000, "alt": "Render of the ace of spades cut in two above the crossing", "placeholder": true},
-    {"id": "render-13", "kind": "render", "src": "/images/gallery-interim/interim-13.webp", "width": 1500, "height": 1000, "alt": "Render close-up of the katana's guard and blade", "placeholder": true},
-    {"id": "render-14", "kind": "render", "src": "/images/gallery-interim/interim-14.webp", "width": 1500, "height": 1000, "alt": "Render of the katana with its red-wrapped handle on a dark red ground", "placeholder": true}
+    {"id": "render-04", "kind": "render", "src": "/images/gallery-interim/sec-solutions.webp", "width": 2000, "height": 1125, "alt": "Secretaries for Solutions 2k26.", "placeholder": true},
+    {"id": "render-10", "kind": "render", "src": "/images/gallery-interim/maze-runner.webp", "width": 2000, "height": 1125, "alt": "Robot navigating it's way through the maze.", "placeholder": true},
+    {"id": "render-05", "kind": "render", "src": "/images/gallery-interim/happy-faces.webp", "width": 2000, "height": 1125, "alt": "Smiling faces after a gruelling competition.", "placeholder": true},
+    {"id": "render-01", "kind": "render", "src": "/images/gallery-interim/tb-core-team-2026.webp", "width": 2000, "height": 1125, "alt": "The core team behind Solutions 2k26.", "placeholder": true},
+    {"id": "render-02", "kind": "render", "src": "/images/gallery-interim/dsa-round.webp", "width": 2000, "height": 1125, "alt": "DSA Round : Participants giving it their all.", "placeholder": true},
+    {"id": "render-03", "kind": "render", "src": "/images/gallery-interim/solutions-26-inaugration.webp", "width": 2000, "height": 1125, "alt": "Inaugration of Solutions 2026 by Director, AIT.", "placeholder": true},
+    {"id": "render-06", "kind": "render", "src": "/images/gallery-interim/sql-mania.webp", "width": 2000, "height": 1125, "alt": "Scratcing brains in SQL Mania.", "placeholder": true},
+    {"id": "render-07", "kind": "render", "src": "/images/gallery-interim/chill-after-work.webp", "width": 2000, "height": 1125, "alt": "A little fun after working hard.", "placeholder": true},
+    {"id": "render-08", "kind": "render", "src": "/images/gallery-interim/invigilation-solutions.webp", "width": 2000, "height": 1125, "alt": "Mentorship round during Solutions event.", "placeholder": true},
+    {"id": "render-09", "kind": "render", "src": "/images/gallery-interim/rubiks-solve.webp", "width": 2000, "height": 1125, "alt": "Participant racing against time to solve the cube.", "placeholder": true},
+    {"id": "render-11", "kind": "render", "src": "/images/gallery-interim/valorant-solutions.webp", "width": 2000, "height": 1125, "alt": "Players locked in to claim victory.", "placeholder": true},
+    {"id": "render-12", "kind": "render", "src": "/images/gallery-interim/project-building.webp", "width": 2000, "height": 1125, "alt": "Building projects in limited time.", "placeholder": true},
+    {"id": "render-13", "kind": "render", "src": "/images/gallery-interim/robo-sumo.webp", "width": 2000, "height": 1125, "alt": "Robots trying to push each other off the platform.", "placeholder": true},
+    {"id": "render-14", "kind": "render", "src": "/images/gallery-interim/quiz-solutions.webp", "width": 1500, "height": 1000, "alt": "Quiz event in Solutions 2k26.", "placeholder": true}
   ]
 }
 
