@@ -24,6 +24,16 @@
     ]
   },
   "items": [
+    {"id": "2k26-inauguration-group", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-inauguration-group.webp", "width": 2000, "height": 1125, "alt": "Students and faculty gathered under the honour boards on the college porch at the inauguration.", "edition": "2K26"},
+    {"id": "2k26-inauguration-speech", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-inauguration-speech.webp", "width": 2000, "height": 1125, "alt": "Two students in blazers speaking from the podium in the college reception at the inauguration.", "edition": "2K26"},
+    {"id": "2k26-movie-screening", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-movie-screening.webp", "width": 2000, "height": 1125, "alt": "A full audience in red chairs watching the screening from the steps of the open-air seating.", "edition": "2K26"},
+    {"id": "2k26-closing-celebration", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-closing-celebration.webp", "width": 2000, "height": 1125, "alt": "Students dancing on the Raman Theatre stage through a shower of confetti at the closing celebration.", "edition": "2K26"},
+    {"id": "2k26-contraption", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-contraption.webp", "width": 2000, "height": 1125, "alt": "Judges and students looking over a cardboard chain-reaction machine with hand-painted signs at the Contraption event.", "edition": "2K26"},
+    {"id": "2k26-gaming", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-gaming.webp", "width": 2000, "height": 1125, "alt": "Players hunched over their phones at the red desks during the gaming round.", "edition": "2K26"},
+    {"id": "2k26-maze-runner", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-maze-runner.webp", "width": 2000, "height": 1125, "alt": "Six participants posing behind their line-following robots on the Maze Runner track.", "edition": "2K26"},
+    {"id": "2k26-sql-mania", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-sql-mania.webp", "width": 2000, "height": 1125, "alt": "Three participants posing with crossed arms in the classroom where SQL Mania was held.", "edition": "2K26"},
+    {"id": "2k26-team-dinner", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-team-dinner.webp", "width": 2000, "height": 1125, "alt": "Eight team members crowded into a selfie on the floor of the banquet hall at the team dinner.", "edition": "2K26"},
+    {"id": "2k26-dsa-round", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-dsa-round.webp", "width": 2000, "height": 1125, "alt": "Participants writing their papers at desks in the exam hall during the DSA round, with an invigilator at the back.", "edition": "2K26"},
     {"id": "2k26-shecode-1", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-shecode-1.webp", "width": 2000, "height": 1125, "alt": "SheCode contest at Solutions 2K26-1", "edition": "2K26"},
     {"id": "2k26-shecode-2", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-shecode-2.webp", "width": 2000, "height": 1125, "alt": "SheCode contest at Solutions 2K26-2", "edition": "2K26"},
     {"id": "2k26-shecode-3", "kind": "photo", "src": "/gallery/solutions-2k26/solutions-2k26-shecode-3.webp", "width": 2000, "height": 1125, "alt": "SheCode contest at Solutions 2K26-3", "edition": "2K26"},
@@ -46,4 +56,3 @@
     {"id": "render-14", "kind": "render", "src": "/images/gallery-interim/quiz-solutions.webp", "width": 1500, "height": 1000, "alt": "Quiz event in Solutions 2k26.", "placeholder": true}
   ]
 }
-
